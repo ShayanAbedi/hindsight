@@ -31,7 +31,7 @@ export function Opener({ summary, accent }: SlideProps) {
       <Headline at={0} className="text-[10cqw]">
         {coverage.showSince ? `Since ${shortDate(coverage.start)},` : "Your"}
       </Headline>
-      <p className="font-display text-[44cqw] leading-[0.82] font-black tracking-[-0.06em] text-(--accent)" aria-label="2026">
+      <p className="font-display text-[34cqw] leading-[0.82] font-black tracking-[-0.06em] whitespace-nowrap text-(--accent)" aria-label="2026">
         {"2026".split("").map((d, i) => (
           <Digit key={i} d={d} at={200 + i * 120} />
         ))}

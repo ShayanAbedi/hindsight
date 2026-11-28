@@ -36,9 +36,9 @@ function NameWord({ word, at, mono }: { word: string; at: number; mono: boolean 
 
 export function Finale({ summary, demo, accent }: SlideProps) {
   const words = summary.archetype.name.split(" ");
-  const longest = words.reduce((a, w) => Math.max(a, w.length), 0);
-  // Letters run narrower than digits, so words get a wider budget.
-  const size = fitSize("x".repeat(longest), 21, 104);
+  // Size the name by its widest word; wide letters (m, w) count for one and a half.
+  const widest = words.reduce((a, w) => Math.max(a, w.length + 0.5 * (w.match(/[mwMW]/g)?.length ?? 0)), 0);
+  const size = fitSize("x".repeat(Math.ceil(widest)), 21, 92);
   const stats = finaleStats(summary);
   const rule = usePhase(200, 900);
 

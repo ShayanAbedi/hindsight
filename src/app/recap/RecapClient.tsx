@@ -115,7 +115,7 @@ export function RecapClient() {
     return (
       <Screen eyebrow="Connection trouble">
         <Title>{failure}</Title>
-        <Copy>Check your connection and try again. If you've connected, your recap is kept for 7 days, so nothing is lost.</Copy>
+        <Copy>Check your connection and try again. If you&apos;ve connected, your recap is kept for 7 days, so nothing is lost.</Copy>
         <div className="mt-8 flex flex-col gap-3">
           <SecondaryButton onClick={retry}>Try again</SecondaryButton>
           <Link href={ROUTES.home} className="text-center text-sm text-paper/60 underline underline-offset-4">

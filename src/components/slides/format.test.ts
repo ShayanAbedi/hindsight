@@ -70,7 +70,9 @@ describe("numbers", () => {
   });
 
   it("shrinks long numerals to fit the width", () => {
-    expect(fitSize("212", 40)).toBe(40);
+    expect(fitSize("21", 40)).toBe(40);
+    // 3 heavy digits at 0.72em each fill 86cqw at about 40cqw.
+    expect(fitSize("212", 50)).toBeCloseTo(39.8, 1);
     expect(fitSize("12,480,000", 40)).toBeLessThan(20);
   });
 });

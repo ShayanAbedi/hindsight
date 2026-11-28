@@ -6,7 +6,7 @@ import { Headline, Ticker } from "./primitives";
 import { SlideFrame } from "./primitives";
 import { usePhase } from "./time";
 
-const STEP = 650;
+const STEP = 500;
 
 /** Countdown: number five appears first at the bottom, number one lands last. */
 export function TopTickers({ summary, accent }: SlideProps) {

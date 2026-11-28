@@ -106,8 +106,9 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
 
   // Keys: on the window when full screen, on the focused player when embedded.
   const onKey = (e: KeyboardEvent | ReactKeyboardEvent) => {
-    const target = e.target as HTMLElement | null;
+    const target = e.target instanceof Element ? e.target : null;
     if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const onControl = !!target?.closest("button, a");
     let event: ClockEvent | null = null;
     if (e.key === "ArrowRight") event = { type: "next" };
