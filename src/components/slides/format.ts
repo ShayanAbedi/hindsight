@@ -80,10 +80,10 @@ export function formatMoney(amount: number, currency: string | null): { text: st
 
 /**
  * Font size in cqw for a one-line numeral or ticker, shrinking long strings so
- * they fit `budget` cqw of width. Glyphs average about 0.6em in both faces.
+ * they fit `budget` cqw of width. Heavy display digits run about 0.72em wide.
  */
 export function fitSize(text: string, max: number, budget = 86): number {
-  return Math.min(max, budget / (Math.max(1, text.length) * 0.6));
+  return Math.min(max, budget / (Math.max(1, text.length) * 0.72));
 }
 
 // --- Quiz receipts -------------------------------------------------------
