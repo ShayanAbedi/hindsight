@@ -6,23 +6,24 @@ import { LOOK_IDS, LOOK_NAMES } from "@/lib/look";
 import { useLook } from "./LookProvider";
 
 /**
- * Trial only: a small control for switching looks while the owner chooses one.
- * Remove it, and the looks not chosen, before launch.
+ * Trial only: a slim tab on the right edge for switching looks while the
+ * owner chooses one. It sits at mid-height, clear of the text at the top and
+ * bottom of a slide. Remove it, and the looks not chosen, before launch.
  */
 export function LookSwitcher() {
   const look = useLook();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
-    <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[60] font-mono text-[11px] leading-none">
+    <div className="fixed top-1/2 right-0 z-[60] flex -translate-y-1/2 items-center font-mono text-[11px] leading-none">
       {open && (
-        <ul className="mb-2 flex flex-col gap-1">
+        <ul className="mr-1 flex flex-col gap-1">
           {LOOK_IDS.map((id) => (
             <li key={id}>
               <a
                 href={`/api/look?set=${id}&to=${encodeURIComponent(pathname)}`}
                 aria-current={id === look ? "true" : undefined}
-                className={`block rounded-full border px-3 py-2 ${id === look ? "border-black bg-black text-white" : "border-black/30 bg-white text-black"}`}
+                className={`block rounded-full border px-3 py-2 whitespace-nowrap shadow ${id === look ? "border-black bg-black text-white" : "border-black/30 bg-white text-black"}`}
               >
                 {LOOK_NAMES[id]}
               </a>
@@ -34,9 +35,10 @@ export function LookSwitcher() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="rounded-full border border-black/30 bg-white px-3 py-2 text-black shadow"
+        aria-label={`Look: ${LOOK_NAMES[look]}. Switch look`}
+        className="rounded-l-md border border-r-0 border-black/30 bg-white/90 px-1 py-2 text-black shadow [writing-mode:vertical-rl]"
       >
-        Look: {LOOK_NAMES[look]}
+        Look
       </button>
     </div>
   );

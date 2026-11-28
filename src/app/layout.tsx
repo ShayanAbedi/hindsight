@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { LookRoot } from "@/components/looks/LookRoot";
 import { AnalyticsBoot } from "@/lib/analytics/AnalyticsBoot";
 import { APP } from "@/lib/config";
+import { DEFAULT_LOOK, LOOK_COOKIE, LOOK_GROUND } from "@/lib/look";
 import { THEME } from "@/lib/theme";
 import "./globals.css";
 
@@ -32,9 +33,19 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/**
+ * Runs before the first paint: puts the look on <html> so the page never
+ * flashes the default ground while the look's own markup is still streaming,
+ * and tells the browser chrome which colour to use.
+ */
+const LOOK_BOOT = `(function(){try{var g=${JSON.stringify(LOOK_GROUND)};var m=document.cookie.match(/(?:^|; )${LOOK_COOKIE}=([^;]+)/);var l=m&&g[m[1]]?m[1]:${JSON.stringify(DEFAULT_LOOK)};var d=document.documentElement;d.dataset.look=l;d.style.colorScheme=l==="plate"?"light":"dark";var t=function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("content",g[l])})};t();document.addEventListener("DOMContentLoaded",t)}catch(e){}})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${display.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOOK_BOOT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* The look is read from a cookie, so everything inside renders per request. */}
         <Suspense fallback={null}>

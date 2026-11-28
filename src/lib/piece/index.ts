@@ -145,12 +145,38 @@ export function buildPiece(summary: RecapSummary): Piece {
     const shapes = drawn.shapes.length > 0 ? drawn.shapes : fallbackGlyph(summary, box, rand).shapes;
     if (slide === accentSlide) {
       const index = Math.min(drawn.accent ?? 0, shapes.length - 1);
-      shapes[index] = { ...shapes[index], tone: "accent" };
+      const chosen = shapes[index];
+      if (isSmallMark(chosen)) shapes[index] = { ...chosen, tone: "accent" };
+      // A large shape would turn the accent into a block of colour, so it gets a small square at its centre instead.
+      else shapes.push(accentStamp(chosen));
     }
     return { ...cell, slide, label: LABELS[slide], shapes: shapes.map(rounded) };
   });
 
   return { version: 1, grid: PIECE_GRID, tiles };
+}
+
+/** The largest a shape can be and still read as a mark rather than a block: thin, or small all round. */
+const ACCENT_MAX_THICKNESS = 0.26;
+const ACCENT_MAX_AREA = 0.1;
+const ACCENT_STAMP = 0.2;
+
+function extent(shape: PieceShape): { cx: number; cy: number; w: number; h: number } {
+  if (shape.kind === "rect") return { cx: shape.x + shape.w / 2, cy: shape.y + shape.h / 2, w: shape.w, h: shape.h };
+  if (shape.kind === "circle") return { cx: shape.cx, cy: shape.cy, w: shape.r * 2, h: shape.r * 2 };
+  return { cx: (shape.x1 + shape.x2) / 2, cy: (shape.y1 + shape.y2) / 2, w: Math.abs(shape.x2 - shape.x1), h: Math.abs(shape.y2 - shape.y1) };
+}
+
+function isSmallMark(shape: PieceShape): boolean {
+  if (shape.kind === "line") return true;
+  const { w, h } = extent(shape);
+  return Math.min(w, h) <= ACCENT_MAX_THICKNESS || w * h <= ACCENT_MAX_AREA;
+}
+
+function accentStamp(on: PieceShape): PieceShape {
+  const { cx, cy, w, h } = extent(on);
+  const side = Math.min(ACCENT_STAMP, Math.min(w, h) * 0.6);
+  return { kind: "rect", x: cx - side / 2, y: cy - side / 2, w: side, h: side, tone: "accent", fill: true };
 }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;

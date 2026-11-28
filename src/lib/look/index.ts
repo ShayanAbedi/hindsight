@@ -14,6 +14,13 @@ export const LOOK_NAMES: Record<LookId, string> = {
   "after-hours": "After Hours",
 };
 
+/** Each look's ground colour, for the browser chrome and the first paint. Mirrors `--ink` in the look's tokens. */
+export const LOOK_GROUND: Record<LookId, string> = {
+  floor: "#0b0d0f",
+  plate: "#f5f4f0",
+  "after-hours": "#1b1b19",
+};
+
 export function parseLook(value: string | null | undefined): LookId {
   return (LOOK_IDS as readonly string[]).includes(value ?? "") ? (value as LookId) : DEFAULT_LOOK;
 }

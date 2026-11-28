@@ -80,6 +80,14 @@ describe.each(SUMMARIES)("buildPiece: %s", (_name, summary) => {
     expect(accents).toHaveLength(1);
   });
 
+  it("keeps the accent a small mark, never a block of colour", () => {
+    const accent = piece.tiles.flatMap((t) => t.shapes).find((s) => s.tone === "accent")!;
+    const b = bounds(accent);
+    const w = b.x2 - b.x1;
+    const h = b.y2 - b.y1;
+    expect(Math.min(w, h) <= 0.26 || w * h <= 0.1).toBe(true);
+  });
+
   it("reveals no tiles on the opener and all of them on the finale", () => {
     expect(tilesRevealedAt(piece, "opener")).toBe(0);
     expect(tilesRevealedAt(piece, "finale")).toBe(piece.tiles.length);
@@ -122,7 +130,7 @@ describe("buildPiece: one person against another", () => {
     const piece = buildPiece(empty);
     expect(piece.tiles).toHaveLength(1);
     expect(coverage(piece).flat().every((n) => n === 1)).toBe(true);
-    expect(piece.tiles[0].shapes[0].tone).toBe("accent");
+    expect(piece.tiles[0].shapes.filter((s) => s.tone === "accent")).toHaveLength(1);
   });
 
   it("handles the largest recap: every slide at once", () => {
