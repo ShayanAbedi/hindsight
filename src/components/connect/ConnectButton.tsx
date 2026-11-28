@@ -37,7 +37,7 @@ export function ConnectButton({ placement, label = "Connect your brokerage", not
       <a
         href={ROUTES.api.authStart}
         onClick={onClick}
-        className="flex min-h-14 w-full items-center justify-center rounded-full bg-green px-6 text-center font-display text-lg font-black text-ink transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+        className="flex min-h-14 w-full items-center justify-center rounded-full bg-green px-4 text-center font-display text-[clamp(1rem,4.6vw,1.125rem)] font-black tracking-tight text-ink transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
       >
         {label}
       </a>
