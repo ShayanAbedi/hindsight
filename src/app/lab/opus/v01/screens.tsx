@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { LabContent } from "../_lab/content";
+import type { LabContent } from "./content";
 import "./styles.css";
 
 /**

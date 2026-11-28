@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getDemoSummary } from "@/lib/demo";
-import { labContent } from "../_lab/content";
+import { labContent } from "./content";
 import { Gallery } from "../_lab/Gallery";
 import { versionById } from "../versions";
 import { display, text } from "./fonts";

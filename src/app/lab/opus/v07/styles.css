@@ -744,3 +744,17 @@
 .v07 .v07-callouts p {
   row-gap: 3px;
 }
+
+.v07 .v07-callouts {
+  gap: 6px;
+  padding-top: 10px;
+}
+
+.v07 .v07-callouts b {
+  font-size: 26px;
+}
+
+.v07 .v07-cal {
+  margin-top: 16px;
+  gap: 8px 14px;
+}

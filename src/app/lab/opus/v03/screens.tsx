@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { CalendarMonth, LabContent } from "../_lab/content";
+import type { CalendarMonth, LabContent } from "./content";
 import "./styles.css";
 
 /**
@@ -30,17 +30,21 @@ function Moon({ f, size, glow, className = "" }: { f: number; size: number; glow
   );
 }
 
-/** Deterministic star field. */
-function Stars({ n, seed, w, h }: { n: number; seed: number; w: number; h: number }) {
+/** Deterministic star positions from a seed (a small LCG). */
+function starField(n: number, seed: number, w: number, h: number) {
   let a = seed;
   const rand = () => {
     a = (a * 1664525 + 1013904223) % 4294967296;
     return a / 4294967296;
   };
+  return Array.from({ length: n }, () => ({ x: rand() * w, y: rand() * h, r: rand() < 0.12 ? 1.3 : 0.7, o: 0.25 + rand() * 0.5 }));
+}
+
+function Stars({ n, seed, w, h }: { n: number; seed: number; w: number; h: number }) {
   return (
     <svg className="v03-stars" viewBox={`0 0 ${w} ${h}`} aria-hidden>
-      {Array.from({ length: n }, (_, i) => (
-        <circle key={i} cx={rand() * w} cy={rand() * h} r={rand() < 0.12 ? 1.3 : 0.7} opacity={0.25 + rand() * 0.5} />
+      {starField(n, seed, w, h).map((s, i) => (
+        <circle key={i} cx={s.x} cy={s.y} r={s.r} opacity={s.o} />
       ))}
     </svg>
   );
