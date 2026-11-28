@@ -1,0 +1,114 @@
+# Portfolio Recap
+
+Turns a person's 2026 brokerage activity into a short, shareable, story-style recap. The app name is a placeholder.
+
+## Language
+
+### People and data
+
+**Person**:
+Someone using the app. There are no user records; a person exists only as a session.
+_Avoid_: User, customer, account holder
+
+**Session**:
+One browser's signed-in state, lasting seven days. Everything stored about a person hangs off it.
+_Avoid_: Login, account
+
+**Grant**:
+The read-only permission a person gives the app through SnapTrade.
+_Avoid_: Connection (that word belongs to SnapTrade's link to a brokerage), authorization
+
+**Account**:
+A brokerage account visible through the grant. Never the person's sign-in to this app.
+
+**Real account**:
+An account that is not a paper account. Only real accounts feed a recap.
+_Avoid_: Live account, funded account
+
+**Transaction**:
+One record in an account's history, of any type.
+_Avoid_: Activity
+
+**Trade**:
+A transaction the person initiated to buy or sell: stock, ETF, crypto or option. Dividend reinvestments, expirations, assignments, exercises and transfers are transactions but not trades.
+_Avoid_: Order, activity, execution
+
+**Options trade**:
+A trade on an option contract. It counts as a trade and is attributed to the underlying's ticker.
+
+**Trade day**:
+The New York calendar date a trade happened on.
+
+**Holding**:
+A position a person owns now.
+_Avoid_: Asset, investment
+
+**Coverage**:
+The span of 2026 for which a person's history is available, from the first transaction date to yesterday.
+_Avoid_: History window, date range
+
+### The recap
+
+**Recap**:
+The sequence of slides a person watches about their own year.
+_Avoid_: Wrapped, story, report
+
+**Recap Summary**:
+The aggregate numbers a recap is rendered from. Contains no individual transactions.
+_Avoid_: Stats blob, results
+
+**Trades recap**:
+A recap for a person with at least one 2026 trade.
+
+**Holdings recap**:
+A recap built from holdings and dividends for a person with no 2026 trades.
+_Avoid_: Quiet year, fallback recap
+
+**Slide**:
+One screen of a recap. A slide is shown only when it applies to the person.
+_Avoid_: Card, page, story
+
+**Finale**:
+The last slide: the archetype and the roast.
+
+**Archetype**:
+The trader type assigned to a person from their numbers, such as Theta Gang or Diamond Hands.
+_Avoid_: Persona, badge, type
+
+**Roast**:
+One or two teasing lines about a person's trading behaviour, shown on the finale.
+_Avoid_: Summary, commentary
+
+**Moment**:
+A dated market event of 2026 that slides and the quiz refer to.
+_Avoid_: Event, milestone
+
+**Receipt**:
+A slide's comparison of what a person answered in the quiz with what their trades show.
+
+**Private figure**:
+A dollar amount in a recap. Visible to the person, left off the share card unless they opt in.
+
+### Sharing and growth
+
+**Share Card**:
+The public version of a person's finale: archetype, roast, counts and tickers.
+_Avoid_: Share image (an image is a rendering of the card), post
+
+**Share link**:
+The public page showing one share card and "Make yours".
+
+**Quiz**:
+The five-question "How did you play 2026?" on the landing page, answered before connecting.
+_Avoid_: Teaser, survey
+
+**Demo**:
+A recap of a synthetic person, watchable without connecting.
+_Avoid_: Sample, preview
+
+**Channel**:
+Where a visit came from, carried by `ref`.
+_Avoid_: Source, campaign
+
+**Funnel**:
+The ordered steps from visit to shared, counted per channel.
