@@ -1,0 +1,12 @@
+/* v08 Field Guide: the specimen tag sways on its string. */
+.v08-tag {
+  transform-origin: 14px 14px;
+  animation: v08-sway 4.5s ease-in-out infinite alternate;
+}
+@keyframes v08-sway {
+  from { rotate: -1.2deg; }
+  to { rotate: 1.2deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v08-tag { animation: none; }
+}
