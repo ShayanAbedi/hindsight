@@ -1,0 +1,514 @@
+/* v01 Till Receipt. Every rule is scoped under .v01. */
+.v01 {
+  --counter: #e3ded3;
+  --paper: #fbf9f4;
+  --ink: #24211e;
+  --ink-2: #5b5650;
+  --red: #b3261e;
+  --display: var(--v01-display), "Courier New", monospace;
+  --text: var(--v01-text), "Courier New", monospace;
+  position: relative;
+  overflow: hidden;
+  background: var(--counter);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.v01-screen {
+  width: 390px;
+  height: 844px;
+  padding: 58px 24px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.v01-card {
+  width: 390px;
+  height: 693px;
+  padding: 22px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Paper -------------------------------------------------------------- */
+
+.v01 .v01-paper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 6px 10px rgba(60, 48, 30, 0.16)) drop-shadow(0 1px 1px rgba(60, 48, 30, 0.2));
+}
+
+.v01 .v01-paper-landing {
+  margin-top: -20px;
+}
+
+.v01 .v01-paper-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  padding: 14px 22px 16px;
+  /* Faint thermal banding. */
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(36, 33, 30, 0.018) 3px 4px);
+}
+
+.v01 .v01-tear {
+  display: block;
+  width: 100%;
+  height: 7px;
+}
+
+/* --- Story chrome ------------------------------------------------------- */
+
+.v01 .v01-chrome {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.v01 .v01-segs {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+}
+
+.v01 .v01-segs span {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border: 1px dashed rgba(36, 33, 30, 0.45);
+  overflow: hidden;
+}
+
+.v01 .v01-segs span.is-done {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+}
+
+.v01 .v01-segs span.is-now {
+  border: 1px solid var(--ink);
+}
+
+.v01 .v01-segs span i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+.v01 .v01-pause {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.v01 .v01-pause span {
+  width: 3px;
+  height: 10px;
+  background: var(--ink);
+}
+
+/* --- Type --------------------------------------------------------------- */
+
+.v01 .v01-head {
+  text-align: center;
+  padding-top: 8px;
+}
+
+.v01 .v01-brand {
+  font-family: var(--display);
+  font-size: 21px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.v01 .v01-small {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+.v01 .v01-center {
+  text-align: center;
+}
+
+.v01 .v01-rule {
+  border: 0;
+  border-top: 2px dashed rgba(36, 33, 30, 0.55);
+  margin: 12px 0;
+}
+
+.v01 .v01-rule-double {
+  border-top: 0;
+  height: 6px;
+  border-block: 1.5px solid var(--ink);
+  margin: 14px 0 10px;
+}
+
+.v01 .v01-h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 33px;
+  line-height: 1.02;
+  text-transform: uppercase;
+  margin: 10px 0 12px;
+}
+
+.v01 .v01-h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 23px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 2px 0 14px;
+}
+
+.v01 .v01-h2 em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.v01 .v01-body {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.v01 .v01-lead {
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.v01 .v01-hero {
+  font-family: var(--display);
+  font-size: 104px;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  margin-top: 6px;
+}
+
+.v01 .v01-hero-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 2px 0 10px;
+}
+
+.v01 .v01-hero-xl {
+  font-size: 150px;
+  color: var(--red);
+}
+
+.v01 .v01-unit {
+  font-family: var(--display);
+  font-size: 30px;
+  text-transform: uppercase;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.v01 .v01-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.v01 .v01-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.v01 .v01-line > span:first-child,
+.v01 .v01-line > span:last-child {
+  white-space: nowrap;
+}
+
+.v01 .v01-dots {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 2px dotted rgba(36, 33, 30, 0.5);
+  transform: translateY(-4px);
+}
+
+.v01 .v01-line.is-strong {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.v01 .v01-line.is-strong > span:last-child {
+  color: var(--red);
+}
+
+/* --- Landing ------------------------------------------------------------ */
+
+.v01 .v01-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 22px;
+  padding: 16px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: 15px;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.v01 .v01-readonly {
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.v01 .v01-check {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.v01 .v01-thanks {
+  margin-top: auto;
+  padding-top: 12px;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* --- Barcode ------------------------------------------------------------ */
+
+.v01 .v01-foot {
+  margin-top: auto;
+  padding-top: 16px;
+  position: relative;
+}
+
+.v01 .v01-barcode {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+}
+
+/* --- Calendar ----------------------------------------------------------- */
+
+.v01 .v01-cal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 14px;
+}
+
+.v01 .v01-month p {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.v01 .v01-month.is-busiest p {
+  color: var(--paper);
+  background: var(--red);
+  display: inline-block;
+  padding: 0 4px;
+}
+
+.v01 .v01-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.v01 .v01-days span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(36, 33, 30, 0.35) 0 1.2px, transparent 1.6px);
+}
+
+.v01 .v01-days span.is-blank,
+.v01 .v01-days span.is-out {
+  background: none;
+}
+
+.v01 .v01-days span.is-trade {
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.v01 .v01-days span.is-top {
+  border-radius: 1px;
+  background: var(--red);
+  outline: 1.5px solid var(--red);
+  outline-offset: 1px;
+}
+
+.v01 .v01-legend {
+  margin-top: auto;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.v01 .v01-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(36, 33, 30, 0.5) 0 1.6px, transparent 2px);
+  margin-left: 6px;
+}
+
+.v01 .v01-key.is-trade {
+  border-radius: 1px;
+  background: var(--ink);
+  margin-left: 0;
+}
+
+.v01 .v01-key.is-top {
+  border-radius: 1px;
+  background: var(--red);
+}
+
+/* --- Nov 5 -------------------------------------------------------------- */
+
+.v01 .v01-fact {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.v01 .v01-quiz {
+  position: relative;
+  margin-top: auto;
+  border: 2px dashed rgba(36, 33, 30, 0.55);
+  padding: 12px 14px 14px;
+}
+
+.v01 .v01-said {
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.v01 .v01-did {
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.v01 .v01-stamp {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  padding: 3px 8px;
+  border: 2.5px solid var(--red);
+  color: var(--red);
+  background: var(--paper);
+  font-family: var(--display);
+  font-size: 13px;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+/* --- Finale ------------------------------------------------------------- */
+
+.v01 .v01-archetype {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-top: 8px;
+}
+
+.v01 .v01-archetype-card {
+  font-size: 34px;
+  margin-top: 4px;
+}
+
+.v01 .v01-roast {
+  margin-top: 16px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.v01 .v01-roast-card {
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+.v01 .v01-sample {
+  position: absolute;
+  right: 0;
+  top: -6px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--ink-2);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--paper);
+}
+
+/* --- Motion: the paper feeds out of the printer. --------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v01 .v01-paper {
+    animation: v01-feed 900ms steps(12, end) both;
+  }
+  @keyframes v01-feed {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+}
+
+.v01 .v01-split {
+  display: flex;
+  height: 22px;
+  margin-top: 16px;
+  border: 1.5px solid var(--ink);
+}
+
+.v01 .v01-split span:first-child {
+  background: var(--ink);
+}
+
+.v01 .v01-split span:last-child {
+  flex: 1;
+  background: repeating-linear-gradient(135deg, var(--red) 0 2px, transparent 2px 6px);
+}
+
+.v01 .v01-split-key {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
