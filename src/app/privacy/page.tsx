@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { APP } from "@/lib/config";
+import { ROUTES } from "@/lib/contracts";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: `What ${APP.name} stores, for how long, and how to delete it.`,
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto w-full max-w-md flex-1 px-5 pb-16 pt-6">
+      <Link href={ROUTES.home} className="font-display text-sm font-black tracking-tight text-paper/70">
+        {APP.name}
+      </Link>
+      <h1 className="mt-10 font-display text-5xl font-black leading-none tracking-tight">Privacy</h1>
+      <p className="mt-4 text-sm text-muted">Short version: read-only, kept for a week, deletable any time.</p>
+
+      <Section title="Who runs this">
+        <p>
+          {APP.name} is run by{" "}
+          <a href={APP.authorUrl} className="underline underline-offset-4">
+            {APP.authorName}
+          </a>
+          .{" "}
+          {APP.contactEmail ? (
+            <>
+              Questions or requests:{" "}
+              <a href={`mailto:${APP.contactEmail}`} className="underline underline-offset-4">
+                {APP.contactEmail}
+              </a>
+              .
+            </>
+          ) : (
+            <>Contact details are on that site.</>
+          )}
+        </p>
+      </Section>
+
+      <Section title="What we can see">
+        <p>
+          When you connect, you give read-only access through SnapTrade. We can read your accounts&apos; holdings and
+          2026 transactions. We cannot place trades or move money.
+        </p>
+        <p>
+          You sign in with your brokerage through SnapTrade. We never see or store your brokerage password.
+        </p>
+      </Section>
+
+      <Section title="What we keep, and for how long">
+        <ul className="flex flex-col gap-3">
+          <li>
+            <strong>An encrypted session cookie</strong> in your browser, which holds the read-only access. It lasts 7
+            days.
+          </li>
+          <li>
+            <strong>Your recap summary</strong> on our server: counts, tickers and totals, never individual
+            transactions, account numbers or your brokerage&apos;s name. It is deleted after 7 days.
+          </li>
+          <li>
+            <strong>A share card</strong>, only if you make a share link. It holds what the card shows and is kept
+            until you delete it.
+          </li>
+          <li>
+            <strong>Two small cookies</strong>: your quiz answers (7 days) and the link you arrived from (until you
+            close your browser).
+          </li>
+        </ul>
+      </Section>
+
+      <Section title="Who else is involved">
+        <ul className="flex flex-col gap-3">
+          <li>
+            <strong>SnapTrade</strong> connects to your brokerage and provides the read-only data.
+          </li>
+          <li>
+            <strong>Anthropic</strong> writes the one-line roast at the end. It is sent counts, percentages, month
+            names, tickers and your archetype, never dollar amounts or account details.
+          </li>
+          <li>
+            <strong>PostHog</strong> counts visits and steps (like finishing the quiz or connecting) without cookies
+            and without recording your screen.
+          </li>
+        </ul>
+        <p>We don&apos;t sell data and there are no ads.</p>
+      </Section>
+
+      <Section title="Deleting your data">
+        <p>
+          On your recap page, tap <strong>Delete my data</strong>. That deletes your recap summary and share card,
+          revokes our access through SnapTrade and clears your session. Otherwise the summary and session expire
+          on their own after 7 days.
+        </p>
+      </Section>
+    </main>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-10 flex flex-col gap-3 leading-relaxed text-paper/90">
+      <h2 className="font-display text-2xl font-black tracking-tight text-paper">{title}</h2>
+      {children}
+    </section>
+  );
+}
