@@ -1,0 +1,498 @@
+/* v05 Tomato Press. Every rule is scoped under .v05. */
+.v05 {
+  --tomato: #c7311c;
+  --tomato-deep: #a8240f;
+  --cream: #fff0d6;
+  --black: #1b0e0a;
+  --mustard: #ffc53a;
+  --display: var(--v05-display), Impact, "Arial Narrow", sans-serif;
+  --text: var(--v05-text), "Helvetica Neue", Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+  background: var(--tomato);
+  color: var(--cream);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+}
+
+.v05-screen {
+  width: 390px;
+  height: 844px;
+}
+
+.v05-card {
+  width: 390px;
+  height: 693px;
+}
+
+.v05 .v05-pad {
+  position: relative;
+  z-index: 1;
+  padding: 72px 22px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v05-screen.is-landing .v05-pad {
+  flex: 1;
+  padding: 28px 22px 26px;
+}
+
+.v05-card .v05-pad {
+  padding-top: 24px;
+}
+
+/* --- Chrome ------------------------------------------------------------- */
+
+.v05 .v05-chrome {
+  position: absolute;
+  z-index: 3;
+  top: 22px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.v05 .v05-segs {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+}
+
+.v05 .v05-segs span {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 240, 214, 0.3);
+}
+
+.v05 .v05-segs span.is-done {
+  background: var(--cream);
+}
+
+.v05 .v05-segs i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--mustard);
+}
+
+.v05 .v05-pause {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.v05 .v05-pause span {
+  width: 5px;
+  height: 14px;
+  background: var(--tomato);
+}
+
+/* --- Type --------------------------------------------------------------- */
+
+.v05 .v05-small {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.v05 .v05-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.v05 .v05-brand {
+  font-family: var(--display);
+  font-size: 22px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.v05 .v05-ghost {
+  position: absolute;
+  z-index: 0;
+  left: -18px;
+  top: 300px;
+  font-family: var(--display);
+  font-size: 330px;
+  line-height: 0.8;
+  color: var(--tomato-deep);
+  letter-spacing: -0.02em;
+}
+
+.v05 .v05-ghost-card {
+  top: auto;
+  bottom: 140px;
+  left: auto;
+  right: -40px;
+  font-size: 300px;
+}
+
+.v05 .v05-h1 {
+  margin-top: 36px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 104px;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.v05 .v05-stamp {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--mustard);
+  color: var(--black);
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  box-shadow: 4px 4px 0 var(--black);
+}
+
+.v05 .v05-stamp-landing {
+  align-self: flex-end;
+  margin-top: -18px;
+}
+
+.v05 .v05-body {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.42;
+}
+
+.v05 .v05-cta {
+  margin-top: auto;
+}
+
+.v05 .v05-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  background: var(--cream);
+  color: var(--tomato);
+  font-family: var(--display);
+  font-size: 27px;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 6px 6px 0 var(--black);
+}
+
+.v05 .v05-note {
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.v05 .v05-lead {
+  margin-top: 16px;
+  font-family: var(--display);
+  font-size: 42px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* The giant numeral: cropped by the screen edge on purpose. */
+.v05 .v05-giant {
+  position: relative;
+  z-index: 1;
+  font-family: var(--display);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.v05 .v05-giant-trades {
+  margin: 22px 0 0 -12px;
+  font-size: 340px;
+}
+
+.v05 .v05-giant-day {
+  margin: 18px 0 0 -20px;
+  font-size: 400px;
+}
+
+.v05 .v05-stamp-unit {
+  position: absolute;
+  z-index: 2;
+  top: 560px;
+  right: 22px;
+  font-size: 46px;
+  padding: 6px 16px;
+}
+
+.v05 .v05-stamp-day {
+  position: absolute;
+  z-index: 2;
+  top: 300px;
+  right: 40px;
+  font-size: 46px;
+  padding: 6px 16px;
+  transform: rotate(8deg);
+}
+
+.v05 .v05-band {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 12px;
+  padding: 20px 22px 26px;
+  background: var(--black);
+  color: var(--cream);
+}
+
+.v05 .v05-band-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.v05 .v05-band-num {
+  font-family: var(--display);
+  font-size: 52px;
+  line-height: 1;
+  color: var(--mustard);
+  text-transform: uppercase;
+}
+
+.v05 .v05-band-2 .v05-band-num {
+  font-size: 40px;
+  margin: 4px 0;
+}
+
+.v05 .v05-band-label {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* --- Year --------------------------------------------------------------- */
+
+.v05 .v05-h2 {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.v05 .v05-h2 span {
+  color: var(--mustard);
+}
+
+.v05 .v05-cal {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.v05 .v05-month {
+  padding: 6px 6px 7px;
+  background: var(--tomato-deep);
+}
+
+.v05 .v05-month.is-busiest {
+  background: var(--cream);
+  color: var(--tomato);
+}
+
+.v05 .v05-month p {
+  font-family: var(--display);
+  font-size: 17px;
+  line-height: 1;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.v05 .v05-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.v05 .v05-days span {
+  aspect-ratio: 1;
+  background: rgba(255, 240, 214, 0.16);
+}
+
+.v05 .v05-month.is-busiest .v05-days span {
+  background: rgba(199, 49, 28, 0.18);
+}
+
+.v05 .v05-days span.is-blank,
+.v05 .v05-month.is-busiest .v05-days span.is-blank {
+  background: none;
+}
+
+.v05 .v05-days span.is-trade {
+  background: var(--cream);
+}
+
+.v05 .v05-month.is-busiest .v05-days span.is-trade {
+  background: var(--tomato);
+}
+
+.v05 .v05-days span.is-top {
+  background: var(--mustard);
+  box-shadow: 0 0 0 2px var(--black);
+}
+
+/* --- Nov 5 -------------------------------------------------------------- */
+
+.v05 .v05-tickers {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  padding: 0 22px;
+  margin-top: 18px;
+  display: flex;
+  gap: 16px;
+  font-family: var(--display);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.v05 .v05-bottom {
+  margin-top: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.v05 .v05-fact {
+  padding: 0 22px 14px;
+}
+
+.v05 .v05-quiz {
+  position: relative;
+  padding: 18px 22px 26px;
+  background: var(--black);
+}
+
+.v05 .v05-said {
+  margin-top: 6px;
+  font-size: 17px;
+}
+
+.v05 .v05-did {
+  font-family: var(--display);
+  font-size: 34px;
+  line-height: 1.05;
+  color: var(--mustard);
+  text-transform: uppercase;
+}
+
+.v05 .v05-stamp-quiz {
+  position: absolute;
+  right: 18px;
+  top: -20px;
+  transform: rotate(5deg);
+}
+
+/* --- Finale ------------------------------------------------------------- */
+
+.v05 .v05-archetype {
+  margin-top: 18px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 118px;
+  line-height: 0.86;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+}
+
+.v05 .v05-archetype span:nth-child(2) {
+  color: var(--mustard);
+}
+
+.v05 .v05-archetype-card {
+  font-size: 100px;
+  margin-top: 24px;
+}
+
+.v05 .v05-roast {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.v05 .v05-roast-card {
+  font-size: 16.5px;
+  margin-top: 16px;
+}
+
+.v05 .v05-stamp-sample {
+  align-self: flex-start;
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+.v05 .v05-band-card {
+  padding: 16px 22px 18px;
+}
+
+.v05 .v05-span3 {
+  grid-column: 1 / -1;
+}
+
+.v05 .v05-band-tickers {
+  font-size: 34px;
+  color: var(--cream);
+}
+
+.v05 .v05-address {
+  color: var(--mustard);
+}
+
+/* --- Motion: the numeral slams in, the stamp thumps down. ------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v05 .v05-giant {
+    animation: v05-slam 520ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+  .v05 .v05-stamp {
+    animation: v05-thump 360ms 420ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  @keyframes v05-slam {
+    from {
+      transform: translateX(60px) scale(1.25);
+      opacity: 0;
+    }
+  }
+  @keyframes v05-thump {
+    from {
+      scale: 1.8;
+      opacity: 0;
+    }
+  }
+}
+
+.v05 .v05-kicker {
+  margin-top: 26px;
+}
+
+.v05 .v05-kicker + .v05-h1 {
+  margin-top: 10px;
+}
