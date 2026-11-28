@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { LookRoot } from "@/components/looks/LookRoot";
 import { AnalyticsBoot } from "@/lib/analytics/AnalyticsBoot";
 import { APP } from "@/lib/config";
 import { THEME } from "@/lib/theme";
@@ -35,7 +36,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={`${display.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        {children}
+        {/* The look is read from a cookie, so everything inside renders per request. */}
+        <Suspense fallback={null}>
+          <LookRoot>{children}</LookRoot>
+        </Suspense>
         <AnalyticsBoot />
       </body>
     </html>

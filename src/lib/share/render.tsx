@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SHARE_LOOKS } from "./looks";
 import type { CSSProperties, ReactNode } from "react";
 import { ARCHETYPE_NAMES, SHARE_IMAGE_DIMENSIONS, type ShareCardDraft, type ShareImageSize } from "@/lib/contracts";
 import { APP } from "@/lib/config";
@@ -567,9 +568,11 @@ export function renderShareImage(
   size: ShareImageSize,
   init: { headers?: Record<string, string>; status?: number } = {},
 ): ImageResponse {
-  return new ImageResponse(shareImageElement(card, size), {
+  // A look with its own share images draws the card; any other card gets the Trading Floor one.
+  const look = card.look ? SHARE_LOOKS[card.look] : undefined;
+  return new ImageResponse(look ? look.element(card, size) : shareImageElement(card, size), {
     ...SHARE_IMAGE_DIMENSIONS[size],
-    fonts: imageFonts(),
+    fonts: look ? look.fonts() : imageFonts(),
     headers: init.headers,
     status: init.status,
   });

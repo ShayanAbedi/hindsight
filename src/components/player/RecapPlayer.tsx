@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import type { RecapSummary } from "@/lib/contracts";
+import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { APP } from "@/lib/config";
+import { useLook } from "@/components/looks/LookProvider";
+import { LOOK_PLAYERS } from "@/components/looks/player";
 import { SLIDES, slideAccent } from "@/components/slides";
 import { playableSlides } from "@/components/slides/format";
 import { SlideTimeProvider } from "@/components/slides/time";
+import { buildPiece, tilesRevealedAt } from "@/lib/piece";
+import { DefaultChrome } from "./DefaultChrome";
 import { clockReducer, createClock, isPlaying, slideProgress, type ClockEvent } from "./clock";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -40,7 +44,12 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   const embedded = variant === "embedded";
   const looping = loop ?? embedded;
   const slides = useMemo(() => playableSlides(summary), [summary]);
-  const durations = useMemo(() => slides.map((id) => SLIDES[id].duration), [slides]);
+  // The look this browser is trying supplies its own slides and chrome; anything it lacks falls back to the default.
+  const lookPlayer = LOOK_PLAYERS[useLook()];
+  const defOf = (slide: SlideId) => lookPlayer?.slides[slide] ?? SLIDES[slide];
+  const Chrome = lookPlayer?.Chrome ?? DefaultChrome;
+  const durations = useMemo(() => slides.map((slide) => (lookPlayer?.slides[slide] ?? SLIDES[slide]).duration), [slides, lookPlayer]);
+  const piece = useMemo(() => buildPiece(summary), [summary]);
   const [clock, dispatch] = useReducer(clockReducer, durations, createClock);
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -157,7 +166,8 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   };
 
   const id = slides[clock.index] ?? "finale";
-  const def = SLIDES[id];
+  const def = defOf(id);
+  const tilesRevealed = tilesRevealedAt(piece, id);
   const Slide = def.Component;
   const userPaused = clock.pausedBy.includes("user");
   const showEnd = clock.finished && !looping;
@@ -171,7 +181,7 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
     >
       <SlideTimeProvider value={{ t: clock.elapsed, reduced, duration: def.duration }}>
         <div key={`${id}-${clock.index}`} className="absolute inset-0" aria-live="polite">
-          <Slide summary={summary} demo={demo} accent={slideAccent(id, summary)} />
+          <Slide summary={summary} demo={demo} accent={slideAccent(id, summary)} slideId={id} piece={piece} tilesRevealed={tilesRevealed} />
         </div>
       </SlideTimeProvider>
 
@@ -187,44 +197,17 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
         onContextMenu={(e) => e.preventDefault()}
       />
 
-      {/* Progress bars and controls. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-ink/80 to-transparent px-[3cqw] pt-[max(3cqw,env(safe-area-inset-top))] pb-[5cqw]">
-        <div className="flex gap-[1cqw]" aria-hidden>
-          {slides.map((s, i) => (
-            <div key={`${s}-${i}`} className="h-[max(2px,0.7cqw)] flex-1 overflow-hidden rounded-full bg-paper/25">
-              <div className="h-full origin-left rounded-full bg-paper" style={{ transform: `scaleX(${slideProgress(clock, i)})` }} />
-            </div>
-          ))}
-        </div>
-        <div className="mt-[2.6cqw] flex items-center justify-between">
-          <span className="font-mono text-[2.9cqw] font-medium tracking-[0.14em] text-paper/70 uppercase">{APP.name}</span>
-          <div className="pointer-events-auto flex items-center gap-[1cqw]">
-            <button type="button" className="sr-only focus:not-sr-only" onClick={() => dispatch({ type: "prev" })}>
-              Previous
-            </button>
-            <button type="button" className="sr-only focus:not-sr-only" onClick={() => dispatch({ type: "next" })}>
-              Next
-            </button>
-            <button
-              type="button"
-              onClick={() => dispatch({ type: "toggle", reason: "user" })}
-              aria-label={userPaused ? "Play" : "Pause"}
-              aria-pressed={userPaused}
-              className="grid size-[max(32px,8cqw)] place-items-center text-paper/80 hover:text-paper"
-            >
-              {userPaused ? (
-                <svg viewBox="0 0 16 16" className="size-[max(14px,3.6cqw)] fill-current" aria-hidden>
-                  <path d="M4 2.5v11l9-5.5-9-5.5Z" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 16 16" className="size-[max(14px,3.6cqw)] fill-current" aria-hidden>
-                  <path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z" />
-                </svg>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
+      <Chrome
+        slides={slides}
+        index={clock.index}
+        progress={(i) => slideProgress(clock, i)}
+        paused={userPaused}
+        onToggle={() => dispatch({ type: "toggle", reason: "user" })}
+        onPrev={() => dispatch({ type: "prev" })}
+        onNext={() => dispatch({ type: "next" })}
+        piece={piece}
+        tilesRevealed={tilesRevealed}
+      />
 
       {showEnd && (
         <div className="absolute inset-0 z-30 overflow-y-auto overscroll-contain bg-ink">

@@ -104,6 +104,20 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 - Look: `src/lib/theme.ts`. Dark ground, one loud accent per slide, very large numerals, tickers in mono, ticker-tape and count-up motion.
 - Private figures show in the person's own recap.
 
+## The piece
+
+- Every person gets one piece: an artwork on a 6x6 grid, cut into one tile per story slide between the opener and the finale. Each tile holds a small drawing made from that slide's own numbers (`src/lib/piece`).
+- The layout of the tiles and every mark come from the person's Recap Summary, so no two pieces are alike and the same summary always gives the same piece.
+- The opener shows the empty frame. Each slide reveals its tile and a small thumbnail shows the piece so far. The finale shows the whole piece, titled with the archetype, and it is the hero of the Share Card.
+- The piece carries exactly one accent mark. It is drawn from counts, shares and dates only, never a dollar amount.
+
+## Looks (while choosing)
+
+- The app carries three looks: Trading Floor (the first build), Plate Index and After Hours. A cookie (`pr_look`) says which one a browser sees; `/api/look?set=<look>&to=<path>` sets it, and a small switcher sits in the corner of every page.
+- A look supplies its own slides, player chrome, landing page and share images, and remaps the colour and font tokens for everything else. Whatever a look does not supply falls back to Trading Floor.
+- A Share Card remembers the look it was made in.
+- Before launch: keep one look, and remove the switcher and the others.
+
 ## Sharing
 
 - The Share Card: archetype, roast, trade count, top three tickers, busiest month, the app's address, the coverage stamp when it applies. With dollars opted in: biggest buy and dividends.
