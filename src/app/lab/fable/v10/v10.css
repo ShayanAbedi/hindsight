@@ -1,0 +1,18 @@
+/* v10 Foil Card: the holographic foil shifts as if the card were tilted in the light. */
+.v10-foil {
+  background-image: linear-gradient(115deg, #8ff5d2 0%, #8fd3ff 20%, #c7a6ff 40%, #ff9fd0 60%, #ffd3a1 80%, #8ff5d2 100%);
+  background-size: 220% 220%;
+  animation: v10-tilt 7s ease-in-out infinite alternate;
+}
+.v10-foil-text {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@keyframes v10-tilt {
+  from { background-position: 0% 30%; }
+  to { background-position: 100% 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v10-foil { animation: none; background-position: 30% 50%; }
+}

@@ -1,4 +1,5 @@
 import type { LookPages } from "../types";
+import { PlateLanding } from "./Landing";
 
-/** SEAM (Plate Index look). Placeholder: no pages of its own yet. */
-export const platePages: LookPages = {};
+/** The Plate Index look's own pages. Everything else is the default page, restyled by this look's tokens. */
+export const platePages: LookPages = { Landing: PlateLanding };

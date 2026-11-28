@@ -1,0 +1,17 @@
+/* v06 Riso Poster: the sticker turns slowly; the pink plate drifts a hair off register. */
+.v06-burst {
+  animation: v06-turn 40s linear infinite;
+}
+@keyframes v06-turn {
+  to { transform: rotate(360deg); }
+}
+.v06-plate {
+  animation: v06-drift 5s ease-in-out infinite alternate;
+}
+@keyframes v06-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(2px, -1.5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v06-burst, .v06-plate { animation: none; }
+}

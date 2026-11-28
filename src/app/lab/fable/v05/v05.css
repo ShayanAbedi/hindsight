@@ -1,0 +1,12 @@
+/* v05 Hazard Label: the tape creeps sideways, like a barrier in the wind. */
+.v05-tape {
+  background-image: repeating-linear-gradient(-45deg, #0e0e0e 0 14px, #ffd500 14px 28px);
+  background-size: 39.6px 100%;
+  animation: v05-creep 2.4s linear infinite;
+}
+@keyframes v05-creep {
+  to { background-position: 39.6px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v05-tape { animation: none; }
+}

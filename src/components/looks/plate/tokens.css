@@ -1,14 +1,78 @@
-/* SEAM (Plate Index look). Remaps the app's colour and font tokens while this look is on.
-   --ink is the ground and --paper the text, whatever their names suggest. Placeholder values. */
+/* Plate Index look. Remaps the app's colour and font tokens while this look is on.
+   --ink is the ground and --paper the text, whatever their names suggest.
+   The look's one colour is the blue mark inside the piece, so every accent token is the ink:
+   pages this look does not replace come out in black on paper. */
 [data-look="plate"] {
-  --ink: #f6f4ee;
-  --panel: #ffffff;
-  --line: #d9d6cd;
-  --paper: #111111;
-  --muted: #6d6a63;
-  --green: #1f3fd6;
-  --red: #1f3fd6;
-  --amber: #1f3fd6;
-  --blue: #1f3fd6;
-  --violet: #1f3fd6;
+  --ink: #f5f4f0;
+  --panel: #fbfaf7;
+  --line: #d8d5cd;
+  --paper: #161616;
+  --muted: #66645f;
+  --green: #161616;
+  --red: #161616;
+  --amber: #161616;
+  --blue: #161616;
+  --violet: #161616;
+  --look-display: var(--font-plate-display), "Iowan Old Style", Georgia, serif;
+  --look-sans: var(--font-plate-sans), system-ui, sans-serif;
+  --look-mono: var(--font-plate-mono), ui-monospace, monospace;
+
+  /* The serif has one weight. Default pages ask for it in black; draw the real face instead of a smeared one. */
+  font-synthesis-weight: none;
+  color-scheme: light;
+
+  /* Plates and rows are square-cornered. Pills (`rounded-full`) keep their shape unless named below. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+}
+
+/* Pages this look does not replace: headings in the serif read better a little larger and tighter. */
+[data-look="plate"] .font-display {
+  letter-spacing: -0.01em;
+}
+
+/* Buttons and controls: square, and set in the sans rather than the serif. */
+[data-look="plate"] :is(a, button, [role="radiogroup"]).rounded-full {
+  border-radius: 0;
+}
+[data-look="plate"] :is(a, button).font-display {
+  font-family: var(--look-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* The dollar toggle: with the accent tokens set to the ink, its knob needs the ground's colour when on. */
+[data-look="plate"] [role="switch"] > span {
+  border-radius: 0;
+}
+[data-look="plate"] [role="switch"][aria-checked="true"] > span {
+  background-color: var(--ink);
+}
+
+/* Waiting, empty and error states: plain paper with the six-column grid, in place of the trading-floor ground. */
+[data-look="plate"] .slide-ground {
+  background-color: var(--ink);
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--paper) 6.5%, transparent) 1px, transparent 1px);
+  background-size: calc((100% - 3rem) / 6) 100%;
+  background-position: 1.5rem 0;
+}
+
+/* Beside a full-screen recap on a wide window: a darker paper, not black. */
+[data-look="plate"] .bg-black {
+  background-color: #e3e1da;
+}
+
+/* The page behind the look's root (overscroll, and anything shorter than the window) is paper too, not the default dark. */
+body:has([data-look="plate"]) {
+  background: #f5f4f0;
+}
+
+/* The landing page's embedded demo sits in a plate: square corners. */
+[data-look="plate"] .plate-demo > div {
+  border-radius: 0;
 }
