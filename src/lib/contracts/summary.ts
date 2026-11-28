@@ -91,6 +91,12 @@ export interface HoldingsSection {
   top: { symbol: string; kind: InstrumentKind; weightPct: number }[];
   biggest: { symbol: string; weightPct: number } | null;
   cashPct: number | null;
+  /**
+   * Positions in a currency other than the summary's `currency` (or priced in
+   * crypto): counted in `positions`, left out of `top`, `biggest` and every
+   * weight. Absent or 0 when there are none; copy can then say "of your USD holdings".
+   */
+  otherCurrencyPositions?: number;
 }
 
 export interface AllocationSection {
