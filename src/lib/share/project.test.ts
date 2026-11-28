@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildPiece } from "@/lib/piece";
 import type { RecapSummary } from "@/lib/contracts";
 import { SAMPLE_HOLDER, SAMPLE_TRADER } from "@/lib/contracts/fixtures";
 import { coverageLabel, toShareCard } from "./project";
@@ -16,9 +17,15 @@ function privateFigures(summary: RecapSummary): string[] {
   return amounts.flatMap((n) => [String(n), String(Math.round(n)), n.toLocaleString("en-US")]);
 }
 
+it("records the look only when one is given", () => {
+  expect(toShareCard(SAMPLE_TRADER, { showDollars: false })).not.toHaveProperty("look");
+  expect(toShareCard(SAMPLE_TRADER, { showDollars: false, look: "plate" }).look).toBe("plate");
+});
+
 describe("toShareCard", () => {
   it("projects the trader's finale", () => {
-    const card = toShareCard(SAMPLE_TRADER, { showDollars: false });
+    const { piece, ...card } = toShareCard(SAMPLE_TRADER, { showDollars: false });
+    expect(piece).toEqual(buildPiece(SAMPLE_TRADER));
     expect(card).toEqual({
       mode: "trades",
       archetype: { id: "knife-catcher", name: "The Knife Catcher", ticker: null },
@@ -54,13 +61,16 @@ describe("toShareCard", () => {
   it.each(FIXTURES)("carries no private figure for the %s when dollars are off", (_, summary) => {
     const card = toShareCard(summary, { showDollars: false });
     expect(card.dollars).toBeNull();
-    const json = JSON.stringify(card);
+    // The piece is a list of coordinates, where any digits can turn up by chance; its own
+    // tests prove it never reads a dollar figure, so the digit search covers the rest of the card.
+    const json = JSON.stringify({ ...card, piece: undefined });
     for (const figure of privateFigures(summary)) expect(json).not.toContain(figure);
+    expect(JSON.stringify(card.piece)).not.toMatch(/"(amount|total|currency)"/);
     expect(json).not.toMatch(/"(amount|total|dividendsTotal|biggestBuy|fees)"/);
   });
 
   it.each(FIXTURES)("never carries fees or account details for the %s, even with dollars on", (_, summary) => {
-    const json = JSON.stringify(toShareCard(summary, { showDollars: true }));
+    const json = JSON.stringify({ ...toShareCard(summary, { showDollars: true }), piece: undefined });
     if (summary.fees) expect(json).not.toContain(String(summary.fees.total));
     expect(json).not.toMatch(/account|brokerage|notices/i);
   });

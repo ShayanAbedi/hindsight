@@ -1,0 +1,14 @@
+/* SEAM (Plate Index look). Remaps the app's colour and font tokens while this look is on.
+   --ink is the ground and --paper the text, whatever their names suggest. Placeholder values. */
+[data-look="plate"] {
+  --ink: #f6f4ee;
+  --panel: #ffffff;
+  --line: #d9d6cd;
+  --paper: #111111;
+  --muted: #6d6a63;
+  --green: #1f3fd6;
+  --red: #1f3fd6;
+  --amber: #1f3fd6;
+  --blue: #1f3fd6;
+  --violet: #1f3fd6;
+}

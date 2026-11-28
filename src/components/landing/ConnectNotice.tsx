@@ -1,27 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import { track } from "@/lib/analytics/client";
 
-/** The plain message shown when OAuth comes back with `?connect=cancelled` (or any other failure). */
+/**
+ * The plain message shown when the person lands back on the home page:
+ * `?connect=cancelled` or `?connect=failed` from OAuth, `?deleted=1` after
+ * delete-my-data. The server records `oauth_cancelled`, so nothing is tracked here.
+ */
 export function ConnectNotice() {
   const params = useSearchParams();
-  const status = params.get("connect");
-  const tracked = useRef(false);
+  const connect = params.get("connect");
+  const deleted = params.get("deleted");
 
-  useEffect(() => {
-    if (status === "cancelled" && !tracked.current) {
-      tracked.current = true;
-      track("oauth_cancelled");
-    }
-  }, [status]);
+  let message: string | null = null;
+  if (deleted) message = "Done. Your recap and share card are deleted and our access is revoked.";
+  else if (connect === "cancelled") message = "No problem. Nothing was connected and nothing was saved.";
+  else if (connect) message = "Connecting didn't finish, so nothing was saved. You can try again.";
 
-  if (!status) return null;
-  const message =
-    status === "cancelled"
-      ? "No problem. Nothing was connected and nothing was saved."
-      : "Connecting didn't finish, so nothing was saved. You can try again.";
+  if (!message) return null;
   return (
     <p role="status" className="rounded-2xl border border-line bg-panel px-4 py-3 text-paper/90">
       {message}

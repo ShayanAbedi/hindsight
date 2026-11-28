@@ -1,0 +1,14 @@
+/* SEAM (After Hours look). Remaps the app's colour and font tokens while this look is on.
+   --ink is the ground and --paper the text. Placeholder values. */
+[data-look="after-hours"] {
+  --ink: #1c1b19;
+  --panel: #252320;
+  --line: #3a3733;
+  --paper: #efe9dc;
+  --muted: #a39d90;
+  --green: #d9a441;
+  --red: #d9a441;
+  --amber: #d9a441;
+  --blue: #d9a441;
+  --violet: #d9a441;
+}

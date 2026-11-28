@@ -31,10 +31,11 @@ export function Copy({ children }: { children: ReactNode }) {
 
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   // API routes are full page loads (redirects to SnapTrade), so a plain anchor.
-  const external = href.startsWith("/api/");
+  const offSite = /^https?:/.test(href);
+  const external = offSite || href.startsWith("/api/");
   const className = "block bg-green px-5 py-4 text-center font-display text-lg font-extrabold text-ink hover:brightness-110";
   return external ? (
-    <a href={href} className={className}>
+    <a href={href} className={className} {...(offSite ? { target: "_blank", rel: "noopener" } : {})}>
       {children}
     </a>
   ) : (

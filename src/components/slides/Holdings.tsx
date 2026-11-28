@@ -20,6 +20,7 @@ export function Holdings({ summary, accent }: SlideProps) {
   const h = summary.holdings!;
   const top = h.top.slice(0, 5);
   const max = Math.max(...top.map((t) => t.weightPct), 1);
+  const otherCurrency = (h.otherCurrencyPositions ?? 0) > 0 && summary.currency != null;
 
   return (
     <SlideFrame accent={accent} eyebrow="Holdings · right now">
@@ -41,7 +42,7 @@ export function Holdings({ summary, accent }: SlideProps) {
         <Body at={1100 + top.length * 220 + 300} className="mt-[6cqw]">
           {h.biggest && (
             <>
-              <Ticker symbol={h.biggest.symbol} className="text-(--accent)" /> is {h.biggest.weightPct}% of everything you hold.
+              <Ticker symbol={h.biggest.symbol} className="text-(--accent)" /> is {h.biggest.weightPct}% of {otherCurrency ? `your ${summary.currency} holdings` : "everything you hold"}.
             </>
           )}
           {h.cashPct != null && h.cashPct > 0 && ` ${h.cashPct}% is sitting in cash.`}

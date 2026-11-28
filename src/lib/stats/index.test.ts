@@ -99,8 +99,8 @@ describe("one ETF with recurring buys", () => {
     expect(stats.couldntQuit).toBeNull();
   });
 
-  it("one ticker is every trade, so Full Port comes before The DCA Bot", () => {
-    expect(stats.archetype).toEqual({ id: "full-port", name: "Full Port: VOO", ticker: "VOO" });
+  it("monthly buys of one ticker make The DCA Bot, not Full Port", () => {
+    expect(stats.archetype).toEqual({ id: "dca-bot", name: "The DCA Bot", ticker: null });
   });
 
   it("the biggest buy is the first of the equal buys", () => {

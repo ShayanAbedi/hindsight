@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { DeleteNotice } from "@/components/landing/DeleteNotice";
 import { APP } from "@/lib/config";
 import { ROUTES } from "@/lib/contracts";
 
@@ -16,6 +18,9 @@ export default function PrivacyPage() {
       </Link>
       <h1 className="mt-10 font-display text-5xl font-black leading-none tracking-tight">Privacy</h1>
       <p className="mt-4 text-sm text-muted">Short version: read-only, kept for a week, deletable any time.</p>
+      <Suspense fallback={null}>
+        <DeleteNotice />
+      </Suspense>
 
       <Section title="Who runs this">
         <p>
