@@ -76,9 +76,9 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 | knife-catcher | The Knife Catcher | Outsized share of buys during Mar 30-31 or Nov 5-20 |
 | human-algo | The Human Algo | 200+ trades |
 | scalper | The Scalper | Most sells came within three days of the buy |
+| dca-bot | The DCA Bot | Recurring buys dominate, even when they are all one ticker |
 | full-port | Full Port: TICKER | One ticker is half or more of trades |
 | human-etf | The Human ETF | 30+ different tickers |
-| dca-bot | The DCA Bot | Recurring buys dominate |
 | dividend-aristocrat | Dividend Aristocrat | Dividends in nine or more months, few trades |
 | dry-powder | Dry Powder | Mostly cash |
 | new-listing | The New Listing | Started in the second half of 2026 |

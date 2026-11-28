@@ -6,6 +6,8 @@ export const APP = {
   authorName: process.env.NEXT_PUBLIC_AUTHOR_NAME ?? "Shayan Abedi",
   authorUrl: process.env.NEXT_PUBLIC_AUTHOR_URL ?? "https://shayanabedi.dev",
   contactEmail: process.env.CONTACT_EMAIL ?? "",
+  /** Where a person adds or manages brokerage connections. */
+  snaptradeDashboardUrl: process.env.NEXT_PUBLIC_SNAPTRADE_DASHBOARD_URL ?? "https://dashboard.snaptrade.com",
   /** Footer "Powered by SnapTrade" link. The owner confirms the exact URL the directory listing needs. */
   snaptradeLinkUrl: process.env.NEXT_PUBLIC_SNAPTRADE_LINK_URL ?? "https://snaptrade.com",
 } as const;

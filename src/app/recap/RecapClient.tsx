@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ROUTES, type RecapResponse, type RecapSummary } from "@/lib/contracts";
 import { track } from "@/lib/analytics/client";
+import { APP } from "@/lib/config";
 import { RecapPlayer } from "@/components/player/RecapPlayer";
 import { SharePanel } from "@/components/share/SharePanel";
 import { plural } from "@/components/slides/format";
@@ -201,7 +202,7 @@ export function RecapClient() {
             Connect a real brokerage account in SnapTrade, then come back here and rebuild.
           </Copy>
           <div className="mt-8 flex flex-col gap-3">
-            <PrimaryLink href={ROUTES.api.authStart}>Connect a brokerage in SnapTrade</PrimaryLink>
+            <PrimaryLink href={APP.snaptradeDashboardUrl}>Connect a brokerage in SnapTrade</PrimaryLink>
             <SecondaryButton onClick={rebuild} disabled={rebuilding}>
               {rebuilding ? "Rebuilding…" : "Rebuild my recap"}
             </SecondaryButton>
@@ -295,7 +296,9 @@ function ReadyEnd({
         </p>
         <div className="mt-4 flex flex-col gap-3">
           <a
-            href={ROUTES.api.authStart}
+            href={APP.snaptradeDashboardUrl}
+            target="_blank"
+            rel="noopener"
             className="block border border-paper/60 px-5 py-3.5 text-center font-display text-base font-extrabold hover:bg-paper hover:text-ink"
           >
             Add another brokerage

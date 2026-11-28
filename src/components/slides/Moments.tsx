@@ -13,19 +13,26 @@ const LISTING_MOMENT = { SPCX: "spcx-listing", ANT: "ant-listing" } as const;
 export function Listings({ summary, accent }: SlideProps) {
   const listings = summary.listings!;
   const dayOne = listings.some((l) => l.tradedOnListingDay);
+  // "Never traded it" is a claim about absence, so it needs complete history that reaches back to the listing.
+  const historyComplete = summary.status === "complete" && summary.notices.accountsWithoutHistory === 0;
   return (
     <SlideFrame accent={accent} eyebrow="New listings · 2026">
       <Headline at={0}>{dayOne ? "You were there on day one." : "The year's big listings."}</Headline>
       <div className="mt-[6cqw] flex flex-col gap-[5cqw]">
         {listings.map((l, i) => (
-          <ListingCard key={l.symbol} listing={l} at={600 + i * 1100} />
+          <ListingCard
+            key={l.symbol}
+            listing={l}
+            at={600 + i * 1100}
+            canClaimNoTrades={historyComplete && summary.coverage.start <= MOMENTS[LISTING_MOMENT[l.symbol]].date}
+          />
         ))}
       </div>
     </SlideFrame>
   );
 }
 
-function ListingCard({ listing: l, at }: { listing: ListingMoment; at: number }) {
+function ListingCard({ listing: l, at, canClaimNoTrades }: { listing: ListingMoment; at: number; canClaimNoTrades: boolean }) {
   const moment = momentText(MOMENTS[LISTING_MOMENT[l.symbol]]);
   const quiz = l.quiz ? receipt(l.quiz, { action: l.tradedOnListingDay && l.firstAction ? l.firstAction : "nothing" }) : null;
   const stamp = usePhase(at + 900, 260);
@@ -36,7 +43,7 @@ function ListingCard({ listing: l, at }: { listing: ListingMoment; at: number })
   }
   if (l.trades > 0) lines.push(`${formatCount(l.trades)} ${plural(l.trades, "trade")} in all.`);
   lines.push(l.holdsNow ? "Still holding." : l.trades > 0 ? "Not holding now." : "Not holding.");
-  if (l.trades === 0 && l.holdsNow) lines.splice(0, lines.length, "You hold it.", "Never traded it.");
+  if (l.trades === 0 && l.holdsNow) lines.splice(0, lines.length, "You hold it.", ...(canClaimNoTrades ? ["Never traded it."] : []));
 
   return (
     <Reveal at={at} className="border border-line bg-panel/70 px-[4.4cqw] py-[4cqw]">

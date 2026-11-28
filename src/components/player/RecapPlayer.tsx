@@ -56,12 +56,14 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   }, [durationsKey, durations]);
 
   // The one clock: animation-frame deltas, capped so a stalled frame cannot skip a slide.
+  // The cap is half a second so a browser that throttles frames (in-app browsers under load,
+  // embedded panes) still plays close to real time instead of in slow motion.
   useEffect(() => {
     if (!playing) return;
     let frame = 0;
     let last: number | null = null;
     const step = (now: number) => {
-      if (last !== null) dispatch({ type: "tick", dt: Math.min(now - last, 100) });
+      if (last !== null) dispatch({ type: "tick", dt: Math.min(now - last, 500) });
       last = now;
       frame = requestAnimationFrame(step);
     };

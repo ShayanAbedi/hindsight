@@ -44,6 +44,8 @@ export default function Home() {
             <RecapPlayer
               summary={demo}
               demo
+              variant="embedded"
+              loop={false}
               endScreen={
                 <div className="flex flex-col gap-4 p-5">
                   <p className="font-display text-2xl font-black leading-tight">
