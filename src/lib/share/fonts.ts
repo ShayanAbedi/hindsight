@@ -5,14 +5,15 @@ import { parseFontMetrics, type FontMetrics } from "./text";
 /**
  * The font files the share images are drawn with. Both families are under the
  * SIL Open Font License; the licence texts sit next to the files.
- * Static instances, because the renderer cannot read variable fonts.
+ * Static instances, because the renderer cannot read variable fonts. Each
+ * path is a literal so the bundler ships exactly these files.
  */
 export const FONT_FILES = {
-  "display-medium": { family: THEME.font.display, weight: 500, url: new URL("./fonts/Archivo-Medium.ttf", import.meta.url) },
-  "display-bold": { family: THEME.font.display, weight: 700, url: new URL("./fonts/Archivo-Bold.ttf", import.meta.url) },
-  "display-black": { family: THEME.font.display, weight: 900, url: new URL("./fonts/Archivo-Black.ttf", import.meta.url) },
-  "mono-medium": { family: THEME.font.mono, weight: 500, url: new URL("./fonts/JetBrainsMono-Medium.ttf", import.meta.url) },
-  "mono-bold": { family: THEME.font.mono, weight: 700, url: new URL("./fonts/JetBrainsMono-Bold.ttf", import.meta.url) },
+  "display-medium": { family: THEME.font.display, weight: 500, load: () => readFileSync(new URL("./fonts/Archivo-Medium.ttf", import.meta.url)) },
+  "display-bold": { family: THEME.font.display, weight: 700, load: () => readFileSync(new URL("./fonts/Archivo-Bold.ttf", import.meta.url)) },
+  "display-black": { family: THEME.font.display, weight: 900, load: () => readFileSync(new URL("./fonts/Archivo-Black.ttf", import.meta.url)) },
+  "mono-medium": { family: THEME.font.mono, weight: 500, load: () => readFileSync(new URL("./fonts/JetBrainsMono-Medium.ttf", import.meta.url)) },
+  "mono-bold": { family: THEME.font.mono, weight: 700, load: () => readFileSync(new URL("./fonts/JetBrainsMono-Bold.ttf", import.meta.url)) },
 } as const;
 
 export type FontFace = keyof typeof FONT_FILES;
@@ -24,7 +25,7 @@ const metrics = new Map<FontFace, FontMetrics>();
 export function fontData(face: FontFace): Buffer {
   let buffer = data.get(face);
   if (!buffer) {
-    buffer = readFileSync(FONT_FILES[face].url);
+    buffer = FONT_FILES[face].load();
     data.set(face, buffer);
   }
   return buffer;
