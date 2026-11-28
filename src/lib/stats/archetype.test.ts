@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateSummary, type ArchetypeId, type RecapInput, type Txn } from "@/lib/contracts";
 import { computeRecap } from "./index";
-import { account, cash, position, recapInput, txn, weekdays } from "./testing";
+import { account, cash, position, recapInput, txn, weekdays } from "./builders";
 
 function archetypeOf(input: RecapInput): ArchetypeId {
   const stats = computeRecap(input);

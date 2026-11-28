@@ -10,7 +10,7 @@ import type {
 } from "@/lib/contracts";
 
 /**
- * Builders for tests and the demo generator. They keep test inputs short:
+ * Builders for tests and the demo generator (`src/lib/demo`). They keep test inputs short:
  * every field has a sensible default and only what a case is about is spelled out.
  */
 
@@ -30,6 +30,8 @@ export function account(over: Partial<AccountSnapshot> = {}): AccountSnapshot {
 let txnSeq = 0;
 
 export interface TxnOpts {
+  /** Fixed id; otherwise a running counter. */
+  id?: string;
   accountId?: string;
   units?: number | null;
   price?: number | null;
@@ -63,7 +65,7 @@ export function txn(type: string, symbol: string | null, date: string, opts: Txn
       : opts.amount;
   txnSeq += 1;
   return {
-    id: `t${txnSeq}`,
+    id: opts.id ?? `t${txnSeq}`,
     accountId: opts.accountId ?? "acct-1",
     type,
     date: iso,

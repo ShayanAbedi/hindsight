@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SLIDE_ORDER, validateSummary, type RecapInput, type RecapStats } from "@/lib/contracts";
 import { computeRecap } from "./index";
-import { account, cash, position, recapInput, txn, weekdays } from "./testing";
+import { account, cash, position, recapInput, txn, weekdays } from "./builders";
 
 function run(input: RecapInput): RecapStats {
   const stats = computeRecap(input);
