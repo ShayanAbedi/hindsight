@@ -1,0 +1,629 @@
+/* v08 Late Edition. Every rule is scoped under .v08. */
+.v08 {
+  --paper: #efeadf;
+  --ink: #151311;
+  --ink-2: #4a453e;
+  --red: #a8161c;
+  --rule: #c9c1b0;
+  --serif: var(--v08-display), Georgia, "Times New Roman", serif;
+  --sans: var(--v08-text), "Franklin Gothic", Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(21, 19, 17, 0.05) 0.5px, transparent 0.8px);
+  background-size: 4px 4px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.v08-screen {
+  width: 390px;
+  height: 844px;
+}
+
+.v08-card {
+  width: 390px;
+  height: 693px;
+}
+
+.v08 .v08-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 22px 26px;
+}
+
+.v08 .v08-content.has-chrome {
+  padding-top: 56px;
+}
+
+/* --- Chrome ------------------------------------------------------------- */
+
+.v08 .v08-chrome {
+  position: absolute;
+  z-index: 2;
+  top: 20px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.v08 .v08-segs {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+}
+
+.v08 .v08-segs span {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: var(--rule);
+}
+
+.v08 .v08-segs span.is-done {
+  background: var(--ink);
+}
+
+.v08 .v08-segs i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--red);
+}
+
+.v08 .v08-pause {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.v08 .v08-pause span {
+  width: 2.5px;
+  height: 9px;
+  background: var(--ink);
+}
+
+/* --- Masthead ----------------------------------------------------------- */
+
+.v08 .v08-mast {
+  position: relative;
+  text-align: center;
+}
+
+.v08 .v08-mast-name {
+  font-family: var(--serif);
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.v08 .v08-mast.is-small .v08-mast-name {
+  font-size: 26px;
+}
+
+.v08 .v08-dateline {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.v08 .v08-flag {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  padding: 3px 7px;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.v08 .v08-mast:not(.is-small) .v08-flag {
+  top: -14px;
+}
+
+/* --- Type --------------------------------------------------------------- */
+
+.v08 .v08-kicker {
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.v08 .v08-h1 {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.v08 .v08-lede {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.v08 .v08-lede::first-letter {
+  float: left;
+  margin: 6px 8px 0 0;
+  font-size: 62px;
+  font-weight: 900;
+  line-height: 0.8;
+  color: var(--red);
+}
+
+.v08 .v08-cols {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--ink);
+}
+
+.v08 .v08-cols > div {
+  padding: 8px 12px 0 0;
+}
+
+.v08 .v08-cols > div + div {
+  padding: 8px 0 0 12px;
+  border-left: 1px solid var(--rule);
+}
+
+.v08 .v08-cols-end {
+  margin-top: auto;
+}
+
+.v08 .v08-colhead {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.v08 .v08-colhead span {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.v08 .v08-index {
+  margin-top: 4px;
+  list-style: none;
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.v08 .v08-index li + li {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dotted var(--rule);
+}
+
+.v08 .v08-small {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.v08 .v08-small b {
+  color: var(--ink);
+}
+
+.v08 .v08-center {
+  text-align: center;
+}
+
+.v08 .v08-cta {
+  margin-top: auto;
+}
+
+.v08 .v08-button {
+  display: block;
+  padding: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  font-style: italic;
+  text-decoration: none;
+}
+
+.v08 .v08-cta .v08-small {
+  margin-top: 10px;
+}
+
+/* --- Trade count -------------------------------------------------------- */
+
+.v08 .v08-lead {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-style: italic;
+}
+
+.v08 .v08-hero {
+  font-family: var(--serif);
+  font-size: 200px;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+}
+
+.v08 .v08-unit {
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  color: var(--red);
+}
+
+.v08 .v08-table {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.v08 .v08-table > div {
+  padding: 8px 10px 10px;
+}
+
+.v08 .v08-table > div:first-child {
+  padding-left: 0;
+}
+
+.v08 .v08-table > div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.v08 .v08-num {
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+.v08 .v08-num.is-ticker {
+  font-family: var(--sans);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.v08 .v08-split-note {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+}
+
+.v08 .v08-agate {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
+}
+
+.v08 .v08-agate p:last-child {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.v08 .v08-agate span {
+  padding-right: 12px;
+  margin-right: 12px;
+  border-right: 1px solid var(--rule);
+}
+
+.v08 .v08-agate span:last-child {
+  border-right: 0;
+}
+
+.v08 .v08-agate small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* --- Year --------------------------------------------------------------- */
+
+.v08 .v08-h2 {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.v08 .v08-cal {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--rule);
+}
+
+.v08 .v08-month {
+  padding: 6px 6px 8px;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.v08 .v08-month.is-busiest {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+  background: rgba(168, 22, 28, 0.06);
+}
+
+.v08 .v08-month p {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  font-style: italic;
+  margin-bottom: 3px;
+}
+
+.v08 .v08-month.is-busiest p {
+  color: var(--red);
+}
+
+.v08 .v08-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1.5px;
+}
+
+.v08 .v08-days span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(21, 19, 17, 0.3) 0 1px, transparent 1.4px);
+}
+
+.v08 .v08-days span.is-blank {
+  background: none;
+}
+
+.v08 .v08-days span.is-trade {
+  background: var(--ink);
+}
+
+.v08 .v08-days span.is-top {
+  background: var(--red);
+  box-shadow: 0 0 0 1.5px var(--paper), 0 0 0 3px var(--red);
+}
+
+.v08 .v08-pull {
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.v08 .v08-pull.is-red {
+  color: var(--red);
+}
+
+/* --- Nov 5 -------------------------------------------------------------- */
+
+.v08 .v08-h2-big {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.v08 .v08-day-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 4px;
+  font-family: var(--serif);
+}
+
+.v08 .v08-inline-num {
+  font-size: 230px;
+  font-weight: 900;
+  line-height: 0.9;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+.v08 .v08-day-row em {
+  font-size: 54px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.v08 .v08-dek {
+  margin-top: 12px;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-2);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.v08 .v08-agate-day {
+  margin-top: 12px;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.v08 .v08-correction {
+  position: relative;
+  margin-top: auto;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--ink);
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px var(--ink);
+}
+
+.v08 .v08-said {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+.v08 .v08-did {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.v08 .v08-stamp {
+  position: absolute;
+  top: -12px;
+  right: 10px;
+  padding: 3px 8px;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* --- Finale ------------------------------------------------------------- */
+
+.v08 .v08-archetype {
+  margin-top: 8px;
+  font-family: var(--serif);
+  font-size: 66px;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.v08 .v08-archetype-card {
+  margin-top: 24px;
+  font-size: 54px;
+}
+
+.v08 .v08-quote {
+  position: relative;
+  margin: 22px 0 0;
+  padding: 14px 0 0 40px;
+  border-top: 1px solid var(--ink);
+  font-family: var(--serif);
+  font-size: 21px;
+  font-style: italic;
+  line-height: 1.38;
+}
+
+.v08 .v08-quote::before {
+  content: "\201C";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  font-size: 72px;
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1;
+  color: var(--red);
+}
+
+.v08 .v08-quote-card {
+  font-size: 17.5px;
+  margin-top: 16px;
+}
+
+.v08 .v08-table-end {
+  margin-top: auto;
+}
+
+.v08 .v08-sample {
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.v08 .v08-tickers {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.v08 .v08-address {
+  margin-top: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+/* --- Motion: ink settles on the page. ------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v08 .v08-content > * {
+    animation: v08-ink 700ms ease-out both;
+  }
+  .v08 .v08-content > *:nth-child(n + 3) {
+    animation-delay: 160ms;
+  }
+  .v08 .v08-content > *:nth-child(n + 5) {
+    animation-delay: 320ms;
+  }
+  @keyframes v08-ink {
+    from {
+      opacity: 0;
+      filter: blur(2px);
+    }
+  }
+}
+
+.v08 .v08-mast.is-small {
+  text-align: left;
+}
+
+.v08 .v08-mast.is-small .v08-flag {
+  top: 8px;
+}

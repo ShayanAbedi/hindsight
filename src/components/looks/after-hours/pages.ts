@@ -1,4 +1,5 @@
 import type { LookPages } from "../types";
+import { Landing } from "./Landing";
 
-/** SEAM (After Hours look). Placeholder: no pages of its own yet. */
-export const afterHoursPages: LookPages = {};
+/** After Hours pages. Everything else uses the default pages, restyled by `tokens.css`. */
+export const afterHoursPages: LookPages = { Landing };

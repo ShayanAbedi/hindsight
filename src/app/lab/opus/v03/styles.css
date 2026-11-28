@@ -1,0 +1,542 @@
+/* v03 Moonwatch. Every rule is scoped under .v03. */
+.v03 {
+  --night: #0b1322;
+  --night-2: #16223a;
+  --moon: #ece5d3;
+  --dim: #8e99b0;
+  --gold: #e8c66f;
+  --display: var(--v03-display), Georgia, serif;
+  --mono: var(--v03-text), ui-monospace, monospace;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, #15233d 0%, var(--night) 60%);
+  color: var(--moon);
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 100;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.v03-screen {
+  width: 390px;
+  height: 844px;
+}
+
+.v03-card {
+  width: 390px;
+  height: 693px;
+}
+
+.v03 .v03-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--moon);
+}
+
+.v03 .v03-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 70px 28px 30px;
+}
+
+.v03-card .v03-content {
+  padding: 26px 28px 22px;
+}
+
+.v03 .v03-center {
+  text-align: center;
+}
+
+.v03 .v03-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.v03 .v03-note {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+/* --- Moons -------------------------------------------------------------- */
+
+.v03 .v03-moon {
+  display: block;
+  overflow: visible;
+}
+
+.v03 .v03-moon-dark {
+  fill: var(--night-2);
+  stroke: rgba(236, 229, 211, 0.28);
+  stroke-width: 1;
+}
+
+.v03 .v03-moon-lit {
+  fill: var(--moon);
+}
+
+.v03 .v03-moon.is-glow {
+  filter: drop-shadow(0 0 22px rgba(232, 198, 111, 0.45));
+}
+
+.v03 .v03-moon.is-glow .v03-moon-lit {
+  fill: #f3ead0;
+}
+
+/* --- Chrome ------------------------------------------------------------- */
+
+.v03 .v03-chrome {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  right: 28px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.v03 .v03-segs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+
+.v03 .v03-segs span {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(236, 229, 211, 0.18);
+  overflow: hidden;
+}
+
+.v03 .v03-segs span.is-done {
+  background: var(--moon);
+}
+
+.v03 .v03-segs i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--gold);
+}
+
+.v03 .v03-pause {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 229, 211, 0.45);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.v03 .v03-pause span {
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--moon);
+}
+
+/* --- Landing ------------------------------------------------------------ */
+
+.v03 .v03-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.v03-screen .v03-top {
+  margin-top: -36px;
+}
+
+.v03 .v03-landing-moon {
+  margin: 62px auto 34px;
+  filter: drop-shadow(0 0 30px rgba(236, 229, 211, 0.18));
+}
+
+.v03 .v03-h1 {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 50px;
+  font-weight: 300;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.v03 .v03-h1 em,
+.v03 .v03-h2 em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.v03 .v03-body {
+  margin-top: 20px;
+  font-size: 18px;
+  font-weight: 350;
+  line-height: 1.5;
+}
+
+.v03 .v03-cta {
+  margin-top: auto;
+  text-align: center;
+}
+
+.v03 .v03-button {
+  display: block;
+  padding: 17px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(232, 198, 111, 0.1);
+  color: var(--moon);
+  font-size: 19px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.v03 .v03-cta .v03-note {
+  margin-top: 14px;
+  padding: 0 12px;
+}
+
+/* --- Trade count -------------------------------------------------------- */
+
+.v03 .v03-eyebrow {
+  margin-top: 8px;
+}
+
+.v03 .v03-stage {
+  margin-top: 70px;
+  text-align: center;
+}
+
+.v03 .v03-lead {
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--dim);
+}
+
+.v03 .v03-hero {
+  font-size: 190px;
+  font-weight: 250;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variation-settings: "SOFT" 100, "opsz" 144;
+  margin-top: 6px;
+}
+
+.v03 .v03-unit {
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--gold);
+}
+
+.v03 .v03-phases {
+  margin-top: 56px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+.v03 .v03-phases > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.v03 .v03-star {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  font-size: 34px;
+  color: var(--gold);
+}
+
+.v03 .v03-num {
+  margin-top: 10px;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.v03 .v03-mono {
+  font-family: var(--mono);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.v03 .v03-num-sm {
+  font-size: 17px;
+  line-height: 36px;
+}
+
+.v03 .v03-num + .v03-label {
+  margin-top: 6px;
+}
+
+.v03 .v03-foot {
+  margin-top: auto;
+}
+
+/* --- Year picture ------------------------------------------------------- */
+
+.v03 .v03-h2 {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.05;
+}
+
+.v03 .v03-orbits {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 0;
+  justify-items: center;
+}
+
+.v03 .v03-orbit {
+  text-align: center;
+}
+
+.v03 .v03-orbit svg {
+  display: block;
+  overflow: visible;
+}
+
+.v03 .v03-day {
+  fill: rgba(236, 229, 211, 0.28);
+}
+
+.v03 .v03-day.is-trade {
+  fill: var(--moon);
+}
+
+.v03 .v03-day.is-top {
+  fill: var(--gold);
+}
+
+.v03 .v03-day.is-out {
+  fill: rgba(236, 229, 211, 0.1);
+}
+
+.v03 .v03-orbit-name {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--moon);
+}
+
+.v03 .v03-orbit-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.v03 .v03-orbit.is-busiest .v03-orbit-name,
+.v03 .v03-orbit.is-busiest .v03-orbit-count {
+  color: var(--gold);
+}
+
+.v03 .v03-orbit.is-busiest svg {
+  filter: drop-shadow(0 0 10px rgba(232, 198, 111, 0.5));
+}
+
+.v03 .v03-orbits + .v03-note {
+  margin-top: 12px;
+  padding: 0 6px;
+}
+
+.v03 .v03-pair {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(236, 229, 211, 0.18);
+}
+
+.v03 .v03-pair-value {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.v03 .v03-pair .v03-note {
+  margin-top: 2px;
+}
+
+/* --- Nov 5 -------------------------------------------------------------- */
+
+.v03 .v03-new-moon {
+  margin: -30px auto 22px;
+}
+
+.v03 .v03-tickers {
+  margin-top: 22px;
+  font-family: var(--mono);
+  font-size: 19px;
+  letter-spacing: 0.08em;
+}
+
+.v03 .v03-fact {
+  margin-top: 22px;
+  padding: 0 10px;
+}
+
+.v03 .v03-quiz {
+  margin-top: auto;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(236, 229, 211, 0.22);
+  background: rgba(22, 34, 58, 0.7);
+}
+
+.v03 .v03-said {
+  margin-top: 6px;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--dim);
+}
+
+.v03 .v03-did {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.v03 .v03-verdict {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* --- Finale ------------------------------------------------------------- */
+
+.v03 .v03-full {
+  margin: 44px auto 0;
+}
+
+.v03 .v03-archetype {
+  margin-top: 30px;
+  text-align: center;
+  font-size: 50px;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--gold);
+}
+
+.v03 .v03-roast {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 350;
+  line-height: 1.5;
+}
+
+.v03 .v03-stats {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid rgba(236, 229, 211, 0.18);
+}
+
+.v03 .v03-stats .v03-num {
+  margin-top: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v03 .v03-sample {
+  margin-top: 16px;
+}
+
+.v03 .v03-full-card {
+  margin-top: 30px;
+}
+
+.v03 .v03-archetype-card {
+  margin-top: 22px;
+  font-size: 42px;
+}
+
+.v03 .v03-roast-card {
+  margin-top: 16px;
+  font-size: 16.5px;
+}
+
+.v03 .v03-address {
+  margin-top: 16px;
+}
+
+/* --- Motion: the sky settles slowly. ------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .v03 .v03-moon,
+  .v03 .v03-orbit {
+    animation: v03-rise 1600ms cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  }
+  .v03 .v03-orbit:nth-child(3n + 2) {
+    animation-delay: 150ms;
+  }
+  .v03 .v03-orbit:nth-child(3n) {
+    animation-delay: 300ms;
+  }
+  .v03 .v03-stars {
+    animation: v03-twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes v03-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes v03-twinkle {
+    to {
+      opacity: 0.55;
+    }
+  }
+}
+
+.v03 .v03-card-tickers {
+  margin-top: auto;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+.v03 .v03-card-tickers + .v03-stats {
+  margin-top: 14px;
+}
+
+.v03 .v03-stats-2 {
+  grid-template-columns: 1fr 1fr;
+}

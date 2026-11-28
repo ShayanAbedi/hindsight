@@ -1,0 +1,464 @@
+/* r2 v05 After Hours. Every rule is scoped under .r2v05. */
+.r2v05 {
+  --wall: #1b1b19;
+  --panel: #232321;
+  --light: #ede9e1;
+  --grey: #a19c92;
+  --mat: #57554f;
+  --hair: #3a3935;
+  --brass: #c9a45c;
+  --serif: var(--r2v05-display), Didot, Georgia, serif;
+  --sans: var(--r2v05-text), Arial, sans-serif;
+  position: relative;
+  overflow: hidden;
+  background: var(--wall);
+  color: var(--light);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.45;
+  /* Bodoni's display optical sizes thin the hairlines until they vanish on a dark
+     ground; a text-size cut keeps every stroke visible. */
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 18;
+}
+
+.r2v05-screen {
+  width: 390px;
+  height: 844px;
+}
+
+.r2v05 .r2v05-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 28px 28px;
+}
+
+.r2v05 .r2v05-content.has-chrome {
+  padding-top: 80px;
+}
+
+.r2v05 .r2v05-brass {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+/* --- Chrome ------------------------------------------------------------- */
+
+.r2v05 .r2v05-chrome {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 28px;
+  right: 28px;
+}
+
+.r2v05 .r2v05-segs {
+  display: flex;
+  gap: 4px;
+}
+
+.r2v05 .r2v05-segs span {
+  position: relative;
+  flex: 1;
+  height: 1.5px;
+  background: var(--hair);
+}
+
+.r2v05 .r2v05-segs span.is-done {
+  background: var(--light);
+}
+
+.r2v05 .r2v05-segs i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--light);
+}
+
+.r2v05 .r2v05-chrome-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 11px;
+  font-size: 12px;
+  color: var(--grey);
+}
+
+.r2v05 .r2v05-pause {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--light);
+  cursor: pointer;
+}
+
+.r2v05 .r2v05-pause i {
+  width: 2px;
+  height: 9px;
+  background: var(--light);
+}
+
+.r2v05 .r2v05-pause i + i {
+  margin-right: 5px;
+}
+
+/* --- Frames and placards --------------------------------------------------- */
+
+.r2v05 .r2v05-frame {
+  position: relative;
+  border: 2px solid var(--light);
+  padding: 11px;
+}
+
+.r2v05 .r2v05-mat {
+  position: relative;
+  height: 100%;
+  border: 1px solid var(--mat);
+  background: var(--panel);
+  padding: 16px;
+}
+
+.r2v05 .r2v05-placard {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--light);
+}
+
+.r2v05 .r2v05-ptitle {
+  font-family: var(--serif);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.r2v05 .r2v05-small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--grey);
+}
+
+.r2v05 .r2v05-ptitle + .r2v05-small {
+  margin-top: 3px;
+}
+
+.r2v05 .r2v05-pbody {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* --- Landing ------------------------------------------------------------ */
+
+.r2v05 .r2v05-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.r2v05 .r2v05-top span:first-child {
+  font-weight: 600;
+}
+
+.r2v05 .r2v05-top span + span {
+  color: var(--grey);
+}
+
+.r2v05 .r2v05-h1 {
+  margin-top: 54px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 62px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.r2v05 .r2v05-body {
+  margin-top: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.r2v05 .r2v05-landing-piece {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 18px;
+  align-items: end;
+}
+
+.r2v05 .r2v05-landing-piece .r2v05-placard {
+  margin-top: 0;
+}
+
+.r2v05 .r2v05-frame-sm {
+  height: 150px;
+}
+
+.r2v05 .r2v05-frame-sm .r2v05-mat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.r2v05 .r2v05-cta {
+  margin-top: auto;
+}
+
+.r2v05 .r2v05-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 54px;
+  padding: 0 18px;
+  background: var(--light);
+  color: var(--wall);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.r2v05 .r2v05-cta .r2v05-small {
+  margin-top: 10px;
+}
+
+/* --- Trade count -------------------------------------------------------- */
+
+.r2v05 .r2v05-strokes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 6.6px;
+}
+
+.r2v05 .r2v05-strokes i {
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(var(--grey) 0 7px, transparent 7px 11px, var(--grey) 11px);
+}
+
+.r2v05 .r2v05-strokes i.is-buy {
+  background: var(--light);
+}
+
+.r2v05 .r2v05-lead {
+  margin-top: 24px;
+  font-size: 16px;
+}
+
+.r2v05 .r2v05-hero {
+  font-family: var(--serif);
+  font-size: 160px;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  margin-left: -4px;
+}
+
+.r2v05 .r2v05-hero-xl {
+  font-size: 200px;
+}
+
+.r2v05 .r2v05-unit {
+  display: block;
+  margin-top: 10px;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.r2v05 .r2v05-content > .r2v05-placard:last-child,
+.r2v05 .r2v05-hero + .r2v05-placard {
+  margin-top: auto;
+}
+
+.r2v05 .r2v05-stats {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.r2v05 .r2v05-stats p {
+  display: flex;
+  flex-direction: column;
+}
+
+.r2v05 .r2v05-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.r2v05 .r2v05-stat.is-brass {
+  color: var(--brass);
+}
+
+.r2v05 .r2v05-brass-sm {
+  width: 8px;
+  height: 8px;
+}
+
+.r2v05 .r2v05-stats-2 {
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+/* --- Year --------------------------------------------------------------- */
+
+.r2v05 .r2v05-h2 {
+  font-family: var(--serif);
+  font-size: 68px;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.r2v05 .r2v05-frame-cal {
+  margin-top: 18px;
+}
+
+.r2v05 .r2v05-frame-cal .r2v05-mat {
+  padding: 12px;
+}
+
+.r2v05 .r2v05-cal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 14px;
+}
+
+.r2v05 .r2v05-cal p {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--grey);
+  margin-bottom: 4px;
+}
+
+.r2v05 .r2v05-cal .is-busiest p {
+  color: var(--light);
+}
+
+.r2v05 .r2v05-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2.5px;
+}
+
+.r2v05 .r2v05-days span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.r2v05 .r2v05-days span.is-blank {
+  box-shadow: none;
+}
+
+.r2v05 .r2v05-days span.is-trade {
+  background: var(--light);
+  box-shadow: none;
+}
+
+.r2v05 .r2v05-days span.is-top {
+  background: var(--brass);
+  box-shadow: none;
+}
+
+/* --- Nov 5 -------------------------------------------------------------- */
+
+.r2v05 .r2v05-frame-tickers {
+  margin-top: 18px;
+}
+
+.r2v05 .r2v05-tickers p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1.25;
+}
+
+.r2v05 .r2v05-frame-tickers + .r2v05-placard {
+  margin-top: auto;
+}
+
+.r2v05 .r2v05-quiz {
+  padding-left: 12px;
+  border-left: 2px solid var(--brass);
+  font-weight: 600;
+}
+
+.r2v05 .r2v05-quiz .r2v05-small {
+  font-weight: 400;
+}
+
+.r2v05 .r2v05-verdict {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brass);
+}
+
+/* --- Finale ------------------------------------------------------------- */
+
+.r2v05 .r2v05-frame-name {
+  margin-top: 14px;
+  height: 270px;
+}
+
+.r2v05 .r2v05-frame-name .r2v05-mat {
+  display: flex;
+  align-items: flex-end;
+  padding: 20px;
+}
+
+.r2v05 .r2v05-name {
+  font-family: var(--serif);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.r2v05 .r2v05-brass-corner {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 12px;
+  height: 12px;
+}
+
+.r2v05 .r2v05-roast {
+  font-size: 15.5px;
+}
+
+.r2v05 .r2v05-stats-end {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--mat);
+}
+
+.r2v05 .r2v05-sample {
+  margin-top: 10px;
+}
+
+/* --- Motion: the gallery lights come up. ------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .r2v05 .r2v05-frame {
+    animation: r2v05-lights 1200ms ease-out both;
+  }
+  @keyframes r2v05-lights {
+    from {
+      border-color: var(--hair);
+      opacity: 0.3;
+    }
+  }
+}

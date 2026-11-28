@@ -1,0 +1,101 @@
+.labi-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #808080;
+  color: #0a0a0a;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  padding: 48px 24px 64px;
+}
+
+.labi-header,
+.labi-list {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.labi-crumb {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.labi-title {
+  margin-top: 6px;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.labi-lede {
+  margin-top: 12px;
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.labi-list {
+  margin-top: 36px;
+  display: grid;
+  gap: 14px;
+}
+
+.labi-item {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: #8c8c8c;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.labi-item:hover,
+.labi-item:focus-visible {
+  background: #969696;
+}
+
+.labi-swatch {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 96px;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.labi-swatch span {
+  flex: 1;
+  height: 28px;
+  border-radius: 3px;
+}
+
+.labi-body {
+  display: grid;
+  gap: 4px;
+}
+
+.labi-id {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.labi-name {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.labi-concept {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.labi-fonts {
+  font-size: 13px;
+}
