@@ -68,6 +68,18 @@ _Avoid_: Quiet year, fallback recap
 One screen of a recap. A slide is shown only when it applies to the person.
 _Avoid_: Card, page, story
 
+**Piece**:
+The one artwork drawn from a person's Recap Summary, different for every person. The recap builds it slide by slide and the finale shows it whole.
+_Avoid_: Puzzle, avatar, badge, chart
+
+**Tile**:
+One region of the piece, holding the small drawing made from one slide's numbers.
+_Avoid_: Cell, puzzle piece, glyph
+
+**Look**:
+One complete visual identity for the app. Several exist only while the owner is choosing between them.
+_Avoid_: Theme, skin, version
+
 **Finale**:
 The last slide: the archetype and the roast.
 

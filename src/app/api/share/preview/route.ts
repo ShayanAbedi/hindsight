@@ -1,4 +1,5 @@
 import { getDemoSummary } from "@/lib/demo";
+import { getLook } from "@/lib/look/server";
 import { getSession } from "@/lib/session";
 import { toShareCard } from "@/lib/share/project";
 import { renderShareImage } from "@/lib/share/render";
@@ -21,13 +22,15 @@ export async function GET(request: Request) {
   const size = query.get("size");
   if (!isShareImageSize(size)) return fail(400, "size must be story, square or og");
   const showDollars = query.get("dollars") === "1";
+  const look = await getLook();
 
   const demo = query.get("demo");
   if (demo !== null) {
     const persona = PERSONAS.find((p) => p === demo);
     if (!persona) return fail(400, "demo must be trader or holder");
-    return renderShareImage(toShareCard(getDemoSummary(persona), { showDollars }), size, {
-      headers: { "cache-control": "public, max-age=3600" },
+    return renderShareImage(toShareCard(getDemoSummary(persona), { showDollars, look }), size, {
+      // The look comes from a cookie, so a shared cache must not hand one look's image to another.
+      headers: { "cache-control": "private, max-age=600", vary: "Cookie" },
     });
   }
 
@@ -36,7 +39,7 @@ export async function GET(request: Request) {
   const summary = await summaryForSession(session.id);
   if (!summary) return fail(409, "Your recap is not ready yet.");
 
-  return renderShareImage(toShareCard(summary, { showDollars }), size, {
+  return renderShareImage(toShareCard(summary, { showDollars, look }), size, {
     headers: { "cache-control": "private, no-store" },
   });
 }

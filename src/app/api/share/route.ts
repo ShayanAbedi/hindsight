@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ShareRequest } from "@/lib/contracts";
 import { trackServer } from "@/lib/analytics/server";
+import { getLook } from "@/lib/look/server";
 import { getSession } from "@/lib/session";
 import { getStore } from "@/lib/store";
 import { toShareCard } from "@/lib/share/project";
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
 
   const store = getStore();
   const existing = await store.getShareCardForSession(session.id);
-  const card = await store.upsertShareCard(session.id, toShareCard(summary, parsed.data));
+  const card = await store.upsertShareCard(session.id, toShareCard(summary, { ...parsed.data, look: await getLook() }));
 
   // Counted once per person: toggling dollars later updates the same link.
   if (!existing) {

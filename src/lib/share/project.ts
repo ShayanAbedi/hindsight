@@ -1,4 +1,6 @@
 import type { Coverage, RecapSummary, ShareCardDraft } from "@/lib/contracts";
+import type { LookId } from "@/lib/look";
+import { buildPiece } from "@/lib/piece";
 
 export const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -16,7 +18,7 @@ export function coverageLabel(coverage: Coverage): string | null {
  * spread, and the dollars block is built only when the person opted in.
  * Fees never reach a card.
  */
-export function toShareCard(summary: RecapSummary, { showDollars }: { showDollars: boolean }): ShareCardDraft {
+export function toShareCard(summary: RecapSummary, { showDollars, look }: { showDollars: boolean; look?: LookId }): ShareCardDraft {
   const traded = summary.topTickers?.map((t) => t.symbol) ?? [];
   const held = summary.holdings?.top.map((t) => t.symbol) ?? [];
   const tickers = (summary.mode === "trades" && traded.length > 0 ? traded : held).slice(0, 3);
@@ -35,6 +37,8 @@ export function toShareCard(summary: RecapSummary, { showDollars }: { showDollar
     busiestMonth: summary.yearPicture?.busiestMonth.month ?? null,
     monthlyTrades: summary.yearPicture ? [...summary.yearPicture.monthlyTrades] : null,
     positions: summary.holdings?.positions ?? null,
+    piece: buildPiece(summary),
+    ...(look ? { look } : {}),
     dollars: showDollars ? dollarsOf(summary) : null,
   };
 }

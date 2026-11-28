@@ -76,9 +76,9 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 | knife-catcher | The Knife Catcher | Outsized share of buys during Mar 30-31 or Nov 5-20 |
 | human-algo | The Human Algo | 200+ trades |
 | scalper | The Scalper | Most sells came within three days of the buy |
+| dca-bot | The DCA Bot | Recurring buys dominate, even when they are all one ticker |
 | full-port | Full Port: TICKER | One ticker is half or more of trades |
 | human-etf | The Human ETF | 30+ different tickers |
-| dca-bot | The DCA Bot | Recurring buys dominate |
 | dividend-aristocrat | Dividend Aristocrat | Dividends in nine or more months, few trades |
 | dry-powder | Dry Powder | Mostly cash |
 | new-listing | The New Listing | Started in the second half of 2026 |
@@ -103,6 +103,20 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 - One clock drives progress bars, count-ups and reveals, so pause and resume cannot drift.
 - Look: `src/lib/theme.ts`. Dark ground, one loud accent per slide, very large numerals, tickers in mono, ticker-tape and count-up motion.
 - Private figures show in the person's own recap.
+
+## The piece
+
+- Every person gets one piece: an artwork on a 6x6 grid, cut into one tile per story slide between the opener and the finale. Each tile holds a small drawing made from that slide's own numbers (`src/lib/piece`).
+- The layout of the tiles and every mark come from the person's Recap Summary, so no two pieces are alike and the same summary always gives the same piece.
+- The opener shows the empty frame. Each slide reveals its tile and a small thumbnail shows the piece so far. The finale shows the whole piece, titled with the archetype, and it is the hero of the Share Card.
+- The piece carries exactly one accent mark. It is drawn from counts, shares and dates only, never a dollar amount.
+
+## Looks (while choosing)
+
+- The app carries three looks: Trading Floor (the first build), Plate Index and After Hours. A cookie (`pr_look`) says which one a browser sees; `/api/look?set=<look>&to=<path>` sets it, and a small switcher sits in the corner of every page.
+- A look supplies its own slides, player chrome, landing page and share images, and remaps the colour and font tokens for everything else. Whatever a look does not supply falls back to Trading Floor.
+- A Share Card remembers the look it was made in.
+- Before launch: keep one look, and remove the switcher and the others.
 
 ## Sharing
 

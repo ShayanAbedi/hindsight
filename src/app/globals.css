@@ -1,20 +1,39 @@
 @import "tailwindcss";
+@import "../components/looks/plate/tokens.css";
+@import "../components/looks/after-hours/tokens.css";
 
-/* Tokens mirror src/lib/theme.ts, which share images read directly. */
+/* Trading Floor values, mirrored in src/lib/theme.ts, which share images read directly.
+   --ink is the ground and --paper the text. A look remaps these under [data-look]. */
+:root {
+  --ink: #0b0d0f;
+  --panel: #15191d;
+  --line: #2a3036;
+  --paper: #f4f1ea;
+  --muted: #8a939c;
+  --green: #19e68c;
+  --red: #ff4d4d;
+  --amber: #ffb020;
+  --blue: #3d7bff;
+  --violet: #b28cff;
+  --look-display: var(--font-archivo), system-ui, sans-serif;
+  --look-sans: var(--font-archivo), system-ui, sans-serif;
+  --look-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
 @theme inline {
-  --color-ink: #0b0d0f;
-  --color-panel: #15191d;
-  --color-line: #2a3036;
-  --color-paper: #f4f1ea;
-  --color-muted: #8a939c;
-  --color-green: #19e68c;
-  --color-red: #ff4d4d;
-  --color-amber: #ffb020;
-  --color-blue: #3d7bff;
-  --color-violet: #b28cff;
-  --font-display: var(--font-archivo), system-ui, sans-serif;
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --color-amber: var(--amber);
+  --color-blue: var(--blue);
+  --color-violet: var(--violet);
+  --font-display: var(--look-display);
+  --font-sans: var(--look-sans);
+  --font-mono: var(--look-mono);
 }
 
 body {

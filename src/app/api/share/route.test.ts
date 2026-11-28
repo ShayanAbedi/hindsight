@@ -8,6 +8,7 @@ const session = vi.hoisted(() => ({ current: { id: "dev-session" } as { id: stri
 const tracked = vi.hoisted(() => [] as unknown[][]);
 
 vi.mock("@/lib/session", () => ({ getSession: async () => session.current }));
+vi.mock("@/lib/look/server", () => ({ getLook: async () => "floor" }));
 vi.mock("@/lib/analytics/server", () => ({
   trackServer: async (...args: unknown[]) => {
     tracked.push(args);
@@ -111,7 +112,9 @@ describe("GET /api/share/preview", () => {
     session.current = null;
     const response = await preview(new Request("http://localhost/api/share/preview?size=story&dollars=0&demo=holder"));
     expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toMatch(/^public/);
+    // The demo card is drawn in the look the browser is trying, so it is cached per browser.
+    expect(response.headers.get("cache-control")).toMatch(/^private/);
+    expect(response.headers.get("vary")).toBe("Cookie");
   });
 
   it("needs a session outside demo mode, and a known size and persona", async () => {

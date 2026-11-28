@@ -137,6 +137,10 @@ describe("archetypes: order decides ties", () => {
     expect(archetypeOf(recapInput({ transactions: tx }))).toBe("scalper");
   });
 
+  it("dca-bot beats full-port", () => {
+    expect(archetypeOf(recapInput({ transactions: monthly("VOO", "03") }))).toBe("dca-bot");
+  });
+
   it("full-port beats human-etf", () => {
     const tx = [...Array.from({ length: 60 }, (_, i) => buy("NVDA", at(i))), ...Array.from({ length: 30 }, (_, i) => buy(`T${i}`, at(i)))];
     expect(archetypeOf(recapInput({ transactions: tx }))).toBe("full-port");
