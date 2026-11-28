@@ -1,14 +1,56 @@
-/* SEAM (After Hours look). Remaps the app's colour and font tokens while this look is on.
-   --ink is the ground and --paper the text. Placeholder values. */
+/* After Hours: the gallery after closing. Charcoal wall, warm light, one brass mark.
+   Remaps the app's colour and font tokens while this look is on; --ink is the ground
+   and --paper the text. Brass is reserved for the piece's one accent mark, so every
+   accent token a default page reaches for ("green", "red" and so on) is the warm light. */
 [data-look="after-hours"] {
-  --ink: #1c1b19;
-  --panel: #252320;
-  --line: #3a3733;
-  --paper: #efe9dc;
-  --muted: #a39d90;
-  --green: #d9a441;
-  --red: #d9a441;
-  --amber: #d9a441;
-  --blue: #d9a441;
-  --violet: #d9a441;
+  --ink: #1b1b19;
+  --panel: #232321;
+  --line: #3a3935;
+  --paper: #ede9e1;
+  --muted: #a19c92;
+  --green: #ede9e1;
+  --red: #ede9e1;
+  --amber: #ede9e1;
+  --blue: #ede9e1;
+  --violet: #ede9e1;
+  --brass: #c9a45c;
+  --look-display: var(--font-ah-display), Didot, "Bodoni 72", Georgia, serif;
+  --look-sans: var(--font-ah-sans), "Helvetica Neue", Arial, sans-serif;
+  /* No monospace in this look: tickers and labels are the sans, tracked. */
+  --look-mono: var(--font-ah-sans), "Helvetica Neue", Arial, sans-serif;
+
+  /* Bodoni's display optical sizes thin the hairlines until they vanish on a dark
+     ground; a text-size cut keeps every stroke visible at every size. The sans has
+     no optical-size axis, so this does not touch it. */
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 18;
+  color-scheme: dark;
+}
+
+/* --- Default pages and components, restyled ------------------------------- */
+
+/* The default pages set display type in black weights; a didone reads as a fat face
+   there. After Hours sets its serif at the regular weight. */
+[data-look="after-hours"] .font-display {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Rounded panels and pills become square-cornered, like frames and placards. */
+[data-look="after-hours"] .rounded-3xl,
+[data-look="after-hours"] .rounded-2xl,
+[data-look="after-hours"] .rounded-xl,
+[data-look="after-hours"] .rounded-lg {
+  border-radius: 2px;
+}
+
+/* The default slide ground draws a trading grid and a coloured glow; here it is the plain wall. */
+[data-look="after-hours"] .slide-ground {
+  background-image: none;
+}
+
+/* Pills and round buttons become square-cornered placards. */
+[data-look="after-hours"] a.rounded-full,
+[data-look="after-hours"] button.rounded-full {
+  border-radius: 2px;
 }

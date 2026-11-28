@@ -1,0 +1,583 @@
+/* After Hours player. Sizes are container units of the recap stage (100cqw = its width),
+   so a slide reads the same full screen and embedded small. Colours come from the look's
+   tokens; the only brass on a slide is the piece's own accent mark. */
+
+.ah-room {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(max(3.6cqw, env(safe-area-inset-top)) + 17cqw) 7cqw max(6.5cqw, env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--look-sans);
+  font-size: 4cqw;
+  line-height: 1.45;
+}
+
+.ah-push {
+  margin-top: auto;
+}
+
+.ah-gap {
+  margin-top: 4.6cqw;
+}
+
+/* --- Type ------------------------------------------------------------------ */
+
+.ah-eyebrow {
+  font-size: 3cqw;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin-bottom: 3cqw;
+}
+
+.ah-lead {
+  font-size: 4.3cqw;
+  line-height: 1.3;
+}
+
+.ah-title {
+  font-family: var(--look-display);
+  font-size: 8.6cqw;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.ah-hero {
+  display: block;
+  font-family: var(--look-display);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ah-hero-sans {
+  display: block;
+  font-family: var(--look-sans);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  margin-top: 1cqw;
+}
+
+.ah-hero-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 3.2cqw;
+}
+
+.ah-unit {
+  font-family: var(--look-display);
+  font-style: italic;
+  font-size: 10cqw;
+  line-height: 1;
+}
+
+.ah-unit-under {
+  margin-top: 1.6cqw;
+}
+
+.ah-body {
+  margin-top: 2.8cqw;
+  font-size: 4.1cqw;
+  line-height: 1.45;
+}
+
+.ah-note {
+  margin-top: 2.4cqw;
+  font-size: 3.3cqw;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ah-inline-num {
+  font-family: var(--look-display);
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.ah-ticker {
+  font-family: var(--look-sans);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* --- Frame ------------------------------------------------------------------- */
+
+.ah-frame {
+  align-self: flex-start;
+  border: max(1.5px, 0.5cqw) solid var(--paper);
+  padding: 2.6cqw;
+}
+
+.ah-mat {
+  box-sizing: content-box;
+  padding: 3cqw;
+  border: 1px solid #57554f;
+  background: var(--panel);
+}
+
+.ah-piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ah-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4cqw;
+}
+
+.ah-frame-side {
+  flex: none;
+  padding: 1.6cqw;
+}
+
+.ah-frame-side .ah-mat {
+  padding: 2cqw;
+}
+
+/* --- Placard ----------------------------------------------------------------- */
+
+.ah-placard {
+  padding-top: 2.6cqw;
+  border-top: 1px solid var(--paper);
+}
+
+.ah-ptitle {
+  font-family: var(--look-display);
+  font-style: italic;
+  font-size: 6cqw;
+  line-height: 1.15;
+}
+
+.ah-pdetail {
+  margin-top: 0.8cqw;
+  font-size: 3.1cqw;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ah-pbody {
+  margin-top: 2.2cqw;
+  font-size: 3.8cqw;
+  line-height: 1.5;
+}
+
+.ah-pbody-lg {
+  font-size: 4.6cqw;
+}
+
+.ah-pnote {
+  margin-top: 1.8cqw;
+  font-size: 3.2cqw;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.ah-rows {
+  margin-top: 2cqw;
+  list-style: none;
+  padding: 0;
+}
+
+.ah-rows li {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+  padding: 1.4cqw 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 4cqw;
+}
+
+.ah-row-meta {
+  flex: 1;
+  font-size: 3.1cqw;
+  color: var(--muted);
+}
+
+.ah-row-num {
+  font-family: var(--look-display);
+  font-size: 5cqw;
+  line-height: 1;
+}
+
+.ah-stats {
+  margin-top: 2.6cqw;
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+
+.ah-stats p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ah-stats-2 {
+  justify-content: flex-start;
+  gap: 10cqw;
+}
+
+.ah-stat {
+  font-family: var(--look-display);
+  font-size: 8cqw;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+.ah-stat .ah-ticker,
+.ah-stat-ticker {
+  font-family: var(--look-sans);
+  font-weight: 600;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  line-height: 1.38;
+}
+
+.ah-stat-money {
+  margin-top: 1cqw;
+  font-size: 10cqw;
+}
+
+.ah-stat-label {
+  font-size: 3.1cqw;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ah-stats-end {
+  padding-top: 3cqw;
+  border-top: 1px solid #57554f;
+}
+
+.ah-money {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+}
+
+.ah-money-code {
+  font-family: var(--look-sans);
+  font-size: 0.3em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ah-private {
+  margin-top: 2.4cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8cqw;
+  font-size: 3.1cqw;
+  color: var(--muted);
+}
+
+.ah-private svg {
+  height: 3cqw;
+  width: auto;
+  fill: currentColor;
+}
+
+/* --- Quiz receipt ------------------------------------------------------------ */
+
+.ah-quiz {
+  margin-top: 2.6cqw;
+  padding-left: 3cqw;
+  border-left: max(1.5px, 0.5cqw) solid var(--paper);
+}
+
+.ah-quiz-label {
+  font-size: 2.9cqw;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.ah-quiz-said {
+  font-size: 3.5cqw;
+  color: var(--muted);
+}
+
+.ah-quiz-did {
+  font-size: 4cqw;
+  font-weight: 600;
+}
+
+.ah-verdict {
+  margin-left: 1.4cqw;
+  padding: 0.3cqw 1.4cqw;
+  border: 1px solid var(--paper);
+  font-size: 2.8cqw;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.3cqw;
+}
+
+/* --- Year calendar ----------------------------------------------------------- */
+
+.ah-cal {
+  margin-top: 4cqw;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3cqw 3.4cqw;
+}
+
+.ah-month p {
+  font-size: 2.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 1cqw;
+}
+
+.ah-month.is-busiest p {
+  color: var(--paper);
+}
+
+.ah-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.55cqw;
+}
+
+.ah-days span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.ah-days span.is-blank {
+  box-shadow: none;
+}
+
+.ah-days span.is-trade {
+  background: var(--paper);
+  box-shadow: none;
+}
+
+/* The busiest day: a lit dot with a ring, no colour. */
+.ah-days span.is-top {
+  background: var(--paper);
+  box-shadow: 0 0 0 0.35cqw var(--ink), 0 0 0 0.6cqw var(--paper);
+}
+
+.ah-month.is-busiest .ah-days {
+  outline: 1px solid var(--paper);
+  outline-offset: 0.8cqw;
+}
+
+/* --- Ranks and listings ------------------------------------------------------ */
+
+.ah-ranks {
+  margin-top: 4cqw;
+  list-style: none;
+  padding: 0;
+}
+
+.ah-ranks li {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+  padding: 2cqw 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ah-rank {
+  width: 4cqw;
+  font-size: 3.2cqw;
+  color: var(--muted);
+}
+
+.ah-ranks .ah-ticker {
+  flex: 1;
+  font-size: 6.4cqw;
+  line-height: 1;
+}
+
+.ah-ranks li.is-first .ah-ticker {
+  font-size: 11cqw;
+}
+
+.ah-rank-meta {
+  font-size: 3.1cqw;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ah-rank-meta b {
+  font-family: var(--look-display);
+  font-weight: 400;
+  font-size: 1.7em;
+  color: var(--paper);
+}
+
+.ah-listings {
+  margin-top: 3cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6cqw;
+}
+
+.ah-listing {
+  padding: 2.4cqw 3.4cqw;
+  border: 1px solid #57554f;
+  background: var(--panel);
+}
+
+.ah-listing-head {
+  display: flex;
+  align-items: baseline;
+  gap: 3cqw;
+}
+
+.ah-listing-head .ah-ticker {
+  font-size: 8cqw;
+  line-height: 1;
+}
+
+.ah-listing .ah-pbody {
+  margin-top: 1.4cqw;
+}
+
+/* --- Options split ----------------------------------------------------------- */
+
+.ah-split {
+  margin-top: 2.6cqw;
+  display: flex;
+  gap: 0.6cqw;
+  height: 2.4cqw;
+}
+
+.ah-split span:first-child {
+  background: var(--paper);
+}
+
+.ah-split span:last-child {
+  background: #57554f;
+}
+
+.ah-split-key {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.2cqw;
+  font-size: 3.1cqw;
+  color: var(--muted);
+}
+
+/* --- Finale ------------------------------------------------------------------ */
+
+.ah-name {
+  font-family: var(--look-display);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.ah-roast {
+  margin-top: 3.2cqw;
+  font-size: 4cqw;
+  line-height: 1.5;
+}
+
+.ah-sample {
+  margin-top: 2.4cqw;
+  font-size: 2.9cqw;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* --- Chrome ------------------------------------------------------------------ */
+
+.ah-chrome {
+  pointer-events: none;
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(3.6cqw, env(safe-area-inset-top)) 7cqw 0;
+  color: var(--paper);
+  font-family: var(--look-sans);
+}
+
+.ah-segs {
+  display: flex;
+  gap: 1cqw;
+}
+
+.ah-segs span {
+  flex: 1;
+  height: max(1px, 0.4cqw);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.ah-segs i {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transform-origin: left;
+}
+
+.ah-chrome-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2.4cqw;
+}
+
+.ah-room-no {
+  font-size: 3cqw;
+  color: var(--muted);
+}
+
+.ah-chrome-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+}
+
+.ah-thumb {
+  display: block;
+  width: 9.5cqw;
+  height: 9.5cqw;
+  padding: 0.8cqw;
+  border: 1px solid var(--paper);
+  background: var(--panel);
+}
+
+.ah-thumb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ah-pause {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  min-height: 32px;
+  padding: 0 0.5cqw;
+  background: none;
+  border: 0;
+  color: var(--paper);
+  font: inherit;
+  font-size: 3cqw;
+  cursor: pointer;
+}
+
+.ah-pause svg {
+  width: max(10px, 2.8cqw);
+  height: max(10px, 2.8cqw);
+  fill: currentColor;
+}
