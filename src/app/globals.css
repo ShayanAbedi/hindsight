@@ -22,3 +22,46 @@ body {
   color: var(--color-paper);
   font-family: var(--font-sans);
 }
+
+/* --- Recap player (owned by the player area) --------------------------- */
+
+/* Dark ground with a faint trading-terminal grid and a glow of the slide's accent. */
+.slide-ground {
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(120cqw 90cqw at 100% 0%, color-mix(in srgb, var(--accent, transparent) 16%, transparent), transparent 70%),
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 45%, transparent) 1px, transparent 1px);
+  background-size: auto, 12.5cqw 12.5cqw, 12.5cqw 12.5cqw;
+  background-position: 0 0, -1px -1px, -1px -1px;
+}
+
+/* The stage: no text selection or iOS callout on hold-to-pause. */
+.recap-stage {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* "Pulling your year": the one animation not on the player clock, since nothing is playing yet. */
+@keyframes recap-tape {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.recap-tape {
+  animation: recap-tape 14s linear infinite;
+}
+@keyframes recap-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.recap-pulse {
+  animation: recap-pulse 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-tape,
+  .recap-pulse {
+    animation: none;
+  }
+}
