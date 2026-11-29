@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { APP } from "@/lib/config";
 import { useLook } from "@/components/looks/LookProvider";
@@ -10,6 +10,7 @@ import { playableSlides } from "@/components/slides/format";
 import { SlideTimeProvider } from "@/components/slides/time";
 import { buildPiece, tilesRevealedAt } from "@/lib/piece";
 import { DefaultChrome } from "./DefaultChrome";
+import { GuessProvider, type GuessState } from "./guess";
 import { clockReducer, createClock, isPlaying, slideProgress, type ClockEvent } from "./clock";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -58,6 +59,13 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   // A new summary (a rebuild, or the full recap replacing the partial) starts from the top.
   const durationsKey = durations.join(",");
   const lastKey = useRef(durationsKey);
+
+  // The guess made on the opener, kept for this playthrough of this summary.
+  const [guess, setGuess] = useState<{ choice: number; of: string } | null>(null);
+  const guessState = useMemo<GuessState>(
+    () => ({ choice: guess && guess.of === durationsKey ? guess.choice : null, choose: (choice) => setGuess({ choice, of: durationsKey }) }),
+    [guess, durationsKey],
+  );
   useEffect(() => {
     if (lastKey.current === durationsKey) return;
     lastKey.current = durationsKey;
@@ -181,7 +189,9 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
     >
       <SlideTimeProvider value={{ t: clock.elapsed, reduced, duration: def.duration }}>
         <div key={`${id}-${clock.index}`} className="absolute inset-0" aria-live="polite">
-          <Slide summary={summary} demo={demo} accent={slideAccent(id, summary)} slideId={id} piece={piece} tilesRevealed={tilesRevealed} />
+          <GuessProvider value={guessState}>
+            <Slide summary={summary} demo={demo} accent={slideAccent(id, summary)} slideId={id} piece={piece} tilesRevealed={tilesRevealed} />
+          </GuessProvider>
         </div>
       </SlideTimeProvider>
 
@@ -221,7 +231,10 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
             </button>
             <button
               type="button"
-              onClick={() => dispatch({ type: "restart" })}
+              onClick={() => {
+                setGuess(null);
+                dispatch({ type: "restart" });
+              }}
               className="font-mono text-xs tracking-[0.14em] text-muted uppercase hover:text-paper"
             >
               Watch again ↺

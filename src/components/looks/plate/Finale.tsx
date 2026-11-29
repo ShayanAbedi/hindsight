@@ -3,10 +3,13 @@
 import type { RecapSummary } from "@/lib/contracts";
 import { formatCount, monthName, periodLabel, plural } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
-import { phase, useSlideTime } from "@/components/slides/time";
-import { Body, Fade, Frame, GrowingPiecePlate, fitWords, two } from "./primitives";
+import { usePhase } from "@/components/slides/time";
+import { Body, Fade, Foot, Frame, fitWords } from "./primitives";
+import { bestLine, cardStates, rankLine, recapNumber } from "./card";
+import { TraderCardView } from "./TraderCard";
 
-function finaleStats(s: RecapSummary): { label: string; value: string; mono?: boolean }[] {
+/** The first build's three figures, for a summary that has no Trader Card yet. */
+function legacyStats(s: RecapSummary): { label: string; value: string; mono?: boolean }[] {
   if (s.mode === "trades" && s.tradeCount) {
     const stats: { label: string; value: string; mono?: boolean }[] = [{ label: plural(s.tradeCount.trades, "Trade"), value: formatCount(s.tradeCount.trades) }];
     const top = s.topTickers?.[0]?.symbol;
@@ -21,51 +24,60 @@ function finaleStats(s: RecapSummary): { label: string; value: string; mono?: bo
   return stats;
 }
 
-/** The finale: the whole piece as the final plate, titled with the archetype, the roast beneath. */
-export function Finale({ summary, demo, piece }: SlideProps) {
-  const time = useSlideTime();
-  const stats = finaleStats(summary);
+/**
+ * The finale: the archetype and the roast, the finished Trader Card (any line
+ * still blank fills in here), trader age, and the rank or the recap number.
+ */
+export function Finale({ summary, demo, slideId }: SlideProps) {
   const name = summary.archetype.name;
-  const tiles = piece.tiles.length;
-  // The tiles settle in one after another, in the order the slides laid them.
-  const each = Math.min(140, 1500 / Math.max(1, tiles));
+  const card = summary.card;
+  const fill = usePhase(1500, 1300);
+  const rank = rankLine(summary.rank);
+  const stats = card ? [] : legacyStats(summary);
 
   return (
-    <Frame label={`Your archetype · ${periodLabel(summary.coverage)}`}>
-      <div className="h-[3.4cqw] shrink-0" />
-      <GrowingPiecePlate
-          piece={piece}
-          min={48}
-          max={86}
-          reveal={(_tile, i) => phase(time, 150 + i * each, 450)}
-          title={`Your piece, complete: ${name}`}
-          caption={
-            <>
-              <span>
-                Pl. {two(tiles)} of {two(tiles)} · <span className="text-paper">complete</span>
-              </span>
-              {demo && <span className="border border-paper bg-ink px-[0.6em] py-[0.3em] leading-none text-paper">Sample data</span>}
-            </>
-          }
-        />
-
-      <Fade at={1700} as="h2" className="mt-[3.2cqw] font-display leading-[0.94] tracking-[-0.015em] text-balance" style={{ fontSize: `${fitWords(name, 15.5)}cqw` }}>
+    <Frame label={`Your archetype · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
+      <Fade at={100} as="h2" className="mt-[3.4cqw] font-display leading-[0.94] tracking-[-0.015em] text-balance" style={{ fontSize: `${fitWords(name, 15.5)}cqw` }}>
         {name}
       </Fade>
-      <Body at={2300} className="mt-[2.8cqw] mb-[3.4cqw] text-[4.1cqw]">
+      <Body at={700} className="mt-[2.8cqw] text-[4.1cqw]">
         {summary.roast.text}
       </Body>
 
-      {stats.length > 0 && (
-        <div className="mt-auto flex shrink-0 border-t border-paper bg-ink pt-[2cqw]">
+      {card && (
+        <Fade at={1200} className="my-auto py-[3.4cqw]">
+          <TraderCardView card={card} year={summary.year} rank={summary.rank} states={cardStates(summary, slideId)} fill={fill} marked={[bestLine(card, summary.rank)]} />
+        </Fade>
+      )}
+
+      <Foot className={card ? "!mt-0 !pt-0" : undefined}>
+        <div className="flex border-t border-paper bg-ink pt-[2cqw]">
+          {summary.traderAge && (
+            <Fade at={2500} className="w-[26cqw] shrink-0">
+              <p className="font-mono text-[2.4cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">Trader age</p>
+              <p className="mt-[1cqw] font-display text-[8.4cqw] leading-none tabular-nums">{summary.traderAge.age}</p>
+            </Fade>
+          )}
+          {summary.rank && (
+            <Fade at={2700} className="min-w-0 flex-1">
+              <p className="font-mono text-[2.4cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{rank ? "Where you stand" : "Recap number"}</p>
+              <p className={rank ? "mt-[1.2cqw] font-display text-[5.6cqw] leading-[1.05]" : "mt-[1cqw] font-display text-[8.4cqw] leading-none tabular-nums"}>{rank ? `${rank.charAt(0).toUpperCase()}${rank.slice(1)}.` : recapNumber(summary.rank)}</p>
+            </Fade>
+          )}
           {stats.map((s, i) => (
-            <Fade key={s.label} at={2700 + i * 150} className="min-w-0 flex-1">
+            <Fade key={s.label} at={2500 + i * 150} className="min-w-0 flex-1">
               <p className="font-mono text-[2.4cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{s.label}</p>
               <p className={s.mono ? "mt-[1.2cqw] truncate font-mono text-[5cqw] leading-[1.2] font-medium" : "mt-[1cqw] truncate font-display text-[7.2cqw] leading-none tabular-nums"}>{s.value}</p>
             </Fade>
           ))}
         </div>
-      )}
+        {(demo || summary.coverage.showSince) && (
+          <Fade at={2900} className="mt-[2.6cqw] flex items-center justify-between font-mono text-[2.5cqw] leading-none tracking-[0.09em] text-muted uppercase">
+            {demo ? <span className="border border-paper bg-ink px-[1.6cqw] py-[0.9cqw] text-paper">Sample data</span> : <span />}
+            {summary.coverage.showSince && <span>Data {periodLabel(summary.coverage)}</span>}
+          </Fade>
+        )}
+      </Foot>
     </Frame>
   );
 }

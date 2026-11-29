@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildPiece } from "@/lib/piece";
 import type { RecapSummary } from "@/lib/contracts";
-import { SAMPLE_HOLDER, SAMPLE_TRADER } from "@/lib/contracts/fixtures";
+import { SAMPLE_HOLDER, SAMPLE_TRADER, STORY_HOLDER, STORY_TRADER } from "@/lib/contracts/fixtures";
 import { coverageLabel, toShareCard } from "./project";
 
 const FIXTURES: [string, RecapSummary][] = [
@@ -17,6 +16,16 @@ function privateFigures(summary: RecapSummary): string[] {
   return amounts.flatMap((n) => [String(n), String(Math.round(n)), n.toLocaleString("en-US")]);
 }
 
+/** The Trader Card's lines carry no amount as written, no currency, and no money-shaped field. */
+function expectNoMoney(json: string, summary: RecapSummary) {
+  const amounts = [summary.biggestBuy?.amount, summary.dividends?.total, summary.fees?.total].filter((n): n is number => typeof n === "number" && n > 0);
+  for (const n of amounts) {
+    expect(json).not.toContain(String(n));
+    expect(json).not.toContain(n.toLocaleString("en-US"));
+  }
+  expect(json).not.toMatch(/[$€£]|USD|"(amount|total|currency)"/);
+}
+
 it("records the look only when one is given", () => {
   expect(toShareCard(SAMPLE_TRADER, { showDollars: false })).not.toHaveProperty("look");
   expect(toShareCard(SAMPLE_TRADER, { showDollars: false, look: "plate" }).look).toBe("plate");
@@ -24,8 +33,11 @@ it("records the look only when one is given", () => {
 
 describe("toShareCard", () => {
   it("projects the trader's finale", () => {
-    const { piece, ...card } = toShareCard(SAMPLE_TRADER, { showDollars: false });
-    expect(piece).toEqual(buildPiece(SAMPLE_TRADER));
+    const { card: traderCard, traderAge, rank, ...card } = toShareCard(SAMPLE_TRADER, { showDollars: false });
+    expect(traderCard).toEqual(SAMPLE_TRADER.card);
+    expect(traderAge).toBe(24);
+    expect(rank).toEqual({ number: 7, of: 212, standout: { score: "nerve", topPct: 10 } });
+    expect(card).not.toHaveProperty("piece");
     expect(card).toEqual({
       mode: "trades",
       archetype: { id: "knife-catcher", name: "The Knife Catcher", ticker: null },
@@ -61,18 +73,40 @@ describe("toShareCard", () => {
   it.each(FIXTURES)("carries no private figure for the %s when dollars are off", (_, summary) => {
     const card = toShareCard(summary, { showDollars: false });
     expect(card.dollars).toBeNull();
-    // The piece is a list of coordinates, where any digits can turn up by chance; its own
-    // tests prove it never reads a dollar figure, so the digit search covers the rest of the card.
-    const json = JSON.stringify({ ...card, piece: undefined });
+    // The Trader Card's facts are counts ("27 tickers"), where a rounded amount's digits can turn up
+    // by chance, so the digit search covers the rest of the card and the card's lines get their own check.
+    const json = JSON.stringify({ ...card, card: undefined });
     for (const figure of privateFigures(summary)) expect(json).not.toContain(figure);
-    expect(JSON.stringify(card.piece)).not.toMatch(/"(amount|total|currency)"/);
     expect(json).not.toMatch(/"(amount|total|dividendsTotal|biggestBuy|fees)"/);
+    expectNoMoney(JSON.stringify(card.card ?? null), summary);
   });
 
   it.each(FIXTURES)("never carries fees or account details for the %s, even with dollars on", (_, summary) => {
-    const json = JSON.stringify({ ...toShareCard(summary, { showDollars: true }), piece: undefined });
+    const json = JSON.stringify({ ...toShareCard(summary, { showDollars: true }), card: undefined });
     if (summary.fees) expect(json).not.toContain(String(summary.fees.total));
     expect(json).not.toMatch(/account|brokerage|notices/i);
+  });
+
+  it.each([
+    ["trader", STORY_TRADER],
+    ["holder", STORY_HOLDER],
+  ] as [string, RecapSummary][])("carries the Trader Card, trader age and rank for the %s, and no piece", (_, summary) => {
+    const card = toShareCard(summary, { showDollars: false });
+    expect(card.card).toEqual(summary.card);
+    expect(card.card).not.toBe(summary.card);
+    expect(card.card!.lines.map((l) => l.id)).toEqual(["activity", "nerve", "patience", "loyalty", "range", "income"]);
+    expect(card.traderAge).toBe(summary.traderAge!.age);
+    expect(card.rank).toEqual(summary.rank);
+    expect(card.rank).not.toBe(summary.rank);
+    expect(card).not.toHaveProperty("piece");
+    expectNoMoney(JSON.stringify(card.card), summary);
+  });
+
+  it("leaves the Trader Card, trader age and rank off for a summary that has none", () => {
+    const card = toShareCard({ ...SAMPLE_TRADER, card: null, traderAge: null, rank: null }, { showDollars: false });
+    expect(card).not.toHaveProperty("card");
+    expect(card).not.toHaveProperty("traderAge");
+    expect(card).not.toHaveProperty("rank");
   });
 
   it("adds biggest buy and dividends when dollars are on", () => {

@@ -1,20 +1,10 @@
 "use client";
 
 import type { PlayerChromeProps } from "@/components/looks/types";
-import { PieceSvg } from "@/components/piece/PieceSvg";
-import { tileFor } from "@/lib/piece";
-import { PIECE_PALETTE_RULED, two } from "./primitives";
+import { two } from "./primitives";
 
-/**
- * The Plate Index chrome: hairline progress segments, the entry number, a
- * thumbnail of the piece with the tiles in place so far (the current slide's
- * tile arriving as the slide plays), and a boxed pause key.
- */
-export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev, onNext, piece, tilesRevealed }: PlayerChromeProps) {
-  const arriving = tileFor(piece, slides[index]);
-  // The arriving tile comes in over the first third of its slide; it follows the clock, so pause holds it.
-  const arrival = Math.min(1, progress(index) * 3);
-  const isFinale = slides[index] === "finale";
+/** The Plate Index chrome: hairline progress segments, the entry number and a boxed pause key. */
+export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev, onNext }: PlayerChromeProps) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[7cqw] pt-[max(3.6cqw,env(safe-area-inset-top))] text-paper">
       <div className="flex gap-[0.8cqw]" aria-hidden>
@@ -29,15 +19,6 @@ export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev,
           No. {two(index + 1)} <span className="text-muted">/ {two(slides.length)}</span>
         </p>
         <div className="pointer-events-auto flex items-center gap-[2.4cqw]">
-          <div className="border border-line bg-panel p-[0.6cqw]" style={{ width: "9.4cqw", height: "9.4cqw" }}>
-            <PieceSvg
-              piece={piece}
-              palette={PIECE_PALETTE_RULED}
-              reveal={(tile, i) => (isFinale || i < tilesRevealed - 1 ? 1 : i === tilesRevealed - 1 ? (tile === arriving ? arrival : 1) : 0)}
-              title={`Your piece: ${tilesRevealed} of ${piece.tiles.length} tiles in place`}
-              className="block h-full w-full"
-            />
-          </div>
           <button type="button" className="sr-only focus:not-sr-only" onClick={onPrev}>
             Previous
           </button>

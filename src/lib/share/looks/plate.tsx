@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SHARE_IMAGE_DIMENSIONS, type ShareCardDraft, type ShareImageSize } from "@/lib/contracts";
 import { APP } from "@/lib/config";
-import { pieceDataUrl, type PiecePalette } from "@/lib/piece/svg";
 import type { ShareLook } from "./index";
 import { PLATE_FONT_FILES, plateFonts } from "./plate/fonts";
-import { NAME_LEADING, NAME_TRACKING, PLATE_SPEC, ROAST_LEADING, plateLayout, type PlateLayout, type PlateStat, type TextBlock } from "./plate/layout";
+import { CARD_HEAD, NAME_LEADING, NAME_TRACKING, PLATE_SPEC, ROAST_LEADING, STANDING_LEADING, cardColumns, cardHeight, plateLayout, type PlateLayout, type PlateStat, type TextBlock } from "./plate/layout";
 
 /**
- * The Plate Index share images: the person's piece as a flat plate on the
- * six-column hairline grid, titled with the archetype like a catalogue entry.
- * The renderer takes flex layout, solid colours, borders, text and images
- * only, and every element with more than one child must be a flex container.
+ * The Plate Index share images: the finished Trader Card on the six-column
+ * hairline grid, titled with the archetype like a catalogue entry. The
+ * renderer takes flex layout, solid colours, borders, text and images only,
+ * and every element with more than one child must be a flex container. No
+ * style value may be undefined.
  */
 
 const C = {
@@ -21,10 +21,9 @@ const C = {
   hair: "#D8D5CD",
   /** The grid lines: the ink at about 7% on the paper, as a solid colour. */
   grid: "#E8E7E2",
+  /** The look's one colour: the card's best line. */
+  blue: "#1F3BDB",
 } as const;
-
-/** The piece in this look. Its accent is the card's only colour. */
-const PIECE: PiecePalette = { ink: C.ink, soft: "#A3A097", accent: "#1F3BDB", rule: "#CFCCC3" };
 
 const SERIF = PLATE_FONT_FILES.serif.family;
 const SANS = PLATE_FONT_FILES.sans.family;
@@ -79,86 +78,72 @@ function Header({ layout, right }: { layout: PlateLayout; right?: string }) {
   );
 }
 
-/** The plate: a hairline square holding the piece. */
-function Plate({ layout, side }: { layout: PlateLayout; side: number }) {
+/** The Trader Card: a header, then six ruled lines of name, bar and score. */
+function TraderCard({ layout }: { layout: PlateLayout }) {
   const spec = PLATE_SPEC[layout.size];
-  const inner = Math.round(side - spec.rule * 2 - side * 0.09);
+  const card = layout.card!;
+  const { width, row, notes } = spec.card;
+  // The renderer sizes a percentage against the wrong box inside a growing flex child, so every column is measured in px.
+  const { padX, name: nameWidth, score: scoreWidth, track: trackWidth } = cardColumns(layout.size);
+  const scoreSize = Math.round(row * (notes ? 0.56 : 0.72));
+  const barHeight = Math.round(row * 0.2);
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: side, height: side, border: `${spec.rule}px solid ${C.ink}`, background: C.sheet, flexShrink: 0 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn by the image renderer, not a browser */}
-      <img src={pieceDataUrl(layout.piece!, PIECE)} width={inner} height={inner} />
+    <div style={{ display: "flex", flexDirection: "column", width, border: `${spec.rule}px solid ${C.ink}`, background: C.sheet, flexShrink: 0 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: Math.round(spec.label * CARD_HEAD), padding: `0 ${padX}px`, borderBottom: `${spec.rule}px solid ${C.ink}` }}>
+        <Mono size={spec.label} color={C.ink}>
+          TRADER CARD
+        </Mono>
+        <Mono size={spec.label}>{card.number ? `${card.number.toUpperCase()} · 2026` : "2026"}</Mono>
+      </div>
+      {card.lines.map((line, i) => (
+        <div key={line.id} style={{ display: "flex", alignItems: "center", height: row, padding: `0 ${padX}px`, borderTop: `${i === 0 ? 0 : 1}px solid ${C.hair}` }}>
+          <div style={{ display: "flex", flexDirection: "column", width: nameWidth, flexShrink: 0 }}>
+            <Mono size={spec.label} color={C.ink}>
+              {line.name.toUpperCase()}
+            </Mono>
+            {line.noteText ? (
+              <div style={{ display: "flex", fontFamily: SANS, fontSize: line.noteText.fontSize, lineHeight: 1.25, color: C.grey, marginTop: spec.label * 0.3, whiteSpace: "nowrap" }}>{line.noteText.lines[0] ?? ""}</div>
+            ) : null}
+          </div>
+          <div style={{ display: "flex", width: trackWidth, height: barHeight, flexShrink: 0, border: `1px solid ${C.hair}`, background: C.paper }}>
+            <div style={{ display: "flex", width: Math.round(((trackWidth - 2) * line.score) / 100), height: barHeight - 2, background: line.id === card.marked ? C.blue : C.ink }} />
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", width: scoreWidth, flexShrink: 0, fontFamily: SERIF, fontSize: scoreSize, lineHeight: 1, letterSpacing: NAME_TRACKING * scoreSize }}>{String(line.score)}</div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function StatValue({ stat, layout, stacked }: { stat: PlateStat; layout: PlateLayout; stacked: boolean }) {
+function FactValue({ stat, layout }: { stat: PlateStat; layout: PlateLayout }) {
   const spec = PLATE_SPEC[layout.size];
+  if (stat.text) return <Lines block={stat.text} family={SERIF} leading={STANDING_LEADING} tracking={NAME_TRACKING} />;
   if (stat.tickers) {
     return (
-      <div style={stacked ? { display: "flex", flexDirection: "column", alignItems: "flex-start" } : { display: "flex", height: spec.figure, alignItems: "flex-end" }}>
-        {stat.tickers.map((t, i) => (
-          <div key={t} style={{ display: "flex", fontFamily: MONO, fontWeight: 500, fontSize: spec.ticker, lineHeight: 1.22, letterSpacing: 0.02 * spec.ticker, marginLeft: !stacked && i ? spec.ticker * 0.55 : 0 }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {stat.tickers.map((t) => (
+          <div key={t} style={{ display: "flex", fontFamily: MONO, fontWeight: 500, fontSize: spec.ticker, lineHeight: 1.22, letterSpacing: 0.02 * spec.ticker }}>
             {t}
           </div>
         ))}
       </div>
     );
   }
-  return <div style={{ display: "flex", fontFamily: SERIF, fontSize: spec.figure, lineHeight: 1, letterSpacing: NAME_TRACKING * spec.figure }}>{stat.value}</div>;
+  return <div style={{ display: "flex", fontFamily: SERIF, fontSize: spec.figure, lineHeight: 1, letterSpacing: NAME_TRACKING * spec.figure }}>{stat.value ?? ""}</div>;
 }
 
-/** The counts and tickers as a row of columns under one ink rule. */
-function StatRow({ layout }: { layout: PlateLayout }) {
+/** Trader age, the top tickers and the rank or recap number, as columns under one ink rule. */
+function Facts({ layout, widths }: { layout: PlateLayout; widths?: number[] }) {
   const spec = PLATE_SPEC[layout.size];
-  if (layout.stats.length === 0) return null;
+  if (layout.facts.length === 0) return null;
   return (
     <div style={{ display: "flex", borderTop: `${spec.rule}px solid ${C.ink}`, paddingTop: spec.label * 0.7, background: C.paper }}>
-      {layout.stats.map((stat) => (
-        <div key={stat.label} style={{ display: "flex", flexDirection: "column", flexGrow: stat.tickers ? 1.5 : 1, flexBasis: 0 }}>
-          <Mono size={spec.label}>{stat.label.toUpperCase()}</Mono>
-          <div style={{ display: "flex", marginTop: spec.label * 0.4 }}>
-            <StatValue stat={stat} layout={layout} stacked={false} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** The same, stacked in the narrow column beside the plate. */
-function StatStack({ layout, width }: { layout: PlateLayout; width: number }) {
-  const spec = PLATE_SPEC[layout.size];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", width }}>
-      {layout.stats.map((stat, i) => (
-        <div key={stat.label} style={{ display: "flex", flexDirection: "column", borderTop: `${i === 0 ? spec.rule : 1}px solid ${i === 0 ? C.ink : C.hair}`, padding: `${spec.label * 0.6}px 0 ${spec.label * 0.9}px`, background: C.paper }}>
+      {layout.facts.map((stat, i) => (
+        <div key={stat.label} style={widths?.[i] ? { display: "flex", flexDirection: "column", width: widths[i], flexShrink: 0 } : { display: "flex", flexDirection: "column", flexGrow: 1, flexBasis: 0 }}>
           <Mono size={spec.label}>{stat.label.toUpperCase()}</Mono>
           <div style={{ display: "flex", marginTop: spec.label * 0.45 }}>
-            <StatValue stat={stat} layout={layout} stacked />
+            <FactValue stat={stat} layout={layout} />
           </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Dollar figures, present only when the person opted in. */
-function Dollars({ layout, inline = false }: { layout: PlateLayout; inline?: boolean }) {
-  const spec = PLATE_SPEC[layout.size];
-  if (layout.dollars.length === 0) return null;
-  if (inline) {
-    return (
-      <Mono size={spec.label} color={C.ink} weight={500} tracking={0.04}>
-        {layout.dollars.map((d) => `${d.label.toUpperCase()} ${d.value}`).join("   ·   ")}
-      </Mono>
-    );
-  }
-  return (
-    <div style={{ display: "flex", flexDirection: "column" }}>
-      {layout.dollars.map((d) => (
-        <div key={d.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderTop: `1px solid ${C.hair}`, padding: `${spec.label * 0.55}px 0`, background: C.paper }}>
-          <Mono size={spec.label}>{d.label.toUpperCase()}</Mono>
-          <div style={{ display: "flex", fontFamily: MONO, fontWeight: 500, fontSize: spec.ticker, lineHeight: 1 }}>{d.value}</div>
         </div>
       ))}
     </div>
@@ -187,66 +172,32 @@ function Roast({ layout }: { layout: PlateLayout }) {
 
 const grow: CSSProperties = { display: "flex", flexGrow: 1 };
 
-/** Gaps above the plate and above the name on the story, tighter when the plate takes the full width. */
-const STORY_GAPS = { wide: { top: 36, name: 40, row: 30 }, side: { top: 44, name: 52, row: 44 } } as const;
-
-/** Height of everything on the story except the plate, with the given gaps. */
-function storyRest(layout: PlateLayout, gaps: { top: number; name: number }): number {
-  const spec = PLATE_SPEC.story;
-  const name = layout.name.lines.length * layout.name.fontSize * NAME_LEADING;
-  const roast = layout.roast.lines.length * layout.roast.fontSize * ROAST_LEADING + layout.roast.fontSize * 0.85;
-  const dollars = layout.dollars.length * (spec.ticker + spec.label * 1.1 + 1);
-  const header = spec.brand * 1.4 + spec.rule;
-  const footer = spec.label * 2.1 + spec.rule;
-  return spec.pad * 2 + header + gaps.top + 16 + spec.label * 1.2 + gaps.name + name + roast + dollars + footer;
+/** Column widths for the facts, by what each holds: a figure, a stack of tickers, a sentence. */
+function factWidths(layout: PlateLayout, total: number): number[] {
+  const spec = PLATE_SPEC[layout.size];
+  const fixed = layout.facts.map((f) => (f.text ? 0 : f.tickers ? spec.ticker * 5.2 : Math.max(spec.figure * 2.3, spec.label * 9)));
+  const used = fixed.reduce((sum, w) => sum + w, 0);
+  const flexible = fixed.filter((w) => w === 0).length;
+  return fixed.map((w) => Math.round(w === 0 ? (total - used) / flexible : flexible === 0 ? (w / used) * total : w));
 }
 
 function Story({ layout }: { layout: PlateLayout }) {
   const spec = PLATE_SPEC.story;
-  const { width, height } = SHARE_IMAGE_DIMENSIONS.story;
-  const inner = width - spec.pad * 2;
-  const gap = 30;
-  // The piece takes the full width when the words leave room for it and a row of figures; otherwise the figures stack beside it.
-  const rowHeight = spec.label * 2.3 + spec.figure + STORY_GAPS.wide.row;
-  const wide = layout.piece != null && storyRest(layout, STORY_GAPS.wide) + inner + rowHeight + 8 <= height;
-  const gaps = wide ? STORY_GAPS.wide : STORY_GAPS.side;
+  const inner = SHARE_IMAGE_DIMENSIONS.story.width - spec.pad * 2;
   return (
     <Frame size="story">
       <Header layout={layout} />
-      {layout.piece ? (
-        <div style={{ display: "flex", flexDirection: "column", marginTop: gaps.top }}>
-          {wide ? (
-            <Plate layout={layout} side={inner} />
-          ) : (
-            <div style={{ display: "flex", alignItems: "flex-end" }}>
-              <Plate layout={layout} side={spec.plate} />
-              <div style={{ display: "flex", marginLeft: gap }}>
-                <StatStack layout={layout} width={inner - spec.plate - gap} />
-              </div>
-            </div>
-          )}
-          <Mono size={spec.label} style={{ marginTop: 16 }}>
-            {`PL. ${String(layout.piece.tiles.length).padStart(2, "0")} OF ${String(layout.piece.tiles.length).padStart(2, "0")} · COMPLETE`}
-          </Mono>
-          <div style={{ display: "flex", marginTop: gaps.name }}>
-            <Name layout={layout} />
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: "flex", marginTop: 150 }}>
-          <Name layout={layout} />
-        </div>
-      )}
-      <div style={{ display: "flex", marginTop: layout.roast.fontSize * 0.85 }}>
+      <div style={{ display: "flex", marginTop: layout.card ? 64 : 150 }}>
+        <Name layout={layout} />
+      </div>
+      <div style={{ display: "flex", marginTop: layout.roast.fontSize * 0.8 }}>
         <Roast layout={layout} />
       </div>
       <div style={grow} />
-      {wide || !layout.piece ? (
-        <div style={{ display: "flex", flexDirection: "column", marginBottom: gaps.row }}>
-          <StatRow layout={layout} />
-        </div>
-      ) : null}
-      <Dollars layout={layout} />
+      {layout.card ? <TraderCard layout={layout} /> : null}
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 44, marginBottom: 44 }}>
+        <Facts layout={layout} widths={layout.card ? factWidths(layout, inner) : undefined} />
+      </div>
       <Footer layout={layout} />
     </Frame>
   );
@@ -254,18 +205,19 @@ function Story({ layout }: { layout: PlateLayout }) {
 
 function Square({ layout }: { layout: PlateLayout }) {
   const spec = PLATE_SPEC.square;
+  const inner = SHARE_IMAGE_DIMENSIONS.square.width - spec.pad * 2;
   return (
     <Frame size="square">
       <Header layout={layout} />
-      {layout.piece ? (
-        <div style={{ display: "flex", marginTop: 30 }}>
-          <Plate layout={layout} side={spec.plate} />
-          <div style={{ display: "flex", flexDirection: "column", marginLeft: 36, width: spec.name.maxWidth }}>
+      {layout.card ? (
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 34 }}>
+          <div style={{ display: "flex", flexDirection: "column", width: spec.name.maxWidth }}>
             <Name layout={layout} />
             <div style={{ display: "flex", marginTop: layout.roast.fontSize * 0.8 }}>
               <Roast layout={layout} />
             </div>
           </div>
+          <TraderCard layout={layout} />
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", marginTop: 70 }}>
@@ -276,9 +228,8 @@ function Square({ layout }: { layout: PlateLayout }) {
         </div>
       )}
       <div style={grow} />
-      <StatRow layout={layout} />
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
-        <Dollars layout={layout} />
+      <Facts layout={layout} widths={layout.card ? factWidths(layout, inner) : undefined} />
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
         <Footer layout={layout} />
       </div>
     </Frame>
@@ -289,31 +240,28 @@ function LinkPreview({ layout }: { layout: PlateLayout }) {
   const spec = PLATE_SPEC.og;
   // One real column element: the renderer lays a fragment's children out as a row.
   const words = (style: CSSProperties) => (
-    <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, ...style }}>
+    <div style={{ display: "flex", flexDirection: "column", ...style }}>
       <Name layout={layout} />
       <div style={{ display: "flex", marginTop: layout.roast.fontSize * 0.7 }}>
         <Roast layout={layout} />
       </div>
       <div style={grow} />
-      <StatRow layout={layout} />
-      {layout.dollars.length > 0 ? (
-        <div style={{ display: "flex", marginTop: 12 }}>
-          <Dollars layout={layout} inline />
-        </div>
-      ) : null}
+      <Facts layout={layout} widths={layout.card ? factWidths(layout, spec.name.maxWidth) : undefined} />
     </div>
   );
   return (
     <Frame size="og">
       {/* No room for a footer at this shape: the address rides in the header. */}
       <Header layout={layout} right={`${layout.header} · ${layout.address}`} />
-      {layout.piece ? (
-        <div style={{ display: "flex", flexGrow: 1, marginTop: 24 }}>
-          <Plate layout={layout} side={spec.plate} />
-          {words({ marginLeft: 44, width: spec.name.maxWidth, flexGrow: 0 })}
+      {layout.card ? (
+        <div style={{ display: "flex", flexGrow: 1, justifyContent: "space-between", marginTop: 24 }}>
+          {words({ width: spec.name.maxWidth })}
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", height: Math.max(cardHeight(layout), 0) }}>
+            <TraderCard layout={layout} />
+          </div>
         </div>
       ) : (
-        words({ marginTop: 40 })
+        words({ flexGrow: 1, marginTop: 40 })
       )}
     </Frame>
   );

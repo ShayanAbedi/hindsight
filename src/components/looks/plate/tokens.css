@@ -1,6 +1,6 @@
 /* Plate Index look. Remaps the app's colour and font tokens while this look is on.
    --ink is the ground and --paper the text, whatever their names suggest.
-   The look's one colour is the blue mark inside the piece, so every accent token is the ink:
+   The look's one colour is the blue mark on the Trader Card, so every accent token is the ink:
    pages this look does not replace come out in black on paper. */
 [data-look="plate"] {
   --ink: #f5f4f0;
@@ -13,6 +13,8 @@
   --amber: #161616;
   --blue: #161616;
   --violet: #161616;
+  /* The look's one colour: the mark on the Trader Card line a slide is filling. */
+  --plate-blue: #1f3bdb;
   --look-display: var(--font-plate-display), "Iowan Old Style", Georgia, serif;
   --look-sans: var(--font-plate-sans), system-ui, sans-serif;
   --look-mono: var(--font-plate-mono), ui-monospace, monospace;

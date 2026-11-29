@@ -1,6 +1,5 @@
 import type { Coverage, RecapSummary, ShareCardDraft } from "@/lib/contracts";
 import type { LookId } from "@/lib/look";
-import { buildPiece } from "@/lib/piece";
 
 export const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
@@ -16,7 +15,8 @@ export function coverageLabel(coverage: Coverage): string | null {
  * Projects a Recap Summary onto the Share Card. This is the only path from a
  * summary to anything public, so it copies fields one by one: nothing is
  * spread, and the dollars block is built only when the person opted in.
- * Fees never reach a card.
+ * Fees never reach a card. The Trader Card, trader age and rank are counts,
+ * scores and facts only; a summary without them gives a card without them.
  */
 export function toShareCard(summary: RecapSummary, { showDollars, look }: { showDollars: boolean; look?: LookId }): ShareCardDraft {
   const traded = summary.topTickers?.map((t) => t.symbol) ?? [];
@@ -37,7 +37,11 @@ export function toShareCard(summary: RecapSummary, { showDollars, look }: { show
     busiestMonth: summary.yearPicture?.busiestMonth.month ?? null,
     monthlyTrades: summary.yearPicture ? [...summary.yearPicture.monthlyTrades] : null,
     positions: summary.holdings?.positions ?? null,
-    piece: buildPiece(summary),
+    ...(summary.card ? { card: { lines: summary.card.lines.map((line) => ({ id: line.id, score: line.score, note: line.note, slide: line.slide })) } } : {}),
+    ...(summary.traderAge ? { traderAge: summary.traderAge.age } : {}),
+    ...(summary.rank
+      ? { rank: { number: summary.rank.number, of: summary.rank.of, standout: summary.rank.standout ? { score: summary.rank.standout.score, topPct: summary.rank.standout.topPct } : null } }
+      : {}),
     ...(look ? { look } : {}),
     dollars: showDollars ? dollarsOf(summary) : null,
   };

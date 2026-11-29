@@ -2,16 +2,13 @@ import { Suspense, type ReactNode } from "react";
 import { ConnectButton } from "@/components/connect/ConnectButton";
 import { ConnectNotice } from "@/components/landing/ConnectNotice";
 import { Footer } from "@/components/landing/Footer";
-import { PieceSvg } from "@/components/piece/PieceSvg";
 import { RecapPlayer } from "@/components/player/RecapPlayer";
 import { Quiz } from "@/components/quiz/Quiz";
 import { APP } from "@/lib/config";
+import { STORY_TRADER } from "@/lib/contracts/fixtures";
 import { getDemoSummary } from "@/lib/demo";
-import { buildPiece } from "@/lib/piece";
-import type { PiecePalette } from "@/lib/piece/svg";
-
-/** Same values as the player's palette; kept here so this server component does not import a client module's constants. */
-const PIECE: PiecePalette = { ink: "#161616", soft: "#a3a097", accent: "#1f3bdb", rule: "#cfccc3" };
+import { bestLine } from "./card";
+import { TraderCardView } from "./TraderCard";
 
 function Entry({ n, children }: { n: string; children: ReactNode }) {
   return (
@@ -21,34 +18,20 @@ function Entry({ n, children }: { n: string; children: ReactNode }) {
   );
 }
 
-/** The empty plate: a six by six grid with nothing on it yet but the one blue square. */
-function EmptyPlate() {
+function Caption({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <svg viewBox="0 0 6 6" className="block h-full w-full" aria-hidden>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <g key={i} stroke="#cfccc3" strokeWidth={0.0175}>
-          <line x1={i} y1={0} x2={i} y2={6} />
-          <line x1={0} y1={i} x2={6} y2={i} />
-        </g>
-      ))}
-      <rect x={3.3} y={2.3} width={0.4} height={0.4} fill="#1f3bdb" />
-    </svg>
+    <p className="mb-2 flex items-baseline justify-between gap-3">
+      <span className="font-mono text-[0.62rem] tracking-[0.09em] text-muted uppercase">{label}</span>
+      <span className="font-display text-[1.3rem] leading-none">{children}</span>
+    </p>
   );
 }
 
-function Plate({ children, caption }: { children: ReactNode; caption: ReactNode }) {
-  return (
-    <figure className="min-w-0 flex-1">
-      <div className="aspect-square border border-paper bg-panel p-[6%]">{children}</div>
-      <figcaption className="mt-2">{caption}</figcaption>
-    </figure>
-  );
-}
-
-/** The Plate Index landing page: the empty plate, the sample recap, the quiz, and the connect button. */
+/** The Plate Index landing page: a blank Trader Card and a finished sample, the sample recap, the quiz, and the connect button. */
 export function PlateLanding() {
   const demo = getDemoSummary("trader");
-  const piece = buildPiece(demo);
+  // The finished sample card. Until the demo person carries a card of their own, the story fixture stands in.
+  const sample = demo.card ? demo : STORY_TRADER;
   return (
     <>
       <main className="plate-landing relative mx-auto w-full max-w-md flex-1 px-6 pb-14">
@@ -75,30 +58,21 @@ export function PlateLanding() {
               quit, and what you did on <span className="font-mono text-[0.95em]">Nov 5</span>.
             </p>
 
-            <div className="mt-9 flex gap-5">
-              <Plate
-                caption={
-                  <>
-                    <span className="block font-mono text-[0.62rem] tracking-[0.09em] text-muted uppercase">Pl. 01 · empty</span>
-                    <span className="mt-1 block font-display text-[1.45rem] leading-[1.02] italic">Untitled (your year)</span>
-                  </>
-                }
-              >
-                <EmptyPlate />
-              </Plate>
-              <Plate
-                caption={
-                  <>
-                    <span className="block font-mono text-[0.62rem] tracking-[0.09em] text-muted uppercase">Sample · complete</span>
-                    <span className="mt-1 block font-display text-[1.45rem] leading-[1.02]">{demo.archetype.name}</span>
-                  </>
-                }
-              >
-                <PieceSvg piece={piece} palette={PIECE} className="block h-full w-full" title={`A sample piece: ${demo.archetype.name}`} />
-              </Plate>
+            <div className="mt-9 flex flex-col gap-6">
+              <div>
+                <Caption label="Yours · blank">
+                  <i>Six lines to fill</i>
+                </Caption>
+                <TraderCardView card={null} year={2026} compact />
+              </div>
+              <div>
+                <Caption label="Sample · complete">{sample.archetype.name}</Caption>
+                {sample.card && <TraderCardView card={sample.card} year={sample.year} marked={[bestLine(sample.card)]} compact />}
+              </div>
             </div>
             <p className="mt-4 bg-ink text-[0.92rem] leading-[1.42] text-muted">
-              Every recap fills one plate, a tile per slide, each drawn from your own numbers. No two come out alike.
+              Every recap fills one Trader Card: six scores, one filled in by each part of your year. The scales are fixed, so you can hold
+              your card against a friend&apos;s line by line.
             </p>
 
             <div className="mt-8 flex flex-col gap-5">

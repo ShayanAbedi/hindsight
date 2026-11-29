@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ROUTES, type RecapSummary, type ShareRequest, type ShareResponse } from "@/lib/contracts";
 import { APP } from "@/lib/config";
-import { hasPrivateFigures } from "@/lib/share/project";
 import { previewImageUrl, type DemoPersona } from "@/lib/share/urls";
 
 export interface SharePanelProps {
@@ -31,18 +30,17 @@ function slug(text: string) {
 }
 
 /**
- * The share panel shown after the finale: a preview of the Share Card, the
- * dollars opt-in, native share with the image file, download, copy link and a
- * "send it to one friend" prompt. The image itself is always on screen so it
+ * The share panel shown after the finale: a preview of the Share Card, native
+ * share with the image file, download, copy link and a "send it to one
+ * friend" prompt. The card never shows a dollar amount, so there is nothing
+ * to opt in to. The image itself is always on screen so it
  * can be long-pressed and saved where sharing and downloads are blocked.
  */
 export function SharePanel({ summary, demo = false }: SharePanelProps) {
   const persona: DemoPersona | undefined = demo ? (summary.mode === "holdings" ? "holder" : "trader") : undefined;
-  const canShowDollars = hasPrivateFigures(summary);
 
   const [size, setSize] = useState<PanelSize>("story");
-  const [showDollars, setShowDollars] = useState(false);
-  const [link, setLink] = useState<{ url: string; showDollars: boolean } | null>(null);
+  const [link, setLink] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [caps, setCaps] = useState<Capabilities>({ share: false, download: true, touch: false });
   const [status, setStatus] = useState<string | null>(null);
@@ -51,7 +49,7 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
   const pending = useRef<Promise<string> | null>(null);
   const titleId = useId();
 
-  const src = `${previewImageUrl({ size, showDollars, demo: persona })}&r=${encodeURIComponent(summary.generatedAt)}`;
+  const src = `${previewImageUrl({ size, showDollars: false, demo: persona })}&r=${encodeURIComponent(summary.generatedAt)}`;
   const fileName = `${slug(APP.name)}-2026-${slug(summary.archetype.name)}-${size}.png`;
   const shareText = `My 2026 in the market: ${summary.archetype.name}. What's yours?`;
 
@@ -78,8 +76,8 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
     return () => controller.abort();
   }, [src, fileName]);
 
-  const requestCard = useCallback(async (dollars: boolean) => {
-    const body: ShareRequest = { showDollars: dollars };
+  const requestCard = useCallback(async () => {
+    const body: ShareRequest = { showDollars: false };
     const response = await fetch(ROUTES.api.share, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -87,19 +85,19 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
     });
     if (!response.ok) throw new Error(`share ${response.status}`);
     const data = (await response.json()) as ShareResponse;
-    setLink({ url: data.url, showDollars: dollars });
+    setLink(data.url);
     return data.url;
   }, []);
 
   /** The public link, created or updated on first use. Demo mode links to the demo instead. */
   const ensureLink = useCallback(async (): Promise<string> => {
     if (demo) return `${window.location.origin}${ROUTES.demo}`;
-    if (link && link.showDollars === showDollars) return link.url;
-    pending.current ??= requestCard(showDollars).finally(() => {
+    if (link) return link;
+    pending.current ??= requestCard().finally(() => {
       pending.current = null;
     });
     return pending.current;
-  }, [demo, link, showDollars, requestCard]);
+  }, [demo, link, requestCard]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -113,15 +111,6 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
       else setStatus("Something went wrong. Try again.");
     } finally {
       setBusy(false);
-    }
-  }
-
-  function toggleDollars() {
-    const next = !showDollars;
-    setShowDollars(next);
-    // Once a link exists, it follows the toggle so the public card never shows more than chosen.
-    if (!demo && link) {
-      void requestCard(next).catch(() => setStatus("Couldn't update your link. Try again."));
     }
   }
 
@@ -208,24 +197,7 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
             </button>
           ))}
         </div>
-
-        <label className={`flex items-center gap-3 text-sm ${canShowDollars ? "" : "opacity-50"}`}>
-          <span>Show dollar amounts</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showDollars}
-            disabled={!canShowDollars}
-            onClick={toggleDollars}
-            className={`relative h-7 w-12 rounded-full border border-line transition ${showDollars ? "bg-green" : "bg-panel"}`}
-          >
-            <span
-              className={`absolute top-0.5 h-5.5 w-5.5 rounded-full bg-paper transition-all ${showDollars ? "left-6" : "left-0.5"}`}
-            />
-          </button>
-        </label>
       </div>
-      {!canShowDollars ? <p className="-mt-3 text-xs text-muted">This recap has no dollar amounts to show.</p> : null}
 
       <div className="flex flex-wrap gap-3">
         {caps.share ? (
