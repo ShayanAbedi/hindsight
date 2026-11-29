@@ -5,7 +5,6 @@ import type { LookPlayer, LookSlideDef } from "../types";
 import { PlateChrome } from "./Chrome";
 import { Finale } from "./Finale";
 import { HeldThrough, Listings, WorstDays } from "./SlidesDays";
-import { Autopilot, BiggestBuy, CouldntQuit, Dividends, Fees, Nov23, Nov5, TopTickers, YearPicture } from "./SlidesLegacy";
 import { Allocation, Holdings, Lookthrough, Opener } from "./SlidesOpen";
 import { Awards, Clock, Halves, TraderAge } from "./SlidesShape";
 import { HoldingTime, Options, TickerRace, TopTicker, TradeCount } from "./SlidesTrades";
@@ -33,16 +32,6 @@ const slides: Record<SlideId, LookSlideDef> = {
   "trader-age": slide("Trader age", 7000, TraderAge),
   finale: slide("Your Trader Card", 10000, Finale),
 
-  // LEGACY: listed only by summaries from before the new story.
-  "year-picture": slide("Your year in trade days", 8000, YearPicture),
-  "top-tickers": slide("Top tickers", 8000, TopTickers),
-  "couldnt-quit": slide("Couldn't quit", 6000, CouldntQuit),
-  "biggest-buy": slide("Biggest buy", 6000, BiggestBuy),
-  nov5: slide("November 5", 7500, Nov5),
-  nov23: slide("November 23", 7500, Nov23),
-  autopilot: slide("Autopilot", 6000, Autopilot),
-  dividends: slide("Dividends", 7000, Dividends),
-  fees: slide("Fees", 6000, Fees),
 };
 
 /** The Plate Index look's part of the player: every slide and the chrome. */

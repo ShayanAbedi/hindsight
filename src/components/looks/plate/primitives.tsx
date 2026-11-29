@@ -3,7 +3,7 @@
 import type { CSSProperties, ElementType, ReactNode } from "react";
 import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { formatMoney } from "@/components/slides/format";
-import { CountUp } from "@/components/slides/primitives";
+import { CountUp } from "@/components/slides/CountUp";
 import { usePhase } from "@/components/slides/time";
 import { CardProgress } from "./TraderCard";
 

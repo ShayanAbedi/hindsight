@@ -275,4 +275,4 @@ function plateElement(card: ShareCardDraft, size: ShareImageSize) {
 }
 
 /** The Plate Index look's share images. */
-export const plateShare: ShareLook | undefined = { element: plateElement, fonts: plateFonts };
+export const plateShare: ShareLook = { element: plateElement, fonts: plateFonts };

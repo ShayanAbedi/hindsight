@@ -17,7 +17,7 @@ function dayOfYear(iso: string): number {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86_400_000);
 }
 
-/** Weekdays from `start` to `end`, both included. The contract carries no count of market days, so holidays are not taken out. */
+/** Weekdays from `start` to `end`, both included: the fallback for a summary without a market-day count. */
 function weekdaysBetween(start: string, end: string): number {
   const [ys, ms, ds] = start.split("-").map(Number);
   const [ye, me, de] = end.split("-").map(Number);
@@ -32,7 +32,7 @@ function weekdaysBetween(start: string, end: string): number {
 /** "About one every 2 market days." */
 function pace(summary: RecapSummary): string | null {
   const trades = summary.tradeCount?.trades ?? 0;
-  const days = weekdaysBetween(summary.coverage.start, summary.coverage.end);
+  const days = summary.tradeCount?.marketDays ?? weekdaysBetween(summary.coverage.start, summary.coverage.end);
   if (trades <= 0 || days <= 0) return null;
   const perDay = trades / days;
   if (perDay >= 1.5) return `About ${numberWord(Math.round(perDay))} every market day.`;

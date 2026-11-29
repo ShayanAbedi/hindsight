@@ -40,7 +40,7 @@ Access token lifetime; whether the sync flag on the accounts list updates live (
 
 ## Slides
 
-The story in `SLIDE_ORDER`. A slide is listed only when its section applies. Ids marked LEGACY in the contract belong to the first build and are never listed by the new story.
+The story in `SLIDE_ORDER`. A slide is listed only when its section applies.
 
 | Slide | Content | Fills on the card | Applies when |
 |---|---|---|---|

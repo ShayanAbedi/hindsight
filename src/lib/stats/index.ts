@@ -22,7 +22,7 @@ import {
   type TradeCountSection,
   type YearPictureSection,
 } from "@/lib/contracts";
-import { MOMENTS } from "@/lib/moments";
+import { MARKET_HOLIDAYS_2026, MOMENTS } from "@/lib/moments";
 import { traderAge } from "./age";
 import { pickArchetype, type ArchetypeFacts } from "./archetype";
 import { buildCard, tradesPerMonth } from "./card";
@@ -41,6 +41,7 @@ import {
 } from "./story";
 import {
   addDays,
+  isMarketDay,
   dayNumber,
   dayOfMonth,
   daysBetween,
@@ -58,24 +59,19 @@ export { ARCHETYPE_RULES, pickArchetype, type ArchetypeFacts } from "./archetype
 export { tradeDay } from "./dates";
 export { ARCHETYPE_THRESHOLDS } from "./thresholds";
 
+/** Market sessions from `from` to `to`, both included. */
+function marketDaysBetween(from: string, to: string): number {
+  let count = 0;
+  for (let day = from; day <= to; day = addDays(day, 1)) if (isMarketDay(day, MARKET_HOLIDAYS_2026)) count++;
+  return count;
+}
+
 const YEAR_START = `${RECAP_YEAR}-01-01`;
 const YEAR_END = `${RECAP_YEAR}-12-31`;
 const LISTINGS = [
   { symbol: "SPCX", moment: "spcx-listing" },
   { symbol: "ANT", moment: "ant-listing" },
 ] as const;
-/** The first build's slides: their sections are still computed, but the new story never lists them. */
-const LEGACY_SLIDES: ReadonlySet<SlideId> = new Set<SlideId>([
-  "year-picture",
-  "top-tickers",
-  "couldnt-quit",
-  "biggest-buy",
-  "nov5",
-  "nov23",
-  "autopilot",
-  "dividends",
-  "fees",
-]);
 /** The moments a rookie opener can anchor to, in date order. */
 const ROOKIE_ANCHORS = ["nov5-selloff", "ant-listing", "nov23-rebound"] as const;
 
@@ -175,6 +171,7 @@ export function computeRecap(input: RecapInput): RecapStats {
           sells,
           tickers: tickerCounts.size,
           otherCurrencyTrades: trades.filter((t) => t.currency !== currency).length,
+          marketDays: marketDaysBetween(coverage.start, coverage.end),
         }
       : null;
 
@@ -365,7 +362,6 @@ export function computeRecap(input: RecapInput): RecapStats {
     notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size },
   };
   stats.slides = SLIDE_ORDER.filter((id: SlideId) => {
-    if (LEGACY_SLIDES.has(id)) return false;
     const section = SLIDE_SECTION[id];
     return section == null || stats[section as keyof RecapStats] != null;
   });

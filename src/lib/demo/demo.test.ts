@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SCORE_IDS, validateSummary, type SlideId } from "@/lib/contracts";
+import { SCORE_IDS, validateSummary } from "@/lib/contracts";
 import { computeRecap } from "@/lib/stats";
 import { getDemoInput, getDemoSummary } from "./index";
 
-const LEGACY: SlideId[] = ["year-picture", "top-tickers", "couldnt-quit", "biggest-buy", "nov5", "nov23", "autopilot", "dividends", "fees"];
+/** Ids from the first build that no longer exist; a summary must never list them. */
+const LEGACY: string[] = ["year-picture", "top-tickers", "couldnt-quit", "biggest-buy", "nov5", "nov23", "autopilot", "dividends", "fees"];
 
 describe("demo trader", () => {
   const s = getDemoSummary("trader");

@@ -14,22 +14,7 @@ export const SAMPLE_TRADER: RecapSummary = {
   status: "complete",
   coverage: { start: "2026-01-01", end: "2026-12-01", fullYear: true, showSince: false },
   currency: "USD",
-  slides: [
-    "opener",
-    "holdings",
-    "trade-count",
-    "year-picture",
-    "top-tickers",
-    "couldnt-quit",
-    "biggest-buy",
-    "options",
-    "nov5",
-    "nov23",
-    "listings",
-    "dividends",
-    "fees",
-    "finale",
-  ],
+  slides: ["opener", "holdings", "trade-count", "ticker-race", "top-ticker", "holding-time", "options", "worst-days", "listings", "clock", "halves", "awards", "trader-age", "finale"],
   opener: { variant: "standard", firstMomentAfterStart: null },
   holdings: {
     positions: 14,
@@ -216,17 +201,7 @@ export const SAMPLE_HOLDER: RecapSummary = {
   status: "complete",
   coverage: { start: "2026-01-01", end: "2026-12-01", fullYear: true, showSince: false },
   currency: "USD",
-  slides: [
-    "opener",
-    "holdings",
-    "etf-lookthrough",
-    "allocation",
-    "nov5",
-    "nov23",
-    "held-through",
-    "dividends",
-    "finale",
-  ],
+  slides: ["opener", "holdings", "etf-lookthrough", "allocation", "worst-days", "held-through", "awards", "trader-age", "finale"],
   opener: { variant: "standard", firstMomentAfterStart: null },
   holdings: {
     positions: 1,
@@ -308,16 +283,6 @@ export const SAMPLE_HOLDER: RecapSummary = {
   notices: { paperAccountsExcluded: 0, accountsWithoutHistory: 0 },
 };
 
-/**
- * The same two people telling the new story: the slides of the new order only.
- * Build the new slides against these until the stats engine computes the new sections.
- */
-export const STORY_TRADER: RecapSummary = {
-  ...SAMPLE_TRADER,
-  slides: ["opener", "holdings", "trade-count", "ticker-race", "top-ticker", "holding-time", "options", "worst-days", "listings", "clock", "halves", "awards", "trader-age", "finale"],
-};
-
-export const STORY_HOLDER: RecapSummary = {
-  ...SAMPLE_HOLDER,
-  slides: ["opener", "holdings", "etf-lookthrough", "allocation", "worst-days", "held-through", "awards", "trader-age", "finale"],
-};
+/** Earlier names for the same two samples. */
+export const STORY_TRADER = SAMPLE_TRADER;
+export const STORY_HOLDER = SAMPLE_HOLDER;

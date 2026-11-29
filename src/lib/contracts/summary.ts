@@ -8,34 +8,22 @@ import type { InstrumentKind, QuizChoice, RECAP_YEAR } from "./input";
  * never sent to the roast model.
  */
 
-/**
- * The story, in order. Ids marked LEGACY belong to the first build's story and are
- * removed once the new one lands; the new story never lists them.
- */
+/** The story, in order. A recap lists the slides that apply to the person. */
 export const SLIDE_ORDER = [
   "opener", // asks for a guess when there are trades to guess
   "holdings", // fills INCOME (and LOYALTY and RANGE for a holdings recap)
   "etf-lookthrough",
   "allocation",
   "trade-count", // fills ACTIVITY; shows the calendar and streaks
-  "year-picture", // LEGACY
   "ticker-race", // fills RANGE
-  "top-tickers", // LEGACY
   "top-ticker", // fills LOYALTY
   "holding-time", // fills PATIENCE
-  "couldnt-quit", // LEGACY
-  "biggest-buy", // LEGACY
   "options",
   "worst-days", // fills NERVE
-  "nov5", // LEGACY
-  "nov23", // LEGACY
   "listings",
-  "autopilot", // LEGACY
   "held-through",
   "clock",
   "halves",
-  "dividends", // LEGACY
-  "fees", // LEGACY
   "awards",
   "trader-age",
   "finale", // the finished Trader Card, the archetype and the roast
@@ -122,6 +110,8 @@ export interface TradeCountSection {
   tickers: number;
   /** Trades outside the dominant currency: counted in `trades`, left out of dollar sums. */
   otherCurrencyTrades: number;
+  /** Market sessions inside coverage (weekdays that are not exchange holidays), for "one every N market days". */
+  marketDays?: number;
 }
 
 export interface YearPictureSection {
@@ -442,24 +432,15 @@ export const SLIDE_SECTION: Record<SlideId, keyof RecapSummary | null> = {
   "etf-lookthrough": "lookthrough",
   allocation: "allocation",
   "trade-count": "tradeCount",
-  "year-picture": "yearPicture",
   "ticker-race": "tickerRace",
-  "top-tickers": "topTickers",
   "top-ticker": "topTicker",
   "holding-time": "holdingTime",
-  "couldnt-quit": "couldntQuit",
-  "biggest-buy": "biggestBuy",
   options: "options",
   "worst-days": "worstDays",
-  nov5: "nov5",
-  nov23: "nov23",
   listings: "listings",
-  autopilot: "autopilot",
   "held-through": "heldThrough",
   clock: "clock",
   halves: "halves",
-  dividends: "dividends",
-  fees: "fees",
   awards: "awards",
   "trader-age": "traderAge",
   finale: null,

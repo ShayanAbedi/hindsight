@@ -1,5 +1,4 @@
 import type { LookId } from "@/lib/look";
-import type { Piece } from "@/lib/piece";
 import type { Archetype, RecapRank, RecapSummary, TraderCard } from "./summary";
 
 /**
@@ -28,8 +27,6 @@ export interface ShareCard {
   card?: TraderCard;
   traderAge?: number;
   rank?: RecapRank | null;
-  /** LEGACY, removed with the first build's story. */
-  piece?: Piece;
   /** The look the card was made in; cards without one are drawn in the default look. */
   look?: LookId;
   /** Present only when the person opted in to showing dollar amounts. */

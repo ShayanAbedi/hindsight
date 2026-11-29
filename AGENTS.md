@@ -26,7 +26,8 @@ Work inside your area's paths. When you need something from another area, call i
 |---|---|
 | data | `src/lib/snaptrade/`, `src/lib/session/`, `src/lib/store/`, `src/app/api/auth/`, `src/app/api/recap/`, `src/app/api/session/`, `supabase/` |
 | stats | `src/lib/stats/`, `src/lib/moments/`, `src/lib/demo/` |
-| player | `src/components/player/`, `src/components/slides/`, `src/app/recap/`, `src/app/demo/`, `src/app/globals.css` |
+| look | `src/components/looks/plate/` (every slide, the Trader Card, the chrome, the landing page), `src/lib/share/looks/plate*` (share images) |
+| player | `src/components/player/`, `src/components/slides/` (clock, copy helpers), `src/app/recap/`, `src/app/demo/`, `src/app/globals.css` |
 | share | `src/lib/share/`, `src/components/share/`, `src/app/s/`, `src/app/api/share/` |
 | growth | `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/privacy/`, `src/app/open/`, `src/components/landing/`, `src/components/quiz/`, `src/components/connect/`, `src/lib/analytics/`, `src/lib/roast/` |
 

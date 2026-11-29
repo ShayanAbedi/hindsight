@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import type { SlideId } from "@/lib/contracts";
-import type { Piece } from "@/lib/piece";
 import type { SlideProps } from "@/components/slides/types";
 
 /** One slide of a look: what the player needs to show it. */
@@ -24,18 +23,15 @@ export interface PlayerChromeProps {
   onToggle: () => void;
   onPrev: () => void;
   onNext: () => void;
-  /** The person's piece, and how many of its tiles are in place on this slide. */
-  piece: Piece;
-  tilesRevealed: number;
 }
 
-/** A look's part of the player. Any slide left out falls back to the Trading Floor slide. */
+/** A look's part of the player: every slide, and the chrome drawn over them. */
 export interface LookPlayer {
-  slides: Partial<Record<SlideId, LookSlideDef>>;
-  Chrome?: ComponentType<PlayerChromeProps>;
+  slides: Record<SlideId, LookSlideDef>;
+  Chrome: ComponentType<PlayerChromeProps>;
 }
 
-/** A look's whole pages. Anything left out falls back to the default page, restyled by the look's tokens. */
+/** A look's whole pages. Every other page is drawn by shared components in the look's tokens. */
 export interface LookPages {
-  Landing?: ComponentType;
+  Landing: ComponentType;
 }

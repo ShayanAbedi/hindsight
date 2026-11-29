@@ -3,6 +3,7 @@ import {
   SLIDE_SECTION,
   type BigDaySection,
   type Coverage,
+  type InstrumentKind,
   type MarketMoment,
   type QuizChoice,
   type QuizReceipt,
@@ -173,3 +174,14 @@ export function playableSlides(summary: RecapSummary): SlideId[] {
   seen.delete("finale");
   return ["opener", ...seen, "finale"];
 }
+
+/** How a kind of holding is named in copy, singular and plural. */
+export const KIND_LABEL: Record<InstrumentKind | "cash", { one: string; many: string }> = {
+  stock: { one: "stock", many: "stocks" },
+  etf: { one: "ETF", many: "ETFs" },
+  option: { one: "option", many: "options" },
+  crypto: { one: "crypto", many: "crypto" },
+  fund: { one: "fund", many: "funds" },
+  other: { one: "other", many: "other" },
+  cash: { one: "cash", many: "cash" },
+};

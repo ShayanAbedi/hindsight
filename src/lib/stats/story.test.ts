@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateSummary, type RecapInput, type RecapStats, type SlideId, type Txn } from "@/lib/contracts";
+import { validateSummary, type RecapInput, type RecapStats, type Txn } from "@/lib/contracts";
 import { computeRecap } from "./index";
 import { account, cash, position, recapInput, txn } from "./builders";
 
@@ -9,7 +9,8 @@ function run(input: RecapInput): RecapStats {
   return stats;
 }
 
-const LEGACY: SlideId[] = ["year-picture", "top-tickers", "couldnt-quit", "biggest-buy", "nov5", "nov23", "autopilot", "dividends", "fees"];
+/** Ids from the first build that no longer exist; a summary must never list them. */
+const LEGACY: string[] = ["year-picture", "top-tickers", "couldnt-quit", "biggest-buy", "nov5", "nov23", "autopilot", "dividends", "fees"];
 const at = (day: string, hour = 15) => `${day}T${String(hour).padStart(2, "0")}:30:00Z`;
 const buy = (s: string, d: string, units = 1, hour?: number) => txn("BUY", s, at(d, hour), { units });
 const sell = (s: string, d: string, units = 1, hour?: number) => txn("SELL", s, at(d, hour), { units });

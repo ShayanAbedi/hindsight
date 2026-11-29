@@ -17,7 +17,7 @@ export interface ShareLook {
   fonts: () => ShareFont[];
 }
 
-/** Each look's share images. A card with no look recorded is drawn with the first build's card in `../render`. */
-export const SHARE_LOOKS: Partial<Record<LookId, ShareLook>> = {
+/** Each look's share images. */
+export const SHARE_LOOKS: Record<LookId, ShareLook> = {
   plate: plateShare,
 };

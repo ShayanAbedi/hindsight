@@ -5,11 +5,8 @@ import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { APP } from "@/lib/config";
 import { useLook } from "@/components/looks/LookProvider";
 import { LOOK_PLAYERS } from "@/components/looks/player";
-import { SLIDES, slideAccent } from "@/components/slides";
 import { playableSlides } from "@/components/slides/format";
 import { SlideTimeProvider } from "@/components/slides/time";
-import { buildPiece, tilesRevealedAt } from "@/lib/piece";
-import { DefaultChrome } from "./DefaultChrome";
 import { GuessProvider, type GuessState } from "./guess";
 import { clockReducer, createClock, isPlaying, slideProgress, type ClockEvent } from "./clock";
 import { useReducedMotion } from "./useReducedMotion";
@@ -47,10 +44,9 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   const slides = useMemo(() => playableSlides(summary), [summary]);
   // The look this browser is trying supplies its own slides and chrome; anything it lacks falls back to the default.
   const lookPlayer = LOOK_PLAYERS[useLook()];
-  const defOf = (slide: SlideId) => lookPlayer?.slides[slide] ?? SLIDES[slide];
-  const Chrome = lookPlayer?.Chrome ?? DefaultChrome;
-  const durations = useMemo(() => slides.map((slide) => (lookPlayer?.slides[slide] ?? SLIDES[slide]).duration), [slides, lookPlayer]);
-  const piece = useMemo(() => buildPiece(summary), [summary]);
+  const defOf = (slide: SlideId) => lookPlayer.slides[slide];
+  const Chrome = lookPlayer.Chrome;
+  const durations = useMemo(() => slides.map((slide) => lookPlayer.slides[slide].duration), [slides, lookPlayer]);
   const [clock, dispatch] = useReducer(clockReducer, durations, createClock);
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -120,7 +116,12 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
       finishedOnce.current = true;
       onFinishRef.current?.();
     }
-    if (looping) dispatch({ type: "restart" });
+    if (looping) {
+      // A new playthrough asks the question again.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGuess(null);
+      dispatch({ type: "restart" });
+    }
   }, [clock.finished, looping, slides.length]);
 
   // Keys: on the window when full screen, on the focused player when embedded.
@@ -175,7 +176,6 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
 
   const id = slides[clock.index] ?? "finale";
   const def = defOf(id);
-  const tilesRevealed = tilesRevealedAt(piece, id);
   const Slide = def.Component;
   const userPaused = clock.pausedBy.includes("user");
   const showEnd = clock.finished && !looping;
@@ -190,7 +190,7 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
       <SlideTimeProvider value={{ t: clock.elapsed, reduced, duration: def.duration }}>
         <div key={`${id}-${clock.index}`} className="absolute inset-0" aria-live="polite">
           <GuessProvider value={guessState}>
-            <Slide summary={summary} demo={demo} accent={slideAccent(id, summary)} slideId={id} piece={piece} tilesRevealed={tilesRevealed} />
+            <Slide summary={summary} demo={demo} slideId={id} />
           </GuessProvider>
         </div>
       </SlideTimeProvider>
@@ -215,8 +215,6 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
         onToggle={() => dispatch({ type: "toggle", reason: "user" })}
         onPrev={() => dispatch({ type: "prev" })}
         onNext={() => dispatch({ type: "next" })}
-        piece={piece}
-        tilesRevealed={tilesRevealed}
       />
 
       {showEnd && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { MOMENTS } from "@/lib/moments";
-import { KIND_LABEL } from "@/components/slides/Holdings";
+import { KIND_LABEL } from "@/components/slides/format";
 import { formatCount, momentText, numberWord, plural, shortDate } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";

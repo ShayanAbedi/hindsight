@@ -95,7 +95,7 @@ describe("one ETF with recurring buys", () => {
   });
 
   it("counts trades but not the reinvestment", () => {
-    expect(stats.tradeCount).toEqual({ trades: 11, buys: 11, sells: 0, tickers: 1, otherCurrencyTrades: 0 });
+    expect(stats.tradeCount).toMatchObject({ trades: 11, buys: 11, sells: 0, tickers: 1, otherCurrencyTrades: 0 });
     expect(stats.topTickers).toBeNull();
     expect(stats.couldntQuit).toBeNull();
   });
@@ -192,7 +192,7 @@ describe("options only", () => {
   );
 
   it("counts options trades under the underlying and ignores the expiration", () => {
-    expect(stats.tradeCount).toEqual({ trades: 4, buys: 3, sells: 1, tickers: 2, otherCurrencyTrades: 0 });
+    expect(stats.tradeCount).toMatchObject({ trades: 4, buys: 3, sells: 1, tickers: 2, otherCurrencyTrades: 0 });
     expect(stats.topTickers?.[0]).toEqual({ symbol: "NVDA", trades: 3, sharePct: 75 });
   });
 
