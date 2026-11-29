@@ -123,6 +123,83 @@ export const SAMPLE_TRADER: RecapSummary = {
     currency: "USD",
   },
   fees: { count: 41, total: 26.65, currency: "USD" },
+  guess: { options: [60, 212, 500], answerIndex: 1 },
+  streaks: {
+    longestRun: { days: 9, start: "2026-11-10", end: "2026-11-20" },
+    longestSilence: { days: 23, start: "2026-07-02", end: "2026-07-25" },
+  },
+  tickerRace: {
+    symbols: ["NVDA", "SPCX", "AMD", "ANT", "TSLA"],
+    cumulative: [
+      [4, 0, 2, 0, 1],
+      [7, 0, 3, 0, 2],
+      [14, 0, 5, 0, 3],
+      [19, 0, 7, 0, 4],
+      [22, 0, 8, 0, 5],
+      [28, 9, 10, 0, 6],
+      [32, 12, 11, 0, 7],
+      [37, 15, 13, 0, 8],
+      [41, 17, 14, 0, 9],
+      [47, 19, 16, 0, 10],
+      [62, 22, 18, 11, 11],
+      [68, 24, 19, 14, 11],
+    ],
+  },
+  topTicker: {
+    symbol: "NVDA",
+    trades: 68,
+    sharePct: 32,
+    buys: 41,
+    sells: 27,
+    firstTrade: "2026-01-05",
+    lastTrade: "2026-11-23",
+    roundTrips: 14,
+    longestGapDays: 19,
+  },
+  holdingTime: {
+    typicalHoldDays: 11,
+    closedRoundTrips: 52,
+    fastestExit: { symbol: "AMD", days: 1 },
+    longestHold: { symbol: "VOO", days: 233 },
+    stillHeldPct: 47,
+  },
+  // Sample dates: only Nov 5 is a checked figure. The stats engine supplies the real five.
+  worstDays: {
+    days: [
+      { date: "2026-11-05", movePct: -4.4, action: "bought" },
+      { date: "2026-11-20", movePct: -3.7, action: "bought" },
+      { date: "2026-06-05", movePct: -2.6, action: "nothing" },
+      { date: "2026-03-27", movePct: -2.3, action: "bought" },
+      { date: "2026-11-12", movePct: -2.1, action: "nothing" },
+    ],
+    bought: 3,
+    sold: 0,
+    satOut: 2,
+    quiz: { said: "held", matches: false },
+  },
+  clock: { weekdays: [58, 41, 39, 36, 38], busiestWeekday: 0, hours: null, busiestHour: null },
+  halves: {
+    first: { trades: 99, tradeDays: 44, tickers: 16 },
+    second: { trades: 113, tradeDays: 52, tickers: 21 },
+    newInSecond: 11,
+  },
+  awards: [
+    { id: "fastest-exit", title: "Fastest Exit", detail: "AMD, sold one day after buying" },
+    { id: "most-returned", title: "Most Returned To", detail: "NVDA, 14 round trips" },
+    { id: "longest-silence", title: "Longest Silence", detail: "23 days without a trade, in July" },
+  ],
+  traderAge: { age: 24, basis: ["212 trades", "typical hold of 11 days", "18% of trades in options"] },
+  card: {
+    lines: [
+      { id: "activity", score: 88, note: "212 trades on 96 days", slide: "trade-count" },
+      { id: "nerve", score: 81, note: "bought on 3 of the 5 worst days", slide: "worst-days" },
+      { id: "patience", score: 29, note: "typical hold: 11 days", slide: "holding-time" },
+      { id: "loyalty", score: 58, note: "32% of trades in NVDA", slide: "top-ticker" },
+      { id: "range", score: 71, note: "27 tickers", slide: "ticker-race" },
+      { id: "income", score: 34, note: "a payout every 37 days", slide: "holdings" },
+    ],
+  },
+  rank: { number: 7, of: 212, standout: { score: "nerve", topPct: 10 } },
   archetype: { id: "knife-catcher", name: "The Knife Catcher", ticker: null },
   roast: {
     text: "Seven buys on the worst day of the year. Somewhere a falling knife is filing a restraining order.",
@@ -186,10 +263,61 @@ export const SAMPLE_HOLDER: RecapSummary = {
     currency: "USD",
   },
   fees: null,
+  guess: null,
+  streaks: null,
+  tickerRace: null,
+  topTicker: null,
+  holdingTime: null,
+  // Sample dates: only Nov 5 is a checked figure. The stats engine supplies the real five.
+  worstDays: {
+    days: [
+      { date: "2026-11-05", movePct: -4.4, action: "nothing" },
+      { date: "2026-11-20", movePct: -3.7, action: "nothing" },
+      { date: "2026-06-05", movePct: -2.6, action: "nothing" },
+      { date: "2026-03-27", movePct: -2.3, action: "nothing" },
+      { date: "2026-11-12", movePct: -2.1, action: "nothing" },
+    ],
+    bought: 0,
+    sold: 0,
+    satOut: 5,
+    quiz: null,
+  },
+  clock: null,
+  halves: null,
+  awards: [
+    { id: "never-sold", title: "Never Sold", detail: "Zero sells all year" },
+    { id: "one-and-done", title: "One and Done", detail: "One position: VOO" },
+  ],
+  traderAge: { age: 61, basis: ["no trades all year", "one fund", "four dividend payouts"] },
+  card: {
+    lines: [
+      { id: "activity", score: 2, note: "no trades this year", slide: "opener" },
+      { id: "nerve", score: 90, note: "sold nothing through the correction", slide: "held-through" },
+      { id: "patience", score: 99, note: "held all year", slide: "held-through" },
+      { id: "loyalty", score: 97, note: "97% in VOO", slide: "holdings" },
+      { id: "range", score: 4, note: "one position", slide: "etf-lookthrough" },
+      { id: "income", score: 41, note: "4 payouts", slide: "holdings" },
+    ],
+  },
+  rank: { number: 8, of: 212, standout: { score: "patience", topPct: 5 } },
   archetype: { id: "diamond-hands", name: "Diamond Hands", ticker: null },
   roast: {
     text: "One ticker, zero trades, zero panic. The market threw a correction and you did not even look up.",
     source: "template",
   },
   notices: { paperAccountsExcluded: 0, accountsWithoutHistory: 0 },
+};
+
+/**
+ * The same two people telling the new story: the slides of the new order only.
+ * Build the new slides against these until the stats engine computes the new sections.
+ */
+export const STORY_TRADER: RecapSummary = {
+  ...SAMPLE_TRADER,
+  slides: ["opener", "holdings", "trade-count", "ticker-race", "top-ticker", "holding-time", "options", "worst-days", "listings", "clock", "halves", "awards", "trader-age", "finale"],
+};
+
+export const STORY_HOLDER: RecapSummary = {
+  ...SAMPLE_HOLDER,
+  slides: ["opener", "holdings", "etf-lookthrough", "allocation", "worst-days", "held-through", "awards", "trader-age", "finale"],
 };

@@ -15,6 +15,7 @@ import { YearPicture } from "./YearPicture";
 import { TopTickers } from "./TopTickers";
 import { Autopilot, BiggestBuy, CouldntQuit, Dividends, Fees, Options } from "./Activity";
 import { HeldThrough, Listings } from "./Moments";
+import { PendingSlide } from "./Pending";
 
 export type { SlideProps } from "./types";
 
@@ -63,6 +64,14 @@ export const SLIDES: Record<SlideId, SlideDef> = {
   "held-through": { label: "Held through", duration: 6500, accent: "blue", Component: HeldThrough },
   dividends: { label: "Dividends", duration: 7000, accent: "green", Component: Dividends },
   fees: { label: "Fees", duration: 6000, accent: "red", Component: Fees },
+  "ticker-race": { label: "ticker-race", duration: 6500, accent: "blue", Component: PendingSlide },
+  "top-ticker": { label: "top-ticker", duration: 6500, accent: "blue", Component: PendingSlide },
+  "holding-time": { label: "holding-time", duration: 6500, accent: "blue", Component: PendingSlide },
+  "worst-days": { label: "worst-days", duration: 6500, accent: "blue", Component: PendingSlide },
+  "clock": { label: "clock", duration: 6500, accent: "blue", Component: PendingSlide },
+  "halves": { label: "halves", duration: 6500, accent: "blue", Component: PendingSlide },
+  "awards": { label: "awards", duration: 6500, accent: "blue", Component: PendingSlide },
+  "trader-age": { label: "trader-age", duration: 6500, accent: "blue", Component: PendingSlide },
   finale: { label: "Your archetype", duration: 9000, accent: (s) => ARCHETYPE_ACCENT[s.archetype.id] ?? "green", Component: Finale },
 };
 

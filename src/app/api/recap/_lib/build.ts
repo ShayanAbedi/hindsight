@@ -128,7 +128,7 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
   const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: false, accounts });
   const stats = deps.computeRecap(input);
   const roast = await deps.generateRoast(stats, { timeoutMs: PARTIAL_ROAST_TIMEOUT_MS });
-  const partial: RecapSummary = { ...stats, generatedAt: new Date(now).toISOString(), status: "history-pending", roast };
+  const partial: RecapSummary = { ...stats, generatedAt: new Date(now).toISOString(), status: "history-pending", roast, rank: null };
   await store.putSummary(session.sid, partial);
   return {
     response: building(partial, CHECK_INTERVAL_MS),
@@ -151,6 +151,7 @@ async function finalBuild(
     generatedAt: new Date(now).toISOString(),
     status: opts.capped ? "history-pending" : stats.status,
     roast,
+    rank: null,
   };
   await deps.store.putSummary(session.sid, summary);
   return {

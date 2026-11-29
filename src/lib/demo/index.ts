@@ -174,7 +174,7 @@ export function getDemoSummary(persona: DemoPersona): RecapSummary {
   const hit = cache.get(persona);
   if (hit) return structuredClone(hit);
   const roast: Roast = { text: ROASTS[persona], source: "template" };
-  const summary: RecapSummary = { ...computeRecap(getDemoInput(persona)), roast };
+  const summary: RecapSummary = { ...computeRecap(getDemoInput(persona)), roast, rank: null };
   cache.set(persona, summary);
   return structuredClone(summary);
 }

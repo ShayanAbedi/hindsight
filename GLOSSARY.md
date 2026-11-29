@@ -68,13 +68,24 @@ _Avoid_: Quiet year, fallback recap
 One screen of a recap. A slide is shown only when it applies to the person.
 _Avoid_: Card, page, story
 
-**Piece**:
-The one artwork drawn from a person's Recap Summary, different for every person. The recap builds it slide by slide and the finale shows it whole.
-_Avoid_: Puzzle, avatar, badge, chart
+**Trader Card**:
+The six scored lines a recap builds, one slide at a time, and shows complete at the finale.
+_Avoid_: Stat sheet, player card, profile, the piece
 
-**Tile**:
-One region of the piece, holding the small drawing made from one slide's numbers.
-_Avoid_: Cell, puzzle piece, glyph
+**Score**:
+One line of the Trader Card: a number from 0 to 99 on a fixed scale, with the fact behind it.
+_Avoid_: Stat, rating, attribute
+
+**Trader age**:
+A playful number derived from how a person trades. It is not their age and makes no claim to be.
+
+**Recap number**:
+A recap's place in order of arrival, printed on its card as "No. 0007".
+_Avoid_: Edition, serial, id
+
+**Rank**:
+Where a person's best score stands among all recaps so far, given as a band such as "top 10%".
+_Avoid_: Percentile, leaderboard, position
 
 **Look**:
 The app's complete visual identity. There is one, Plate Index; a dark version of it is planned.

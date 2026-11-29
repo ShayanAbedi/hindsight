@@ -143,7 +143,7 @@ describe("buildPiece: one person against another", () => {
       heldThrough: { sells: 0, positionsHeld: 4 },
     };
     const piece = buildPiece(full);
-    expect(piece.tiles).toHaveLength(16);
+    expect(piece.tiles).toHaveLength(SLIDE_ORDER.length - 2);
     expect(coverage(piece).flat().every((n) => n === 1)).toBe(true);
     for (const tile of piece.tiles) expect(tile.shapes.length).toBeGreaterThan(0);
   });

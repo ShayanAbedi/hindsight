@@ -1,6 +1,6 @@
 import type { LookId } from "@/lib/look";
 import type { Piece } from "@/lib/piece";
-import type { Archetype, RecapSummary } from "./summary";
+import type { Archetype, RecapRank, RecapSummary, TraderCard } from "./summary";
 
 /**
  * The Share Card: the only thing a public share link exposes. Counts,
@@ -24,7 +24,11 @@ export interface ShareCard {
   /** Twelve monthly trade counts for the card's background strip; null in holdings mode. */
   monthlyTrades: number[] | null;
   positions: number | null;
-  /** The person's piece. It is drawn from counts and shares only, never a dollar amount. */
+  /** The finished Trader Card. Scores and their facts only, never a dollar amount. */
+  card?: TraderCard;
+  traderAge?: number;
+  rank?: RecapRank | null;
+  /** LEGACY, removed with the first build's story. */
   piece?: Piece;
   /** The look the card was made in; cards without one are drawn in the default look. */
   look?: LookId;

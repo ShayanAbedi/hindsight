@@ -1,5 +1,5 @@
 import type { ShareCard, ShareCardDraft } from "./share";
-import type { RecapSummary } from "./summary";
+import type { RecapRank, RecapSummary, ScoreId } from "./summary";
 
 /**
  * Everything the server persists: one Recap Summary per session (expires
@@ -17,6 +17,21 @@ export interface RecapStore {
 
   /** Delete-my-data: removes the summary and the share card. */
   deleteSession(sessionId: string): Promise<void>;
+}
+
+/**
+ * The anonymous numbers behind ranking: one row per recap holding its six
+ * scores and its arrival number. No identity, no dollar amounts, nothing that
+ * says whose it is. Kept after the summary expires, until the season ends.
+ */
+export interface RankStore {
+  /**
+   * Records this session's scores (replacing its earlier ones, keeping its
+   * number) and returns where it stands among all recaps now.
+   */
+  record(sessionId: string, scores: Record<ScoreId, number>): Promise<RecapRank>;
+  /** Delete-my-data: removes this session's row. */
+  remove(sessionId: string): Promise<void>;
 }
 
 /** The signed-in browser session. Tokens stay inside `src/lib/session`. */

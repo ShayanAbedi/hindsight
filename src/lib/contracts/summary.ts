@@ -8,25 +8,37 @@ import type { InstrumentKind, QuizChoice, RECAP_YEAR } from "./input";
  * never sent to the roast model.
  */
 
+/**
+ * The story, in order. Ids marked LEGACY belong to the first build's story and are
+ * removed once the new one lands; the new story never lists them.
+ */
 export const SLIDE_ORDER = [
-  "opener",
-  "holdings",
+  "opener", // asks for a guess when there are trades to guess
+  "holdings", // fills INCOME (and LOYALTY and RANGE for a holdings recap)
   "etf-lookthrough",
   "allocation",
-  "trade-count",
-  "year-picture",
-  "top-tickers",
-  "couldnt-quit",
-  "biggest-buy",
+  "trade-count", // fills ACTIVITY; shows the calendar and streaks
+  "year-picture", // LEGACY
+  "ticker-race", // fills RANGE
+  "top-tickers", // LEGACY
+  "top-ticker", // fills LOYALTY
+  "holding-time", // fills PATIENCE
+  "couldnt-quit", // LEGACY
+  "biggest-buy", // LEGACY
   "options",
-  "nov5",
-  "nov23",
+  "worst-days", // fills NERVE
+  "nov5", // LEGACY
+  "nov23", // LEGACY
   "listings",
-  "autopilot",
+  "autopilot", // LEGACY
   "held-through",
-  "dividends",
-  "fees",
-  "finale",
+  "clock",
+  "halves",
+  "dividends", // LEGACY
+  "fees", // LEGACY
+  "awards",
+  "trader-age",
+  "finale", // the finished Trader Card, the archetype and the roast
 ] as const;
 
 export type SlideId = (typeof SLIDE_ORDER)[number];
@@ -201,6 +213,149 @@ export interface FeesSection {
   currency: string | null;
 }
 
+/* ---------- The Trader Card and the new story ---------- */
+
+/** The six lines of the Trader Card, in the order they are printed. */
+export const SCORE_IDS = ["activity", "nerve", "patience", "loyalty", "range", "income"] as const;
+export type ScoreId = (typeof SCORE_IDS)[number];
+
+export const SCORE_NAMES: Record<ScoreId, string> = {
+  activity: "Activity",
+  nerve: "Nerve",
+  patience: "Patience",
+  loyalty: "Loyalty",
+  range: "Range",
+  income: "Income",
+};
+
+export interface CardLine {
+  id: ScoreId;
+  /** 0 to 99, on a fixed scale that does not depend on other people. */
+  score: number;
+  /** The fact behind the score, such as "150 trades on 91 days". Never a dollar amount. */
+  note: string;
+  /** The slide that explains this line and fills it in. A line whose slide is not in `slides` is filled at the finale. */
+  slide: SlideId;
+}
+
+/** The thing the story builds: six scored lines, filled in one at a time. */
+export interface TraderCard {
+  /** All six, in `SCORE_IDS` order. */
+  lines: CardLine[];
+}
+
+/** Asked on the opener, answered on the trade-count slide. */
+export interface GuessSection {
+  /** Three choices for "how many trades did you make?", ascending. */
+  options: [number, number, number];
+  /** Index of the true count in `options`. */
+  answerIndex: 0 | 1 | 2;
+}
+
+export interface StreaksSection {
+  /** Most market days in a row with at least one trade. */
+  longestRun: { days: number; start: string; end: string } | null;
+  /** Longest stretch of calendar days with no trade, inside coverage. */
+  longestSilence: { days: number; start: string; end: string } | null;
+}
+
+export interface TickerRaceSection {
+  /** Up to five tickers, in their final order, the winner first. */
+  symbols: string[];
+  /** Twelve entries, January first: cumulative trades for each ticker in `symbols` at the end of that month. */
+  cumulative: number[][];
+}
+
+export interface TopTickerSection {
+  symbol: string;
+  trades: number;
+  sharePct: number;
+  buys: number;
+  sells: number;
+  firstTrade: string;
+  lastTrade: string;
+  roundTrips: number;
+  /** Longest stretch of days without touching it; null with a single trade. */
+  longestGapDays: number | null;
+}
+
+export interface HoldingTimeSection {
+  /** Median days between a buy and the sell that closed it; null with no closed round trip. */
+  typicalHoldDays: number | null;
+  closedRoundTrips: number;
+  fastestExit: { symbol: string; days: number } | null;
+  longestHold: { symbol: string; days: number } | null;
+  /** Share of this year's buys that have not been sold since, 0 to 100. */
+  stillHeldPct: number;
+}
+
+export interface WorstDaysSection {
+  /** The year's five worst days for the S&P 500, worst first. */
+  days: {
+    date: string;
+    /** That day's move in percent, negative, one decimal. */
+    movePct: number;
+    /** "no-data" when the day falls outside coverage or history is incomplete. */
+    action: "bought" | "sold" | "both" | "nothing" | "no-data";
+  }[];
+  bought: number;
+  sold: number;
+  satOut: number;
+  /** The quiz asked about Nov 5; present when they answered it and that day is known. */
+  quiz: QuizReceipt | null;
+}
+
+export interface ClockSection {
+  /** Trades per weekday, Monday first, five entries. */
+  weekdays: number[];
+  /** 0 = Monday. */
+  busiestWeekday: number;
+  /** Trades per New York hour, 24 entries; null when the brokerage gives dates without times. */
+  hours: number[] | null;
+  busiestHour: number | null;
+}
+
+export interface HalfYear {
+  trades: number;
+  tradeDays: number;
+  tickers: number;
+}
+
+export interface HalvesSection {
+  first: HalfYear;
+  second: HalfYear;
+  /** Tickers traded for the first time in the second half. */
+  newInSecond: number;
+}
+
+/** A small prize from the person's own year, never a comparison with anyone else. */
+export interface Award {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export interface TraderAgeSection {
+  /** A playful number, 18 to 80, derived from how they trade. */
+  age: number;
+  /** Two or three short reasons, such as "typical hold of 11 days". */
+  basis: string[];
+}
+
+/** Below this many recaps nobody is ranked; the card shows its number instead. */
+export const RANK_MIN_RECAPS = 50;
+export const RANK_BANDS = [1, 5, 10, 25, 50] as const;
+
+/** Where this recap stands among all recaps so far. Set by the build job, never by the stats engine. */
+export interface RecapRank {
+  /** This recap's number in order of arrival, starting at 1. */
+  number: number;
+  /** How many recaps existed when this was measured. */
+  of: number;
+  /** The score they rank best on. Null below `RANK_MIN_RECAPS`, and when their best is outside the top half. */
+  standout: { score: ScoreId; topPct: (typeof RANK_BANDS)[number] } | null;
+}
+
 export interface Archetype {
   id: ArchetypeId;
   /** Display name, ticker already applied for "full-port". */
@@ -251,6 +406,21 @@ export interface RecapSummary {
   dividends: DividendsSection | null;
   fees: FeesSection | null;
 
+  /* The new story. Each is null until the stats engine fills it, and when it does not apply. */
+  guess: GuessSection | null;
+  streaks: StreaksSection | null;
+  tickerRace: TickerRaceSection | null;
+  topTicker: TopTickerSection | null;
+  holdingTime: HoldingTimeSection | null;
+  worstDays: WorstDaysSection | null;
+  clock: ClockSection | null;
+  halves: HalvesSection | null;
+  /** One to three. */
+  awards: Award[] | null;
+  traderAge: TraderAgeSection | null;
+  card: TraderCard | null;
+  rank: RecapRank | null;
+
   archetype: Archetype;
   roast: Roast;
 
@@ -260,8 +430,8 @@ export interface RecapSummary {
   };
 }
 
-/** What the stats engine returns; the build job adds the roast. */
-export type RecapStats = Omit<RecapSummary, "roast">;
+/** What the stats engine returns; the build job adds the roast and the rank. */
+export type RecapStats = Omit<RecapSummary, "roast" | "rank">;
 
 /** Which summary field each slide needs. "opener" and "finale" always apply. */
 export const SLIDE_SECTION: Record<SlideId, keyof RecapSummary | null> = {
@@ -271,17 +441,25 @@ export const SLIDE_SECTION: Record<SlideId, keyof RecapSummary | null> = {
   allocation: "allocation",
   "trade-count": "tradeCount",
   "year-picture": "yearPicture",
+  "ticker-race": "tickerRace",
   "top-tickers": "topTickers",
+  "top-ticker": "topTicker",
+  "holding-time": "holdingTime",
   "couldnt-quit": "couldntQuit",
   "biggest-buy": "biggestBuy",
   options: "options",
+  "worst-days": "worstDays",
   nov5: "nov5",
   nov23: "nov23",
   listings: "listings",
   autopilot: "autopilot",
   "held-through": "heldThrough",
+  clock: "clock",
+  halves: "halves",
   dividends: "dividends",
   fees: "fees",
+  awards: "awards",
+  "trader-age": "traderAge",
   finale: null,
 };
 
@@ -311,5 +489,16 @@ export function validateSummary(summary: RecapStats | RecapSummary): string[] {
   if (summary.archetype.id === "full-port" && !summary.archetype.ticker) {
     problems.push('"full-port" needs a ticker');
   }
+  if (summary.card) {
+    const ids = summary.card.lines.map((line) => line.id).join(",");
+    if (ids !== SCORE_IDS.join(",")) problems.push("the card must carry all six lines in SCORE_IDS order");
+    for (const line of summary.card.lines) {
+      if (!Number.isInteger(line.score) || line.score < 0 || line.score > 99) problems.push(`card line "${line.id}" has a score outside 0 to 99`);
+    }
+  }
+  if (summary.guess && summary.tradeCount && summary.guess.options[summary.guess.answerIndex] !== summary.tradeCount.trades) {
+    problems.push("the guess's answer must be the real trade count");
+  }
+  if (summary.worstDays && summary.worstDays.days.length !== 5) problems.push("worstDays must list five days");
   return problems;
 }

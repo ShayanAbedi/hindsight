@@ -10,8 +10,9 @@ describe("demo trader", () => {
     expect(validateSummary(s)).toEqual([]);
     expect(s.mode).toBe("trades");
     expect(s.status).toBe("complete");
-    const { roast: _roast, ...stats } = s;
+    const { roast: _roast, rank: _rank, ...stats } = s;
     void _roast;
+    void _rank;
     expect(stats).toEqual(computeRecap(getDemoInput("trader")));
   });
 

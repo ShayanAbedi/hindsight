@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { SlideId } from "@/lib/contracts";
 import { SLIDES } from "@/components/slides";
+import { PendingSlide } from "@/components/slides/Pending";
 import type { SlideProps } from "@/components/slides/types";
 import type { LookPlayer, LookSlideDef } from "../types";
 import { PlateChrome } from "./Chrome";
@@ -27,6 +28,14 @@ const COMPONENTS: Record<SlideId, ComponentType<SlideProps>> = {
   "held-through": HeldThrough,
   dividends: Dividends,
   fees: Fees,
+  "ticker-race": PendingSlide,
+  "top-ticker": PendingSlide,
+  "holding-time": PendingSlide,
+  "worst-days": PendingSlide,
+  "clock": PendingSlide,
+  "halves": PendingSlide,
+  "awards": PendingSlide,
+  "trader-age": PendingSlide,
   finale: Finale,
 };
 

@@ -6,7 +6,8 @@ Decisions settled with the owner on 2026-11-28. Where this differs from [handoff
 
 - Never pay, reward or incentivize connecting. No giveaways.
 - Don't call it "Wrapped" or use Spotify's look. No real people's likenesses or names, no company logos. Tickers and plain-text facts are fine.
-- No returns or performance numbers. No comparisons against other people. No currency conversion.
+- No returns or performance numbers, and no "beat the S&P" (considered and dropped for now). No currency conversion.
+- Comparison with other people happens in one place only, the rank described under "Ranking", and it is never unflattering.
 - Every number shown must be true for the data we have. When unsure, leave the slide out.
 - Never show account numbers, account names or the brokerage name.
 - Attribution: the owner's name and a link to their site. Make no claim of independence from SnapTrade.
@@ -39,30 +40,47 @@ Access token lifetime; whether the sync flag on the accounts list updates live (
 
 ## Slides
 
-In `SLIDE_ORDER`; a slide is listed only when its section applies. Most people see 10 to 13.
+The story in `SLIDE_ORDER`. A slide is listed only when its section applies. Ids marked LEGACY in the contract belong to the first build and are never listed by the new story.
 
-| Slide | Content | Applies when |
-|---|---|---|
-| opener | "Your 2026", or "since <date>"; rookie variant anchored to the first moment after they started | always |
-| holdings | Position count, top positions, biggest position by weight | has holdings |
-| etf-lookthrough | "One ticker, about N companies" | holds one broad ETF from the verified table |
-| allocation | Split by asset type | holdings mode |
-| trade-count | Trades, buys, sells, tickers traded | trades mode |
-| year-picture | Calendar of trade days; busiest month and day | trades mode |
-| top-tickers | Top five countdown | 2+ tickers traded |
-| couldnt-quit | Most round trips; fastest flip | at least one buy then sell of a ticker |
-| biggest-buy | Ticker and date; amount is private | has a buy in the dominant currency |
-| options | Calls vs puts, sold-to-open share, same-week expiries | has options trades |
-| nov5 | What they did on the worst day; quiz receipt | coverage includes Nov 5 |
-| nov23 | What they did on the best day; quiz receipt | coverage includes Nov 23 |
-| listings | SPCX and ANT: day-one trade, first action, still holds; quiz receipts | traded or holds either |
-| autopilot | Recurring buys of one ticker | 4+ buys at a regular cadence |
-| held-through | Sold nothing from Oct 6 to Nov 20 | coverage includes the window, zero sells in it, has holdings |
-| dividends | Payments, payers, "a payout every N days"; total is private | has dividends |
-| fees | "At least $X"; private | fees above zero |
-| finale | Archetype and roast | always |
+| Slide | Content | Fills on the card | Applies when |
+|---|---|---|---|
+| opener | "Your 2026" (or "since <date>"). With trades: "How many trades do you think you made?", three choices to tap | Activity, for a holdings recap | always |
+| holdings | Position count, top positions, biggest weight; dividends as a rhythm ("a payout every 9 days"), total private | Income (and Loyalty in a holdings recap) | has holdings |
+| etf-lookthrough | "One ticker, about N companies" | Range, in a holdings recap | holds one broad ETF from the verified table |
+| allocation | Split by asset type | | holdings mode |
+| trade-count | The real count against their guess, "one every N market days", the calendar of trade days, longest run and longest silence | Activity | trades mode |
+| ticker-race | Their top five tickers changing places month by month until one wins | Range | 2+ tickers traded |
+| top-ticker | One ticker's year: first and last trade, buys and sells, round trips, longest gap | Loyalty | trades mode |
+| holding-time | Typical hold, fastest exit, longest hold, share of buys still held | Patience | trades mode |
+| options | Calls vs puts, sold-to-open share, same-week expiries | | has options trades |
+| worst-days | The year's five worst days for the S&P 500, each marked bought, sold or sat out; quiz receipt for Nov 5 | Nerve | history complete and at least one of the five inside coverage |
+| listings | SPCX and ANT: day-one trade, first action, still holds; quiz receipts | | traded or holds either |
+| held-through | Sold nothing from Oct 6 to Nov 20 | Nerve and Patience, in a holdings recap | coverage includes the window, zero sells in it, has holdings |
+| clock | The weekday they trade most, and the hour where the brokerage gives times | | 10+ trades |
+| halves | First half against second half: trades, trade days, tickers, new tickers | | coverage includes both halves, trades in each |
+| awards | One to three small prizes from their own year (Fastest Exit, Most Returned To, Longest Silence, Never Sold) | | at least one award |
+| trader-age | One playful number, 18 to 80, with the two or three facts it comes from | | always |
+| finale | The finished Trader Card, the archetype, the roast, and the rank or recap number | whatever is still blank | always |
 
-"Did nothing" is a result on nov5 and nov23, not a reason to skip.
+- The guess: if nobody taps within the slide's time, the story moves on and the next slide shows the count without the comparison.
+- "Did nothing" on a worst day is a result, not a reason to skip.
+- A claim that something did not happen is made only when history is complete.
+
+## The Trader Card
+
+- The thing the story builds. Six lines, each a score from 0 to 99 with the fact behind it: Activity, Nerve, Patience, Loyalty, Range, Income.
+- Each line names the slide that explains it. As that slide plays, its line fills in; the finale shows the card complete, and the card is the Share Card.
+- Scores sit on fixed scales that do not depend on other people, so two friends' cards can be compared line by line and a card never changes because someone else connected.
+- Scores come from counts, shares, dates and durations only, never a dollar amount.
+- Trader age is a joke number and reads as one: the slide says what it is based on.
+
+## Ranking
+
+- Each recap gets a number in order of arrival, shown on the card as "No. 0007".
+- Below 50 recaps nobody is ranked. From 50, a person sees the one score they rank best on, in bands (top 1, 5, 10, 25 or 50 percent), with the count it was measured against: "top 10% for Nerve, among 212 recaps". Outside the top half, no rank is shown.
+- The Share Card keeps the rank and count from the moment it was made.
+- Behind it: one anonymous row per recap holding the six scores and the arrival number. No identity, no dollar amounts. Rows are kept until the season ends, longer than the 7-day summary; delete-my-data removes the person's row while their session lasts.
+- Paper accounts and the demo are never counted.
 
 ## Archetypes
 
@@ -104,13 +122,6 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 - Look: `src/lib/theme.ts`. Dark ground, one loud accent per slide, very large numerals, tickers in mono, ticker-tape and count-up motion.
 - Private figures show in the person's own recap.
 
-## The piece
-
-- Every person gets one piece: an artwork on a 6x6 grid, cut into one tile per story slide between the opener and the finale. Each tile holds a small drawing made from that slide's own numbers (`src/lib/piece`).
-- The layout of the tiles and every mark come from the person's Recap Summary, so no two pieces are alike and the same summary always gives the same piece.
-- The opener shows the empty frame. Each slide reveals its tile and a small thumbnail shows the piece so far. The finale shows the whole piece, titled with the archetype, and it is the hero of the Share Card.
-- The piece carries exactly one accent mark. It is drawn from counts, shares and dates only, never a dollar amount.
-
 ## The look
 
 - The app has one look, Plate Index: a light ground, serif titles, a visible six-column hairline grid, numbered catalogue entries, mono data, and one small blue mark as the only colour.
@@ -119,7 +130,7 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 
 ## Sharing
 
-- The Share Card: archetype, roast, trade count, top three tickers, busiest month, the app's address, the coverage stamp when it applies. With dollars opted in: biggest buy and dividends.
+- The Share Card is the finished Trader Card: the archetype, the roast, the six scored lines, trader age, top three tickers, the rank or recap number, the app's address, and the coverage stamp when it applies. It never shows a dollar amount, so there is no dollars toggle.
 - Three images from the same card: 9:16 (1080x1920), 1:1 (1080x1080) and a 1200x630 link preview.
 - Web Share API on mobile, download on desktop. One card per session; rebuilding or toggling dollars updates the same link.
 - The share page shows only the card and "Make yours", which links to `/?ref=share`.

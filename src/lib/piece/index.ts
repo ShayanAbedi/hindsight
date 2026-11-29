@@ -58,6 +58,14 @@ const LABELS: Record<SlideId, string> = {
   "held-through": "The hold",
   dividends: "The payouts",
   fees: "The fees",
+  "ticker-race": "ticker-race",
+  "top-ticker": "top-ticker",
+  "holding-time": "holding-time",
+  "worst-days": "worst-days",
+  "clock": "clock",
+  "halves": "halves",
+  "awards": "awards",
+  "trader-age": "trader-age",
   finale: "The portrait",
 };
 

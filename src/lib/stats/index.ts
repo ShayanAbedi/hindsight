@@ -285,6 +285,18 @@ export function computeRecap(input: RecapInput): RecapStats {
     heldThrough,
     dividends: dividendsSection(cashRecords, currency, coverage),
     fees: feesSection(trades, cashRecords, currency),
+    // The new story's sections: not computed yet.
+    guess: null,
+    streaks: null,
+    tickerRace: null,
+    topTicker: null,
+    holdingTime: null,
+    worstDays: null,
+    clock: null,
+    halves: null,
+    awards: null,
+    traderAge: null,
+    card: null,
     archetype: pickArchetype(facts),
     notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size },
   };
