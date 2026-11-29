@@ -1,4 +1,4 @@
-import type { Position, QuizAnswers, RecapInput, RecapSummary, Roast, Txn } from "@/lib/contracts";
+import type { Position, QuizAnswers, RecapInput, RecapRank, RecapStats, RecapSummary, Roast, Txn } from "@/lib/contracts";
 import { computeRecap } from "@/lib/stats";
 import { addDays } from "@/lib/stats/dates";
 import { account, cash, position, txn, weekdays, type TxnOpts } from "@/lib/stats/builders";
@@ -47,16 +47,19 @@ function makeTrader(): RecapInput {
     add(type, symbol, date, { units: u, price, fee: 0 });
   };
 
-  // Ordinary weeks: a few trades on about a third of trading days, NVDA-heavy.
+  // Ordinary weeks: a buy on about a quarter of trading days, NVDA-heavy; more than half are sold again within days.
   const pool = ["NVDA", "NVDA", "NVDA", "AMD", "AMD", "TSLA", "AAPL", "MSFT", "META", "PLTR", "AMZN", "GOOGL", "COIN", "SOFI", "HOOD"];
-  for (const day of weekdays("2026-01-05", "2026-11-25")) {
-    if (rand() > 0.3) continue;
-    const count = 1 + Math.floor(rand() * 2);
-    for (let i = 0; i < count; i++) {
-      const symbol = pick(pool);
-      shares(symbol, rand() < 0.62 ? "BUY" : "SELL", at(day, 14 + Math.floor(rand() * 6)));
+  const tradingDays = weekdays("2026-01-05", "2026-11-25");
+  tradingDays.forEach((day, i) => {
+    if (rand() > 0.25) return;
+    const symbol = pick(pool);
+    const units = 1 + Math.floor(rand() * 12);
+    shares(symbol, "BUY", at(day, 14 + Math.floor(rand() * 6)), units);
+    if (rand() < 0.6) {
+      const later = tradingDays[Math.min(tradingDays.length - 1, i + 1 + Math.floor(rand() * 6))];
+      shares(symbol, "SELL", at(later, 14 + Math.floor(rand() * 6)), units);
     }
-  }
+  });
 
   // The March low: bought the dip.
   for (const s of ["NVDA", "AMD", "META"]) shares(s, "BUY", at("2026-03-30", 19));
@@ -159,6 +162,22 @@ const ROASTS: Record<DemoPersona, string> = {
   holder: "One ticker, zero trades, zero panic. The market threw a correction and you did not even look up.",
 };
 
+/**
+ * A fixed sample rank so the demo shows the rank line. The demo is never
+ * counted in real ranking: these numbers are made up, and only the score
+ * they name comes from the demo's own card (its highest line).
+ */
+const SAMPLE_RANK: Record<DemoPersona, { number: number; of: number; topPct: NonNullable<RecapRank["standout"]>["topPct"] }> = {
+  trader: { number: 7, of: 212, topPct: 10 },
+  holder: { number: 8, of: 212, topPct: 5 },
+};
+
+function sampleRank(persona: DemoPersona, stats: RecapStats): RecapRank {
+  const { number, of, topPct } = SAMPLE_RANK[persona];
+  const best = stats.card?.lines.reduce((a, b) => (b.score > a.score ? b : a)) ?? null;
+  return { number, of, standout: best ? { score: best.id, topPct } : null };
+}
+
 /** The synthetic input behind a demo person, for tests and screen recordings. */
 export function getDemoInput(persona: DemoPersona): RecapInput {
   return persona === "holder" ? makeHolder() : makeTrader();
@@ -174,7 +193,8 @@ export function getDemoSummary(persona: DemoPersona): RecapSummary {
   const hit = cache.get(persona);
   if (hit) return structuredClone(hit);
   const roast: Roast = { text: ROASTS[persona], source: "template" };
-  const summary: RecapSummary = { ...computeRecap(getDemoInput(persona)), roast, rank: null };
+  const stats = computeRecap(getDemoInput(persona));
+  const summary: RecapSummary = { ...stats, roast, rank: sampleRank(persona, stats) };
   cache.set(persona, summary);
   return structuredClone(summary);
 }
