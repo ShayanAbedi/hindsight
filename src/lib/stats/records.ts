@@ -1,5 +1,5 @@
 import type { Txn } from "@/lib/contracts";
-import { tradeDay } from "./dates";
+import { newYorkHour, tradeDay } from "./dates";
 import { CRYPTO_CURRENCIES } from "./thresholds";
 
 /** Transaction types that are trades (docs/spec.md "Stats"). */
@@ -39,6 +39,10 @@ export interface TradeRecord {
   /** Gross value, always positive; null when it cannot be known. */
   gross: number | null;
   fee: number;
+  /** Units traded, positive; null when unknown. */
+  units: number | null;
+  /** New York hour 0-23; null for a date-only timestamp. */
+  hour: number | null;
 }
 
 export interface CashRecord {
@@ -108,6 +112,8 @@ export function toRecords(txns: Txn[], from: string, to: string): { trades: Trad
         currency,
         gross: grossOf(t, isOption ? (option?.multiplier ?? 100) : 1),
         fee: positiveFee(t),
+        units: t.units != null && Number.isFinite(t.units) && t.units !== 0 ? Math.abs(t.units) : null,
+        hour: newYorkHour(t.date),
       });
       return;
     }

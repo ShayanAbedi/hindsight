@@ -30,6 +30,17 @@ export function tradeDay(iso: string): string | null {
   return `${y}-${m}-${d}`;
 }
 
+const NEW_YORK_HOUR = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", hourCycle: "h23" });
+
+/** The New York hour (0-23) of a timestamp; null for a date-only value or an unparseable one. */
+export function newYorkHour(iso: string): number | null {
+  if (DATE_ONLY.test(iso)) return null;
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms) || ms % DAY_MS === 0) return null;
+  const hour = NEW_YORK_HOUR.formatToParts(ms).find((p) => p.type === "hour")?.value;
+  return hour == null ? null : Number(hour) % 24;
+}
+
 /** Days since the epoch for a YYYY-MM-DD date. */
 export function dayNumber(date: string): number {
   return Math.round(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
@@ -80,4 +91,14 @@ export function maxDate(a: string, b: string): string {
 
 export function minDate(a: string, b: string): string {
   return a < b ? a : b;
+}
+
+/** 0 = Monday ... 6 = Sunday. */
+export function weekdayIndex(date: string): number {
+  return (dayNumber(date) + 3) % 7;
+}
+
+/** A New York market session: a weekday that is not an exchange holiday. */
+export function isMarketDay(date: string, holidays: ReadonlySet<string>): boolean {
+  return weekdayIndex(date) < 5 && !holidays.has(date);
 }

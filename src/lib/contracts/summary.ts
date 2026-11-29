@@ -301,6 +301,8 @@ export interface WorstDaysSection {
   bought: number;
   sold: number;
   satOut: number;
+  /** Last session the worst-days ranking covers; copy can say "through <date>" when it is before coverage ends. */
+  asOf?: string;
   /** The quiz asked about Nov 5; present when they answered it and that day is known. */
   quiz: QuizReceipt | null;
 }
