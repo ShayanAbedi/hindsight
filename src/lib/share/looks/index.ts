@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import type { ShareCardDraft, ShareImageSize } from "@/lib/contracts";
 import type { LookId } from "@/lib/look";
-import { afterHoursShare } from "./after-hours";
 import { plateShare } from "./plate";
 
 /** A font face in the shape the image renderer takes. */
@@ -18,8 +17,7 @@ export interface ShareLook {
   fonts: () => ShareFont[];
 }
 
-/** Each look's share images. A look without any is drawn with the Trading Floor card in `../render`. */
+/** Each look's share images. A card with no look recorded is drawn with the first build's card in `../render`. */
 export const SHARE_LOOKS: Partial<Record<LookId, ShareLook>> = {
   plate: plateShare,
-  "after-hours": afterHoursShare,
 };

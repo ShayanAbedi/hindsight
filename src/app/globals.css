@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @import "../components/looks/plate/tokens.css";
-@import "../components/looks/after-hours/tokens.css";
 
-/* Trading Floor values, mirrored in src/lib/theme.ts, which share images read directly.
-   --ink is the ground and --paper the text. A look remaps these under [data-look]. */
-:root {
+/* Fallback values from the first build, mirrored in src/lib/theme.ts. --ink is the ground and
+   --paper the text. The look remaps these under [data-look] on <html>; :where() keeps this
+   block at zero specificity so the look always wins, whatever order the files load in. */
+:where(:root) {
   --ink: #0b0d0f;
   --panel: #15191d;
   --line: #2a3036;

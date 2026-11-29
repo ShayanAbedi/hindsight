@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { LOOK_FONT_CLASS } from "@/components/looks/fonts";
 import { LookRoot } from "@/components/looks/LookRoot";
 import { AnalyticsBoot } from "@/lib/analytics/AnalyticsBoot";
 import { APP } from "@/lib/config";
-import { DEFAULT_LOOK, LOOK_COOKIE, LOOK_GROUND } from "@/lib/look";
-import { THEME } from "@/lib/theme";
+import { DEFAULT_LOOK, LOOK_GROUND } from "@/lib/look";
 import "./globals.css";
 
 /** Display face for numerals and headlines; mono for tickers and data. Names match `THEME.font`. */
@@ -29,28 +29,15 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: THEME.color.ink,
-  colorScheme: "dark",
+  themeColor: LOOK_GROUND[DEFAULT_LOOK],
+  colorScheme: "light",
 };
-
-/**
- * Runs before the first paint: puts the look on <html> so the page never
- * flashes the default ground while the look's own markup is still streaming,
- * and tells the browser chrome which colour to use.
- */
-const LOOK_BOOT = `(function(){try{var g=${JSON.stringify(LOOK_GROUND)};var m=document.cookie.match(/(?:^|; )${LOOK_COOKIE}=([^;]+)/);var l=m&&g[m[1]]?m[1]:${JSON.stringify(DEFAULT_LOOK)};var d=document.documentElement;d.dataset.look=l;d.style.colorScheme=l==="plate"?"light":"dark";var t=function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute("content",g[l])})};t();document.addEventListener("DOMContentLoaded",t)}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: LOOK_BOOT }} />
-      </head>
+    <html lang="en" className={`${display.variable} ${mono.variable} ${LOOK_FONT_CLASS[DEFAULT_LOOK]} h-full antialiased`} data-look={DEFAULT_LOOK}>
       <body className="min-h-full flex flex-col">
-        {/* The look is read from a cookie, so everything inside renders per request. */}
-        <Suspense fallback={null}>
-          <LookRoot>{children}</LookRoot>
-        </Suspense>
+        <LookRoot>{children}</LookRoot>
         <AnalyticsBoot />
       </body>
     </html>

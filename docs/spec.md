@@ -111,12 +111,11 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 - The opener shows the empty frame. Each slide reveals its tile and a small thumbnail shows the piece so far. The finale shows the whole piece, titled with the archetype, and it is the hero of the Share Card.
 - The piece carries exactly one accent mark. It is drawn from counts, shares and dates only, never a dollar amount.
 
-## Looks (while choosing)
+## The look
 
-- The app carries three looks: Trading Floor (the first build), Plate Index and After Hours. A cookie (`pr_look`) says which one a browser sees; `/api/look?set=<look>&to=<path>` sets it, and a small switcher sits in the corner of every page.
-- A look supplies its own slides, player chrome, landing page and share images, and remaps the colour and font tokens for everything else. Whatever a look does not supply falls back to Trading Floor.
-- A Share Card remembers the look it was made in.
-- Before launch: keep one look, and remove the switcher and the others.
+- The app has one look, Plate Index: a light ground, serif titles, a visible six-column hairline grid, numbered catalogue entries, mono data, and one small blue mark as the only colour.
+- The look supplies its own slides, player chrome, landing page and share images, and sets the colour and font tokens every other page uses (`src/components/looks/plate/`, `src/lib/share/looks/plate.tsx`).
+- A dark version is planned for v2. The look sits behind `data-look` on `<html>` and its own token file so a second set of tokens can be added without touching the components.
 
 ## Sharing
 

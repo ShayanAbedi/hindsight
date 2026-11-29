@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DEFAULT_LOOK, LOOK_GROUND } from "@/lib/look";
 import { getDemoSummary } from "@/lib/demo";
 import { DemoClient } from "./DemoClient";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0D0F",
+  themeColor: LOOK_GROUND[DEFAULT_LOOK],
   viewportFit: "cover",
 };
 

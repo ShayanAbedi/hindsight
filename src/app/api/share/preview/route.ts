@@ -29,8 +29,7 @@ export async function GET(request: Request) {
     const persona = PERSONAS.find((p) => p === demo);
     if (!persona) return fail(400, "demo must be trader or holder");
     return renderShareImage(toShareCard(getDemoSummary(persona), { showDollars, look }), size, {
-      // The look comes from a cookie, so a shared cache must not hand one look's image to another.
-      headers: { "cache-control": "private, max-age=600", vary: "Cookie" },
+      headers: { "cache-control": "public, max-age=3600" },
     });
   }
 

@@ -1,24 +1,16 @@
 /**
- * A Look is one complete visual identity for the app. While the owner is
- * choosing, the app carries several and a cookie says which one a browser sees.
+ * A Look is the app's visual identity. There is one, Plate Index. The look
+ * still has an id and its own tokens (`data-look` on <html>) so that a dark
+ * version can be added beside it later without touching the components.
  */
-export const LOOK_IDS = ["floor", "plate", "after-hours"] as const;
+export const LOOK_IDS = ["plate"] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 
-export const DEFAULT_LOOK: LookId = "floor";
-export const LOOK_COOKIE = "pr_look";
+export const DEFAULT_LOOK: LookId = "plate";
 
-export const LOOK_NAMES: Record<LookId, string> = {
-  floor: "Trading Floor",
-  plate: "Plate Index",
-  "after-hours": "After Hours",
-};
-
-/** Each look's ground colour, for the browser chrome and the first paint. Mirrors `--ink` in the look's tokens. */
+/** The look's ground colour, for the browser chrome. Mirrors `--ink` in the look's tokens. */
 export const LOOK_GROUND: Record<LookId, string> = {
-  floor: "#0b0d0f",
   plate: "#f5f4f0",
-  "after-hours": "#1b1b19",
 };
 
 export function parseLook(value: string | null | undefined): LookId {

@@ -77,7 +77,7 @@ One region of the piece, holding the small drawing made from one slide's numbers
 _Avoid_: Cell, puzzle piece, glyph
 
 **Look**:
-One complete visual identity for the app. Several exist only while the owner is choosing between them.
+The app's complete visual identity. There is one, Plate Index; a dark version of it is planned.
 _Avoid_: Theme, skin, version
 
 **Finale**:

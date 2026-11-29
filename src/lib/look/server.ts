@@ -1,8 +1,6 @@
-import { cookies } from "next/headers";
-import { LOOK_COOKIE, parseLook, type LookId } from "./index";
+import { DEFAULT_LOOK, type LookId } from "./index";
 
-/** The look this browser is trying. Reads a cookie, so the caller renders per request. */
+/** The look to draw. One look exists today, so this is a constant; a dark version would be chosen here. */
 export async function getLook(): Promise<LookId> {
-  const jar = await cookies();
-  return parseLook(jar.get(LOOK_COOKIE)?.value);
+  return DEFAULT_LOOK;
 }
