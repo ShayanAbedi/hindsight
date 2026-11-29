@@ -1,4 +1,4 @@
-import type { RecapStats } from "@/lib/contracts";
+import { SCORE_NAMES, type RecapStats } from "@/lib/contracts";
 
 const MONTH_NAMES = [
   "January",
@@ -57,6 +57,12 @@ export interface RoastInput {
   holdings: { positions: number; top: { ticker: string; weightPct: number }[]; cashPct: number | null } | null;
   dividends: { payments: number; payers: number; months: number; everyNDays: number | null; topPayer: string | null } | null;
   feeCount: number | null;
+  /** The six Trader Card lines: score name, 0-99 score and the plain fact behind it (never a dollar amount). */
+  card: { line: string; score: number; fact: string }[];
+  traderAge: { age: number; basedOn: string[] } | null;
+  /** The year's five worst S&P 500 days and what they did on each. */
+  worstDays: { days: { date: string; did: string }[]; bought: number; sold: number; satOut: number } | null;
+  awards: { title: string; detail: string }[];
 }
 
 function coverageMonths(start: string, end: string): number {
@@ -141,6 +147,20 @@ export function buildRoastInput(stats: RecapStats): RoastInput {
         }
       : null,
     feeCount: stats.fees?.count ?? null,
+    card: (stats.card?.lines ?? []).map((l) => ({ line: SCORE_NAMES[l.id], score: l.score, fact: l.note })),
+    traderAge: stats.traderAge ? { age: stats.traderAge.age, basedOn: [...stats.traderAge.basis] } : null,
+    worstDays: stats.worstDays
+      ? {
+          days: stats.worstDays.days.map((d) => ({
+            date: `${monthOf(d.date)} ${Number(d.date.slice(8, 10))}`,
+            did: d.action === "nothing" ? "sat out" : d.action === "no-data" ? "before their data starts" : d.action,
+          })),
+          bought: stats.worstDays.bought,
+          sold: stats.worstDays.sold,
+          satOut: stats.worstDays.satOut,
+        }
+      : null,
+    awards: (stats.awards ?? []).map((a) => ({ title: a.title, detail: a.detail })),
   };
 }
 
@@ -167,5 +187,9 @@ export function tickersIn(input: RoastInput): Set<string> {
   add(input.autopilot?.ticker);
   input.holdings?.top.forEach((h) => add(h.ticker));
   add(input.dividends?.topPayer);
+  // Card facts and award details carry tickers in plain text ("32% of trades in NVDA").
+  for (const text of [...input.card.map((c) => c.fact), ...input.awards.map((a) => a.detail), ...(input.traderAge?.basedOn ?? [])]) {
+    for (const word of text.match(/\b[A-Z][A-Z0-9.]{0,5}\b/g) ?? []) if (/^[A-Z]{2,}/.test(word)) add(word);
+  }
   return found;
 }

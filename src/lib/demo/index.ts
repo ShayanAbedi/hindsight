@@ -100,6 +100,12 @@ function makeTrader(): RecapInput {
     else add("OPTIONEXPIRATION", underlying, friday, { option, units: 1, price: 0, amount: 0 });
   }
 
+  // Three quick SOFI flips in September, each sold the next day.
+  for (const day of ["2026-09-14", "2026-09-21", "2026-09-28"]) {
+    shares("SOFI", "BUY", at(day, 15), 40);
+    shares("SOFI", "SELL", at(addDays(day, 1), 15), 40);
+  }
+
   // Dividends, a reinvestment, an account fee, and cash movements the engine ignores.
   for (const [symbol, dates, amount] of [
     ["VOO", ["2026-03-27", "2026-06-29", "2026-09-28"], 21.4],

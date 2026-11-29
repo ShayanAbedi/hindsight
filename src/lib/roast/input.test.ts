@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RecapStats } from "@/lib/contracts";
 import { SAMPLE_HOLDER, SAMPLE_TRADER } from "@/lib/contracts/fixtures";
-import { buildRoastInput } from "./input";
+import { getDemoInput, getDemoSummary } from "@/lib/demo";
+import { buildRoastInput, tickersIn } from "./input";
 
 function stats(summary: typeof SAMPLE_TRADER): RecapStats {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { roast, ...rest } = summary;
+  const { roast, rank, ...rest } = summary;
   return rest;
 }
 
@@ -63,5 +64,40 @@ describe("buildRoastInput", () => {
     expect(input.trades).toBeNull();
     expect(input.holdings).toEqual({ positions: 1, top: [{ ticker: "VOO", weightPct: 97 }], cashPct: 3 });
     expect(input.heldThroughCorrection).toEqual({ positionsHeld: 1 });
+  });
+});
+
+describe("buildRoastInput: the new story's facts", () => {
+  it("gives the model the six scores, trader age, the worst days and the awards", () => {
+    const input = buildRoastInput(stats(SAMPLE_TRADER));
+    expect(input.card).toHaveLength(6);
+    expect(input.card[0]).toEqual({ line: "Activity", score: 88, fact: "212 trades on 96 days" });
+    expect(input.card.find((c) => c.line === "Nerve")).toEqual({ line: "Nerve", score: 81, fact: "bought on 3 of the 5 worst days" });
+    expect(input.traderAge).toEqual({ age: 24, basedOn: ["212 trades", "typical hold of 11 days", "18% of trades in options"] });
+    expect(input.worstDays?.days[0]).toEqual({ date: "November 5", did: "bought" });
+    expect(input.worstDays).toMatchObject({ bought: 3, sold: 0, satOut: 2 });
+    expect(input.awards[0]).toEqual({ title: "Fastest Exit", detail: "AMD, sold one day after buying" });
+  });
+
+  it("lets the roast name tickers that appear only in card facts or awards", () => {
+    const input = buildRoastInput(stats(SAMPLE_TRADER));
+    expect(tickersIn(input).has("AMD")).toBe(true);
+    expect(tickersIn(input).has("NVDA")).toBe(true);
+  });
+
+  it("holder: sat out every worst day, one-fund awards", () => {
+    const input = buildRoastInput(stats(SAMPLE_HOLDER));
+    expect(input.worstDays?.days.every((d) => d.did === "sat out")).toBe(true);
+    expect(input.awards.map((a) => a.title)).toEqual(["Never Sold", "One and Done"]);
+    expect(input.card.find((c) => c.line === "Patience")?.fact).toBe("held all year");
+  });
+
+  it.each(["trader", "holder"] as const)("no dollar amount reaches the model from the engine's own %s summary", (persona) => {
+    const summary = getDemoSummary(persona);
+    const s = stats(summary);
+    const json = JSON.stringify(buildRoastInput(s));
+    for (const figure of privateFigures(s)) expect(containsFigure(json, figure)).toBe(false);
+    for (const h of getDemoInput(persona).positions) if (h.marketValue != null) expect(containsFigure(json, h.marketValue)).toBe(false);
+    expect(json).not.toMatch(/amount|total"|currency|USD|\$/i);
   });
 });
