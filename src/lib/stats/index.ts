@@ -23,7 +23,22 @@ import {
   type YearPictureSection,
 } from "@/lib/contracts";
 import { MOMENTS } from "@/lib/moments";
+import { traderAge } from "./age";
 import { pickArchetype, type ArchetypeFacts } from "./archetype";
+import { buildCard, tradesPerMonth } from "./card";
+import { guessSection } from "./guess";
+import {
+  awardsSection,
+  clockSection,
+  halvesSection,
+  holdingTimeSection,
+  matchLots,
+  streaksSection,
+  tickerRaceSection,
+  topTickerSection,
+  worstDaysSection,
+  type Lot,
+} from "./story";
 import {
   addDays,
   dayNumber,
@@ -49,6 +64,18 @@ const LISTINGS = [
   { symbol: "SPCX", moment: "spcx-listing" },
   { symbol: "ANT", moment: "ant-listing" },
 ] as const;
+/** The first build's slides: their sections are still computed, but the new story never lists them. */
+const LEGACY_SLIDES: ReadonlySet<SlideId> = new Set<SlideId>([
+  "year-picture",
+  "top-tickers",
+  "couldnt-quit",
+  "biggest-buy",
+  "nov5",
+  "nov23",
+  "autopilot",
+  "dividends",
+  "fees",
+]);
 /** The moments a rookie opener can anchor to, in date order. */
 const ROOKIE_ANCHORS = ["nov5-selloff", "ant-listing", "nov23-rebound"] as const;
 
@@ -258,6 +285,23 @@ export function computeRecap(input: RecapInput): RecapStats {
     coverageStart: coverage.start,
   };
 
+  // --- The new story -------------------------------------------------------------
+  const lots = matchLots(trades);
+  const optionUnderlyings = new Set(
+    positions.filter((p) => p.instrument?.option || p.instrument?.kind === "option").map((p) => (p.instrument.option?.underlying || p.instrument.symbol).toUpperCase()),
+  );
+  const holdsNow = (lot: Lot) =>
+    lot.isOption ? optionUnderlyings.has(lot.ticker) : view.merged.some((h) => h.symbol === lot.ticker && h.kind !== "option");
+  const streaks = mode === "trades" ? streaksSection(trades, historyComplete) : null;
+  const holdingTime = mode === "trades" ? holdingTimeSection(lots, holdsNow, coverage.end, historyComplete) : null;
+  const topTicker = mode === "trades" ? topTickerSection(trades, lots) : null;
+  const worstDays = worstDaysSection(trades, coverage, historyComplete, quiz);
+  const dividends = dividendsSection(cashRecords, currency, coverage);
+  const coveredDays = daysBetween(coverage.start, coverage.end) + 1;
+  const perMonth = tradesPerMonth(trades.length, coveredDays);
+  const fundValue = view.merged.reduce((sum, h) => sum + (h.kind === "etf" || h.kind === "fund" ? (h.value ?? 0) : 0), 0);
+  const single = view.merged.length === 1 ? view.merged[0] : null;
+
   // --- Assemble -------------------------------------------------------------------
   const stats: RecapStats = {
     version: 1,
@@ -283,26 +327,62 @@ export function computeRecap(input: RecapInput): RecapStats {
     listings: listingMoments.length > 0 ? listingMoments : null,
     autopilot: recurring.section,
     heldThrough,
-    dividends: dividendsSection(cashRecords, currency, coverage),
+    dividends,
     fees: feesSection(trades, cashRecords, currency),
-    // The new story's sections: not computed yet.
-    guess: null,
-    streaks: null,
-    tickerRace: null,
-    topTicker: null,
-    holdingTime: null,
-    worstDays: null,
-    clock: null,
-    halves: null,
-    awards: null,
-    traderAge: null,
+    guess: tradeCount
+      ? guessSection(tradeCount.trades, tradeCount.trades + 7 * tradeCount.tickers + 13 * (tradeCount.buys % 7))
+      : null,
+    streaks,
+    tickerRace: mode === "trades" ? tickerRaceSection(trades) : null,
+    topTicker,
+    holdingTime,
+    worstDays,
+    clock: clockSection(trades),
+    halves: halvesSection(trades, coverage),
+    awards: awardsSection({
+      historyComplete,
+      trades: trades.length,
+      buys,
+      sells,
+      holdingTime,
+      lots,
+      streaks,
+      positions: view.merged.map((h) => h.symbol),
+      dividendMonths: dividends?.months ?? 0,
+    }),
+    traderAge: traderAge({
+      trades: trades.length,
+      tradesPerMonth: perMonth,
+      typicalHoldDays: holdingTime?.typicalHoldDays ?? null,
+      optionsPct: pct(trades.filter((t) => t.isOption).length, trades.length),
+      fundPct: view.total > 0 ? Math.round((fundValue / view.total) * 100) : 0,
+      singleFund: single && (single.kind === "etf" || single.kind === "fund") ? single.symbol : null,
+      dividendPayments: dividends?.payments ?? 0,
+      historyComplete,
+    }),
     card: null,
     archetype: pickArchetype(facts),
     notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size },
   };
   stats.slides = SLIDE_ORDER.filter((id: SlideId) => {
+    if (LEGACY_SLIDES.has(id)) return false;
     const section = SLIDE_SECTION[id];
     return section == null || stats[section as keyof RecapStats] != null;
+  });
+  stats.card = buildCard({
+    mode,
+    historyComplete,
+    slides: stats.slides,
+    coveredDays,
+    trades: trades.length,
+    tradeDays: new Set(trades.map((t) => t.day)).size,
+    tickers: tickerCounts.size,
+    worstDays,
+    heldThrough: heldThrough != null,
+    holdingTime,
+    topTicker,
+    holdings,
+    dividendPayments: dividends?.payments ?? 0,
   });
   return stats;
 }

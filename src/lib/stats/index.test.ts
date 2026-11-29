@@ -30,10 +30,10 @@ describe("one ETF, no trades", () => {
       "holdings",
       "etf-lookthrough",
       "allocation",
-      "nov5",
-      "nov23",
+      "worst-days",
       "held-through",
-      "dividends",
+      "awards",
+      "trader-age",
       "finale",
     ]);
     expect(stats.tradeCount).toBeNull();
@@ -90,7 +90,8 @@ describe("one ETF with recurring buys", () => {
 
   it("finds a monthly autopilot on the 15th", () => {
     expect(stats.autopilot).toEqual({ symbol: "VOO", buys: 11, cadence: "monthly", typicalDayOfMonth: 15 });
-    expect(stats.slides).toContain("autopilot");
+    // A legacy slide: the section is still computed, the new story does not list it.
+    expect(stats.slides).not.toContain("autopilot");
   });
 
   it("counts trades but not the reinvestment", () => {
