@@ -1,18 +1,17 @@
 "use client";
 
 import type { CSSProperties, ElementType, ReactNode } from "react";
-import type { SlideId } from "@/lib/contracts";
-import { tileFor, type Piece, type PieceTile } from "@/lib/piece";
-import type { PiecePalette } from "@/lib/piece/svg";
-import { PieceSvg } from "@/components/piece/PieceSvg";
+import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { formatMoney } from "@/components/slides/format";
 import { CountUp } from "@/components/slides/primitives";
 import { usePhase } from "@/components/slides/time";
+import { CardProgress } from "./TraderCard";
 
 /**
  * Building blocks for the Plate Index slides. A slide is a catalogue entry on
- * a six-column hairline grid: a label, the fact in the serif, the tile it adds
- * to the piece as a flat plate, and rows of mono-labelled figures.
+ * a six-column hairline grid: a label, the fact in the serif, one graphic
+ * drawn from the numbers, and rows of mono-labelled figures. A slide that
+ * fills a line of the Trader Card shows the card too (`./TraderCard`).
  *
  * Sizes are in cqw (percent of the stage width), so a slide scales from a
  * full-screen phone down to the landing page embed. A 9:16 stage is about
@@ -21,11 +20,6 @@ import { usePhase } from "@/components/slides/time";
  */
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
-
-/** The piece in this look: black marks, a grey for the quiet ones, and the one blue accent. */
-export const PIECE_PALETTE: PiecePalette = { ink: "#161616", soft: "#a3a097", accent: "#1f3bdb" };
-/** The same, with hairlines showing how the piece is cut into tiles. */
-export const PIECE_PALETTE_RULED: PiecePalette = { ...PIECE_PALETTE, rule: "#cfccc3" };
 
 export const two = (n: number) => String(n).padStart(2, "0");
 
@@ -43,18 +37,28 @@ function GridLines() {
   );
 }
 
-/** The slide: ground, grid, the entry's label, then the content. The chrome sits in the top padding. */
-export function Frame({ label, children }: { label: ReactNode; children: ReactNode }) {
+/**
+ * The slide: ground, grid, the entry's label, then the content. The chrome
+ * sits in the top padding. With `summary` and `slideId`, the label row also
+ * shows how many of the Trader Card's lines are filled so far.
+ */
+export function Frame({ label, children, summary, slideId }: { label: ReactNode; children: ReactNode; summary?: RecapSummary; slideId?: SlideId }) {
   const p = usePhase(0, 400);
   return (
     <div className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper">
       <GridLines />
-      <p className="relative font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase" style={{ opacity: p }}>
-        {label}
-      </p>
+      <div className="relative flex items-center justify-between gap-[3cqw]" style={{ opacity: p }}>
+        <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{label}</p>
+        {summary && slideId && <CardProgress summary={summary} slideId={slideId} />}
+      </div>
       <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
     </div>
   );
+}
+
+/** The look's one mark: a small blue square. It belongs to the Trader Card line a slide is filling. */
+export function Mark({ className }: { className?: string }) {
+  return <span aria-hidden className={cx("inline-block size-[2.2cqw] shrink-0 bg-(--plate-blue)", className)} />;
 }
 
 /** Fades its children in with a small lift, starting `at` ms into the slide. */
@@ -146,11 +150,11 @@ export function Fact({ children, at = 1800 }: { children: ReactNode; at?: number
   );
 }
 
-/** A catalogue row: mono label left, value flush right, a hairline above (ink above the first). */
-export function Row({ name, children, first, at = 0 }: { name: ReactNode; children: ReactNode; first?: boolean; at?: number }) {
+/** A catalogue row: mono label left, value flush right, a hairline above (ink above the first). `dense` rows are for slides that also show the card. */
+export function Row({ name, children, first, at = 0, dense = false }: { name: ReactNode; children: ReactNode; first?: boolean; at?: number; dense?: boolean }) {
   const p = usePhase(at, 450);
   return (
-    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t py-[2.1cqw]", first ? "border-paper" : "border-line")} style={{ opacity: p }}>
+    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t bg-ink", dense ? "py-[1.5cqw]" : "py-[2.1cqw]", first ? "border-paper" : "border-line")} style={{ opacity: p }}>
       <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{name}</p>
       <div className="flex min-w-0 items-baseline gap-[2cqw] text-right">{children}</div>
     </div>
@@ -158,8 +162,8 @@ export function Row({ name, children, first, at = 0 }: { name: ReactNode; childr
 }
 
 /** A row's figure, in the serif. */
-export function Val({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cx("font-display text-[7.4cqw] leading-none tabular-nums", className)}>{children}</p>;
+export function Val({ children, className, dense = false }: { children: ReactNode; className?: string; dense?: boolean }) {
+  return <p className={cx("font-display leading-none tabular-nums", dense ? "text-[6.2cqw]" : "text-[7.4cqw]", className)}>{children}</p>;
 }
 
 /** A row's secondary note beside the figure. */
@@ -170,74 +174,6 @@ export function Aside({ children }: { children: ReactNode }) {
 /** Everything pinned to the foot of the slide. */
 export function Foot({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx("mt-auto pt-[3cqw]", className)}>{children}</div>;
-}
-
-/** One stage cqw, measured inside a plate's size container (which is as wide as the content column). */
-const IN = 100 / (100 - MARGIN * 2);
-/** Room a plate's caption takes under it, in the container's cqw. */
-const CAPTION = (1.6 + 2.5 * 1.2 + 0.4) * IN;
-
-/**
- * The slide's plate: the tile this slide adds to the piece, drawn alone inside
- * a hairline rectangle and captioned like a catalogue entry. The plate takes
- * the tile's own proportions and as much of the free height as it can, between
- * `height` (what a 9:16 stage can spare) and `max`. It wipes in from the left
- * on the slide clock. Renders nothing for a slide without a tile.
- */
-export function TilePlate({ piece, slideId, height = 30, max = 74, at = 500, className }: { piece: Piece; slideId: SlideId; height?: number; max?: number; at?: number; className?: string }) {
-  const tile = tileFor(piece, slideId);
-  const p = usePhase(at, 900);
-  if (!tile) return null;
-  const index = piece.tiles.indexOf(tile);
-  const ratio = `${tile.cols} / ${tile.rows}`;
-  return (
-    <div className={cx("min-h-0 flex-1 py-[3cqw]", className)} style={{ minHeight: `${height + 10.6}cqw`, maxHeight: `${max + 10.6}cqw` }}>
-      {/* A size container: inside it, cqw and cqh measure the room left for the plate and its caption, not the stage. */}
-      <div className="h-full" style={{ containerType: "size" }}>
-        <div
-          className="box-border border border-paper bg-panel"
-          style={{
-            width: `min(100cqw, calc((100cqh - ${CAPTION}cqw) * ${ratio}))`,
-            height: `min(calc(100cqh - ${CAPTION}cqw), calc(100cqw / (${ratio})))`,
-            padding: "max(6px, 4cqmin)",
-          }}
-        >
-          <div className="h-full w-full" style={{ clipPath: p < 1 ? `inset(0 ${(1 - p) * 100}% 0 0)` : undefined }}>
-            <PieceSvg piece={piece} palette={PIECE_PALETTE} only={tile} className="block h-full w-full" />
-          </div>
-        </div>
-        <p className="flex justify-between font-mono leading-[1.2] tracking-[0.09em] text-muted uppercase" style={{ fontSize: `${2.5 * IN}cqw`, marginTop: `${1.6 * IN}cqw` }}>
-          <span>
-            Tile {two(index + 1)} · <span className="text-paper">{tile.label}</span>
-          </span>
-          <span>of {two(piece.tiles.length)}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** The whole piece, or the piece so far, in a square hairline plate `size` cqw wide. */
-export function PiecePlate({ piece, reveal, size, title }: { piece: Piece; reveal?: number | ((tile: PieceTile, index: number) => number); size: number; title?: string }) {
-  return (
-    <div className="shrink-0 border border-paper bg-panel" style={{ width: `${size}cqw`, height: `${size}cqw`, padding: `${size * 0.045}cqw` }}>
-      <PieceSvg piece={piece} palette={PIECE_PALETTE_RULED} reveal={reveal} title={title} className="block h-full w-full" />
-    </div>
-  );
-}
-
-/** The whole piece as a square plate that grows into the free height, between `min` and `max` cqw, with its caption under it. */
-export function GrowingPiecePlate({ piece, reveal, min, max, title, caption }: { piece: Piece; reveal?: number | ((tile: PieceTile, index: number) => number); min: number; max: number; title?: string; caption: ReactNode }) {
-  return (
-    <div className="min-h-0 flex-1" style={{ minHeight: `${min + 5.8}cqw`, maxHeight: `${max + 5.8}cqw`, containerType: "size" }}>
-      <div className="box-border border border-paper bg-panel" style={{ width: `min(100cqw, calc(100cqh - ${CAPTION + 1}cqw))`, height: `min(100cqw, calc(100cqh - ${CAPTION + 1}cqw))`, padding: "4cqmin" }}>
-        <PieceSvg piece={piece} palette={PIECE_PALETTE_RULED} reveal={reveal} title={title} className="block h-full w-full" />
-      </div>
-      <div className="flex items-center justify-between font-mono leading-[1.2] tracking-[0.09em] text-muted uppercase" style={{ fontSize: `${2.5 * IN}cqw`, marginTop: `${1.6 * IN}cqw` }}>
-        {caption}
-      </div>
-    </div>
-  );
 }
 
 /** A private figure in the person's currency, counting up, with its code. */

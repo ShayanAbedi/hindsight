@@ -1,81 +1,117 @@
 "use client";
 
-import type { BigDaySection, ListingMoment } from "@/lib/contracts";
+import type { ListingMoment, WorstDaysSection } from "@/lib/contracts";
 import { MOMENTS } from "@/lib/moments";
-import { bigDayVerb, formatCount, momentText, plural, receipt, shortDate } from "@/components/slides/format";
+import { formatCount, momentText, numberWord, plural, receipt, shortDate } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
-import { Body, CountUp, Fact, Fade, Foot, Frame, Hero, Lead, QuizReceipt, Row, Ticker, TilePlate, Title, Unit, cx } from "./primitives";
+import { Body, Fact, Fade, Foot, Frame, Hero, Lead, QuizReceipt, Ticker, Title, Unit, cx } from "./primitives";
+import { linesFilledBy } from "./card";
+import { SlideCard } from "./TraderCard";
+
+type DayAction = WorstDaysSection["days"][number]["action"];
+
+const ACTION_WORD: Record<DayAction, string> = { bought: "Bought", sold: "Sold", both: "Both", nothing: "Sat out", "no-data": "No data" };
+
+/** One of the five boxes: solid for a buy, hatched for a sell, half and half for both, empty for sitting out. */
+function DayBox({ action, at }: { action: DayAction; at: number }) {
+  const p = usePhase(at, 450);
+  const hatch = { backgroundImage: "repeating-linear-gradient(135deg, var(--paper) 0 1px, transparent 1px 5px)" };
+  return (
+    <div className={cx("relative h-[15cqw] overflow-hidden border bg-panel", action === "no-data" ? "border-dashed border-line" : "border-paper")}>
+      {action === "bought" && <span className="absolute inset-0 origin-bottom bg-paper" style={{ transform: `scaleY(${p})` }} />}
+      {action === "sold" && <span className="absolute inset-0" style={{ ...hatch, opacity: p }} />}
+      {action === "both" && (
+        <>
+          <span className="absolute inset-y-0 left-0 w-1/2 origin-bottom bg-paper" style={{ transform: `scaleY(${p})` }} />
+          <span className="absolute inset-y-0 right-0 w-1/2" style={{ ...hatch, opacity: p }} />
+        </>
+      )}
+    </div>
+  );
+}
 
 /**
- * Nov 5 and Nov 23: what the person did that day. Doing nothing is a result,
- * never a reason to skip. Market facts print only from verified rows.
+ * The year's five worst days for the S&P 500, each marked bought, sold or sat
+ * out. "Did nothing" is a result, never a reason to skip. The section is
+ * listed only with complete history, so "sat out" is a claim the data backs.
  */
-function BigDay({ day, which, piece, slideId }: { day: BigDaySection; which: "nov5" | "nov23" } & Pick<SlideProps, "piece" | "slideId">) {
-  const moment = momentText(MOMENTS[which === "nov5" ? "nov5-selloff" : "nov23-rebound"]);
-  const count = day.action === "bought" ? day.buys : day.action === "sold" ? day.sells : day.buys + day.sells;
-  const nothing = day.action === "nothing";
-  const quiz = day.quiz ? receipt(day.quiz, day) : null;
+export function WorstDays({ summary, slideId }: SlideProps) {
+  const wd = summary.worstDays!;
+  const days = [...wd.days].sort((a, b) => a.date.localeCompare(b.date));
+  const known = days.filter((d) => d.action !== "no-data").length;
+  const ofThe = known === wd.days.length ? `the ${numberWord(known)} worst days` : `the ${numberWord(known)} worst days we can see`;
+  const nov5 = wd.days.find((d) => d.date === MOMENTS["nov5-selloff"].date);
+  const quiz = wd.quiz && nov5 && nov5.action !== "no-data" ? receipt(wd.quiz, { action: nov5.action }) : null;
+  const alone = !quiz && linesFilledBy(summary, slideId).length === 0;
 
   return (
-    <Frame label={moment.title ? `${moment.date} · ${moment.title}` : `${moment.date}, 2026`}>
-      <Lead>On {moment.date}, you made</Lead>
-      <div className="mt-[1.5cqw] flex items-end gap-[3.4cqw]">
-        <Hero text={formatCount(count)}>{nothing ? "0" : <CountUp value={count} at={250} dur={1100} />}</Hero>
-        <Unit at={700} className="mb-[-0.6cqw]">
-          {nothing ? "trades." : `${bigDayVerb(day)}.`}
-        </Unit>
+    <Frame label={`The ${numberWord(wd.days.length)} worst days · 2026`} summary={summary} slideId={slideId}>
+      <Title at={0} className="text-[9.6cqw]">
+        {wd.bought > 0 ? (
+          <>
+            You bought on <i>{wd.bought === known ? "all" : numberWord(wd.bought)}</i> of {ofThe}.
+          </>
+        ) : wd.sold > 0 ? (
+          <>
+            You sold on <i>{wd.sold === known ? "all" : numberWord(wd.sold)}</i> of {ofThe}.
+          </>
+        ) : (
+          <>
+            You sat out <i>{known === 1 ? "the worst day" : `all ${numberWord(known)}`}</i>
+            {known === 1 ? " we can see." : known === wd.days.length ? " worst days." : " worst days we can see."}
+          </>
+        )}
+      </Title>
+
+      {/* With no card line and no receipt below, the days take the middle of the slide. */}
+      <div className={cx(alone && "my-auto")}>
+      <div className="mt-[5cqw] flex gap-[1.8cqw]">
+        {days.map((d, i) => (
+          <div key={d.date} className="min-w-0 flex-1">
+            <DayBox action={d.action} at={600 + i * 260} />
+            <Fade at={600 + i * 260} className="mt-[1.6cqw] font-mono text-[2.3cqw] leading-[1.3] tracking-[0.05em] uppercase">
+              <p>{shortDate(d.date)}</p>
+              <p className="text-muted">{ACTION_WORD[d.action]}</p>
+              <p className="text-muted">{d.movePct.toFixed(1).replace("-", "−")}%</p>
+            </Fade>
+          </div>
+        ))}
+      </div>
+      <Fade at={2000} as="p" className="mt-[2.4cqw] font-mono text-[2.5cqw] leading-[1.3] text-muted">
+        The S&amp;P 500&apos;s move that day. Solid: you bought. Hatched: you sold. Empty: you sat out.
+      </Fade>
       </div>
 
-      {nothing ? (
-        <Body at={1200} className="mt-[4cqw] max-w-[80cqw] text-[4.6cqw]">
-          {which === "nov5" ? "No panic, no heroics. Doing nothing was the move." : "No chasing, no fear of missing out. Sitting still counts."}
-        </Body>
-      ) : (
-        day.action === "both" && (
-          <Body at={1100} className="mt-[3cqw]">
-            {formatCount(day.buys)} {day.buys === 1 ? "buy" : "buys"}, {formatCount(day.sells)} {day.sells === 1 ? "sell" : "sells"}.
-          </Body>
-        )
-      )}
-
-      <TilePlate piece={piece} slideId={slideId} height={quiz ? 24 : 32} at={1000} />
-
       <Foot>
-        {!nothing && day.tickers.length > 0 && (
-          <Row name="Traded" first at={1300}>
-            <p className="font-mono text-[4.2cqw] leading-none font-medium tracking-[0.04em]">{day.tickers.join("  ")}</p>
-          </Row>
-        )}
-        {moment.fact && (
-          <div className={cx("border-t bg-ink py-[2.1cqw]", !nothing && day.tickers.length > 0 ? "border-line" : "border-paper")}>
-            <Fact at={1800}>{moment.fact}</Fact>
+        {quiz && (
+          <div className="mb-[3.4cqw]">
+            <QuizReceipt {...quiz} at={2300} />
           </div>
         )}
-        {quiz && <QuizReceipt {...quiz} at={2300} />}
+        <SlideCard summary={summary} slideId={slideId} at={2600} />
       </Foot>
     </Frame>
   );
 }
 
-export function Nov5({ summary, piece, slideId }: SlideProps) {
-  return <BigDay day={summary.nov5!} which="nov5" piece={piece} slideId={slideId} />;
-}
-
-export function Nov23({ summary, piece, slideId }: SlideProps) {
-  return <BigDay day={summary.nov23!} which="nov23" piece={piece} slideId={slideId} />;
-}
-
 const LISTING_MOMENT = { SPCX: "spcx-listing", ANT: "ant-listing" } as const;
 
+/** Day of the year as a share of it, read from the date-only string. */
+function yearShare(iso: string): number {
+  const [y, m, d] = iso.split("-").map(Number);
+  return ((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / (Date.UTC(y, 11, 31) - Date.UTC(y, 0, 1))) * 100;
+}
+
 /** SPCX and ANT: day-one trade, first action, still holds, quiz receipts. */
-export function Listings({ summary, piece, slideId }: SlideProps) {
+export function Listings({ summary, slideId }: SlideProps) {
   const listings = summary.listings!;
   const dayOne = listings.some((l) => l.tradedOnListingDay);
   // "Never traded it" is a claim about absence, so it needs complete history that reaches back to the listing.
   const historyComplete = summary.status === "complete" && summary.notices.accountsWithoutHistory === 0;
+  const p = usePhase(500, 700);
   return (
-    <Frame label="New listings · 2026">
+    <Frame label="New listings · 2026" summary={summary} slideId={slideId}>
       <Title at={0} className="text-[9.4cqw]">
         {dayOne ? (
           <>
@@ -85,17 +121,32 @@ export function Listings({ summary, piece, slideId }: SlideProps) {
           "The year's big listings."
         )}
       </Title>
-      <TilePlate piece={piece} slideId={slideId} height={listings.length > 1 ? 18 : 30} at={500} />
+
+      {/* The year as a line, with each listing day on it: a solid square where they traded that day. */}
+      <div aria-hidden className="relative mt-[6cqw] h-[10cqw]" style={{ opacity: p }}>
+        <div className="absolute inset-x-0 top-[2cqw] h-px bg-paper/40" />
+        {listings.map((l) => {
+          const at = yearShare(MOMENTS[LISTING_MOMENT[l.symbol]].date);
+          return (
+            <div key={l.symbol} className="absolute top-0" style={{ left: `${at}%` }}>
+              <span className={cx("absolute top-[0.2cqw] left-0 size-[3.6cqw] -translate-x-1/2", l.tradedOnListingDay ? "bg-paper" : "border border-paper bg-panel")} />
+              <span className={cx("absolute top-[5.4cqw] font-mono text-[2.4cqw] leading-none tracking-[0.06em] whitespace-nowrap uppercase", at > 75 ? "right-0 translate-x-[1.8cqw]" : "-translate-x-1/2")}>{l.symbol}</span>
+            </div>
+          );
+        })}
+      </div>
+
       <Foot>
         {listings.map((l, i) => (
           <ListingEntry
             key={l.symbol}
             listing={l}
             first={i === 0}
-            at={700 + i * 1000}
+            at={900 + i * 1000}
             canClaimNoTrades={historyComplete && summary.coverage.start <= MOMENTS[LISTING_MOMENT[l.symbol]].date}
           />
         ))}
+        <SlideCard summary={summary} slideId={slideId} />
       </Foot>
     </Frame>
   );
@@ -139,37 +190,67 @@ function ListingEntry({ listing: l, at, canClaimNoTrades, first }: { listing: Li
   );
 }
 
+/** Weekdays from one date to another, both included. */
+function weekdays(start: string, end: string): number {
+  const [ys, ms, ds] = start.split("-").map(Number);
+  const [ye, me, de] = end.split("-").map(Number);
+  let count = 0;
+  for (let t = Date.UTC(ys, ms - 1, ds); t <= Date.UTC(ye, me - 1, de); t += 86_400_000) {
+    const day = new Date(t).getUTCDay();
+    if (day !== 0 && day !== 6) count++;
+  }
+  return count;
+}
+
 /** Zero sells through the autumn window. Doing nothing is the result. */
-export function HeldThrough({ summary, piece, slideId }: SlideProps) {
+export function HeldThrough({ summary, slideId }: SlideProps) {
   const ht = summary.heldThrough!;
-  const moment = momentText(MOMENTS["correction-window"]);
+  const window = MOMENTS["correction-window"];
+  const moment = momentText(window);
   const range = `${moment.date} – ${moment.endDate ?? ""}`;
+  const days = Math.min(60, weekdays(window.date, window.endDate ?? window.date));
+  const draw = usePhase(1100, 1400);
   return (
-    <Frame label={moment.title ? `${range} · ${moment.title}` : range}>
+    <Frame label={moment.title ? `${range} · ${moment.title}` : range} summary={summary} slideId={slideId}>
       <Lead>
         From {moment.date} to {moment.endDate}, you sold
       </Lead>
-      <div className="mt-[1.5cqw] flex items-end gap-[3.4cqw]">
-        <Hero text="0" max={44} />
-        <Unit at={600} className="mb-[-0.6cqw]">
+      <div className="mt-[1.2cqw] flex items-end gap-[3.4cqw]">
+        <Hero text="0" max={32} />
+        <Unit at={600} className="mb-[-0.4cqw] text-[10cqw]">
           things.
         </Unit>
       </div>
-      <Body at={1200} className="mt-[4.4cqw] text-[4.6cqw]">
+      <Body at={1000} className="mt-[3.4cqw] text-[4.2cqw]">
         {ht.positionsHeld === 1 ? "You held your position through every one of those days." : `You held all ${formatCount(ht.positionsHeld)} positions through every one of those days.`}
       </Body>
 
-      <TilePlate piece={piece} slideId={slideId} height={22} at={1300} />
+      {/* One box a weekday across the window, every one of them empty, on one unbroken line. */}
+      <div aria-hidden className="mt-[5cqw]">
+        <div className="flex gap-[0.5cqw]">
+          {Array.from({ length: days }, (_, i) => (
+            <span key={i} className="h-[2.4cqw] flex-1 border border-paper/45" style={{ opacity: draw * days > i ? 1 : 0 }} />
+          ))}
+        </div>
+        <div className="mt-[1.2cqw] h-[0.8cqw] origin-left bg-paper" style={{ transform: `scaleX(${draw})` }} />
+        <p className="mt-[1.4cqw] flex justify-between font-mono text-[2.4cqw] leading-none tracking-[0.06em] text-muted uppercase">
+          <span>{moment.date}</span>
+          <span>No sells</span>
+          <span>{moment.endDate}</span>
+        </p>
+      </div>
+
+      <Fade at={1900} as="p" className="mt-[4cqw] font-display text-[6.4cqw] leading-[1.08]">
+        Doing nothing was the hard part. <i>You did it.</i>
+      </Fade>
+      {moment.fact && (
+        <div className="mt-[2cqw]">
+          <Fact at={2300}>{moment.fact}</Fact>
+        </div>
+      )}
 
       <Foot>
-        <Body at={1900} className="border-t border-paper bg-ink pt-[2.6cqw] font-display text-[7cqw] leading-[1.08]">
-          Doing nothing was the hard part. <i>You did it.</i>
-        </Body>
-        {moment.fact && (
-          <div className="mt-[2.6cqw]">
-            <Fact at={2400}>{moment.fact}</Fact>
-          </div>
-        )}
+        <SlideCard summary={summary} slideId={slideId} at={2600} />
       </Foot>
     </Frame>
   );

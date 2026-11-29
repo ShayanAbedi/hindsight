@@ -17,7 +17,10 @@ export default function PrivacyPage() {
         {APP.name}
       </Link>
       <h1 className="mt-10 font-display text-5xl font-black leading-none tracking-tight">Privacy</h1>
-      <p className="mt-4 text-sm text-muted">Short version: read-only, kept for a week, deletable any time.</p>
+      <p className="mt-4 text-sm text-muted">
+        Short version: read-only, your recap is kept for a week and deletable any time, and one anonymous row of scores is
+        kept for ranking.
+      </p>
       <Suspense fallback={null}>
         <DeleteNotice />
       </Suspense>
@@ -66,6 +69,14 @@ export default function PrivacyPage() {
           <li>
             <strong>A share card</strong>, only if you make a share link. It holds what the card shows and is kept
             until you delete it.
+          </li>
+          <li>
+            <strong>One anonymous row for ranking</strong>: the six scores on your Trader Card and your recap&apos;s
+            number in order of arrival. It holds no name, no account, no tickers and no dollar amounts, so it cannot
+            be traced back to you. It is how the app can say &ldquo;top 10% for Nerve, among 212 recaps&rdquo;. It is
+            kept until the 2026 season ends, which is longer than the week your recap is kept. Delete my data removes
+            your row while your session lasts (7 days); after that nothing ties the row to you, so we cannot find it
+            to remove it.
           </li>
           <li>
             <strong>Two small cookies</strong>: your quiz answers (7 days) and the link you arrived from (until you
