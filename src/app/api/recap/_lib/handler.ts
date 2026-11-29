@@ -4,7 +4,7 @@ import { COOKIES, type RecapResponse } from "@/lib/contracts";
 import { generateRoast } from "@/lib/roast";
 import { clearSession, readSessionData, writeSessionData } from "@/lib/session";
 import { computeRecap } from "@/lib/stats";
-import { getStore } from "@/lib/store";
+import { getRankStore, getStore } from "@/lib/store";
 import { snapTradeForSession } from "@/lib/snaptrade/forSession";
 import { advanceBuild, resetBuild, type BuildStep } from "./build";
 import { parseQuizCookie } from "./quiz";
@@ -34,6 +34,7 @@ export async function handleRecap(opts: { rebuild: boolean }): Promise<Response>
     const promise = advanceBuild(start, {
       api,
       store: getStore(),
+      ranks: getRankStore(),
       computeRecap,
       generateRoast,
       track: trackServer,

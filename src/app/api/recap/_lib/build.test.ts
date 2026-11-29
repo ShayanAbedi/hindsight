@@ -7,7 +7,8 @@ import type { SnapTradeApi } from "@/lib/snaptrade/client";
 import { RateLimitedError, SnapTradeHttpError } from "@/lib/snaptrade/http";
 import type { RawAccount, RawActivity } from "@/lib/snaptrade/types";
 import { MemoryStore } from "@/lib/store/memory";
-import { advanceBuild, CHECK_INTERVAL_MS, resetBuild, WAIT_CAP_MS, type BuildDeps } from "./build";
+import { MemoryRankStore } from "@/lib/store/rank-memory";
+import { advanceBuild, CHECK_INTERVAL_MS, RANK_TIMEOUT_MS, resetBuild, WAIT_CAP_MS, type BuildDeps } from "./build";
 
 const T0 = Date.parse("2026-11-28T17:00:00Z");
 
@@ -41,12 +42,14 @@ function setup(initial: RawAccount[]) {
     getTransactions: vi.fn(async () => [ONE_TRADE]),
   } satisfies SnapTradeApi;
   const store = new MemoryStore(() => clock);
+  const ranks = new MemoryRankStore({ secret: "r".repeat(40), now: () => clock });
   const computeRecap = vi.fn((input: RecapInput): RecapStats =>
     input.transactions.length > 0 ? TRADER_STATS : HOLDER_STATS,
   );
   const deps: BuildDeps = {
     api,
     store,
+    ranks,
     computeRecap,
     generateRoast: vi.fn(async (stats: RecapStats) => ({ text: `roast for ${stats.archetype.id}`, source: "template" as const })),
     track: vi.fn(async () => undefined),
@@ -65,6 +68,7 @@ function setup(initial: RawAccount[]) {
   return {
     api,
     store,
+    ranks,
     deps,
     get session() {
       return session;
@@ -253,5 +257,83 @@ describe("recap build", () => {
     t.deps.quiz = { "mar-low": "bought" };
     await t.poll();
     expect(vi.mocked(t.deps.computeRecap).mock.calls[0][0].quiz).toEqual({ "mar-low": "bought" });
+  });
+
+  describe("rank", () => {
+    it("records the final build's six scores and puts the rank on the summary", async () => {
+      const t = setup([acct("a", true)]);
+      await t.ranks.record("someone-else", { activity: 1, nerve: 1, patience: 1, loyalty: 1, range: 1, income: 1 });
+      const record = vi.spyOn(t.ranks, "record");
+      const step = await t.poll();
+      if (step.response.state !== "ready") throw new Error();
+      const expected = Object.fromEntries(TRADER_STATS.card!.lines.map((l) => [l.id, l.score]));
+      expect(record).toHaveBeenCalledWith("sid-1", expected);
+      expect(step.response.summary.rank).toEqual({ number: 2, of: 2, standout: null });
+      expect((await t.store.getSummary("sid-1"))?.rank).toEqual({ number: 2, of: 2, standout: null });
+    });
+
+    it("never records the holdings-first partial", async () => {
+      const t = setup([acct("a", false)]);
+      const record = vi.spyOn(t.ranks, "record");
+      const first = await t.poll();
+      if (first.response.state !== "building") throw new Error();
+      expect(first.response.summary?.rank).toBeNull();
+      expect(record).not.toHaveBeenCalled();
+      t.setAccounts([acct("a", true)]);
+      t.tick(CHECK_INTERVAL_MS);
+      const done = await t.poll();
+      if (done.response.state !== "ready") throw new Error();
+      expect(record).toHaveBeenCalledTimes(1);
+      expect(done.response.summary.rank?.number).toBe(1);
+    });
+
+    it("leaves rank null without a card", async () => {
+      const t = setup([acct("a", true)]);
+      vi.mocked(t.deps.computeRecap).mockReturnValue({ ...TRADER_STATS, card: null });
+      const record = vi.spyOn(t.ranks, "record");
+      const step = await t.poll();
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.rank).toBeNull();
+      expect(record).not.toHaveBeenCalled();
+    });
+
+    it("never fails the recap when the rank store fails", async () => {
+      const t = setup([acct("a", true)]);
+      const log = vi.fn();
+      t.deps.log = log;
+      vi.spyOn(t.ranks, "record").mockRejectedValue(new Error("db down"));
+      const step = await t.poll();
+      expect(step.response.state).toBe("ready");
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.rank).toBeNull();
+      expect(log).toHaveBeenCalledWith("[recap] rank failed", expect.any(Error));
+    });
+
+    it("gives up on a rank store that hangs", async () => {
+      vi.useFakeTimers();
+      try {
+        const t = setup([acct("a", true)]);
+        t.deps.log = () => undefined;
+        vi.spyOn(t.ranks, "record").mockReturnValue(new Promise(() => undefined));
+        const pending = t.poll();
+        await vi.advanceTimersByTimeAsync(RANK_TIMEOUT_MS);
+        const step = await pending;
+        if (step.response.state !== "ready") throw new Error();
+        expect(step.response.summary.rank).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the person's number on a rebuild", async () => {
+      const t = setup([acct("a", true)]);
+      const first = await t.poll();
+      await t.ranks.record("later-arrival", { activity: 1, nerve: 1, patience: 1, loyalty: 1, range: 1, income: 1 });
+      t.session = resetBuild(t.session);
+      const again = await t.poll();
+      if (first.response.state !== "ready" || again.response.state !== "ready") throw new Error();
+      expect(first.response.summary.rank?.number).toBe(1);
+      expect(again.response.summary.rank).toMatchObject({ number: 1, of: 2 });
+    });
   });
 });

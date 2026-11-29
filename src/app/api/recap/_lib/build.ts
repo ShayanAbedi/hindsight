@@ -2,7 +2,9 @@ import type {
   EventProps,
   FunnelEvent,
   QuizAnswers,
+  RankStore,
   RecapInput,
+  RecapRank,
   RecapResponse,
   RecapStats,
   RecapStore,
@@ -15,6 +17,7 @@ import type { SnapTradeApi } from "@/lib/snaptrade/client";
 import { RateLimitedError, SnapTradeHttpError } from "@/lib/snaptrade/http";
 import { allSynced, fetchRecapInput, investmentAccounts, realAccounts } from "@/lib/snaptrade/input";
 import type { RawAccount } from "@/lib/snaptrade/types";
+import { scoresFromCard } from "@/lib/store/rank";
 
 /**
  * The recap build job (docs/spec.md "Waiting", docs/adr/0005). Each
@@ -34,11 +37,15 @@ export const CHECK_INTERVAL_MS = 10_000;
 export const WAIT_CAP_MS = 60_000;
 /** The partial's finale is rarely reached before the real build replaces it; don't hold holdings up for the model. */
 export const PARTIAL_ROAST_TIMEOUT_MS = 1_000;
+/** The rank is a nicety; a slow rank store must not hold the recap up. */
+export const RANK_TIMEOUT_MS = 3_000;
 const MIN_RETRY_MS = 1_000;
 
 export interface BuildDeps {
   api: SnapTradeApi;
   store: RecapStore;
+  /** Anonymous rank rows; recorded on the final build only. */
+  ranks: RankStore;
   computeRecap: (input: RecapInput) => RecapStats;
   generateRoast: (stats: RecapStats, opts?: { timeoutMs?: number }) => Promise<Roast>;
   track: (event: FunnelEvent, props?: EventProps) => Promise<void>;
@@ -145,19 +152,42 @@ async function finalBuild(
   const now = deps.now();
   const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
   const stats = deps.computeRecap(input);
-  const roast = await deps.generateRoast(stats);
+  const [roast, rank] = await Promise.all([deps.generateRoast(stats), recordRank(session.sid, stats, deps)]);
   const summary: RecapSummary = {
     ...stats,
     generatedAt: new Date(now).toISOString(),
     status: opts.capped ? "history-pending" : stats.status,
     roast,
-    rank: null,
+    rank,
   };
   await deps.store.putSummary(session.sid, summary);
   return {
     response: { state: "ready", summary },
     session: { ...session, build: { phase: "done", builtAt: deps.now() } },
   };
+}
+
+/**
+ * Records the card's six scores and returns where they stand. Never fails the
+ * recap: a rank store error leaves `rank` null. The store keys the row by the
+ * session, so a rebuild keeps the person's number.
+ */
+async function recordRank(sessionId: string, stats: RecapStats, deps: BuildDeps): Promise<RecapRank | null> {
+  if (!stats.card) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      deps.ranks.record(sessionId, scoresFromCard(stats.card)),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`rank store took over ${RANK_TIMEOUT_MS} ms`)), RANK_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (err) {
+    (deps.log ?? console.error)("[recap] rank failed", err);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function noAccounts(session: SessionData, accounts: RawAccount[]): BuildStep {
