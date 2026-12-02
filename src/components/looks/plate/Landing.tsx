@@ -1,40 +1,43 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ConnectButton } from "@/components/connect/ConnectButton";
 import { ConnectNotice } from "@/components/landing/ConnectNotice";
+import { Logo } from "@/components/brand/Logo";
 import { Footer } from "@/components/landing/Footer";
-import { RecapPlayer } from "@/components/player/RecapPlayer";
-import { Quiz } from "@/components/quiz/Quiz";
 import { APP } from "@/lib/config";
-import { STORY_TRADER } from "@/lib/contracts/fixtures";
+import { ROUTES } from "@/lib/contracts";
 import { getDemoSummary } from "@/lib/demo";
-import { bestLine } from "./card";
-import { TraderCardView } from "./TraderCard";
+import { VersusPlate, YearPlate } from "./LandingFigures";
 
-function Entry({ n, children }: { n: string; children: ReactNode }) {
+/** The light-page "Powered by SnapTrade" badge, served by SnapTrade. */
+const SNAPTRADE_BADGE_URL = "https://snaptrade.com/brand/powered-by-snaptrade.svg";
+
+/** A section below the first screen: the heading on the left and the thing itself on the right on a wide window, stacked on a phone. */
+function Section({ title, lede, children }: { title: ReactNode; lede?: ReactNode; children?: ReactNode }) {
   return (
-    <p className="font-mono text-[0.68rem] leading-tight tracking-[0.09em] text-muted uppercase">
-      No. {n} · {children}
-    </p>
+    <section className="pt-16 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-x-20 lg:border-t lg:border-line lg:pt-12 lg:mt-20">
+      <div>
+        <h2 className="font-display text-[2.7rem] leading-[0.98] tracking-[-0.01em] text-balance lg:text-[3.6rem]">{title}</h2>
+        {lede && <p className="mt-2.5 max-w-[26rem] bg-ink text-muted">{lede}</p>}
+      </div>
+      {children && <div className="mt-6 lg:mt-0">{children}</div>}
+    </section>
   );
 }
 
-function Caption({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <p className="mb-2 flex items-baseline justify-between gap-3">
-      <span className="font-mono text-[0.62rem] tracking-[0.09em] text-muted uppercase">{label}</span>
-      <span className="font-display text-[1.3rem] leading-none">{children}</span>
-    </p>
-  );
-}
-
-/** The Plate Index landing page: a blank Trader Card and a finished sample, the sample recap, the quiz, and the connect button. */
+/**
+ * The Plate Index landing page. The first screen is the headline, one
+ * sentence, the connect button and a link to the sample recap on `/demo`,
+ * with a sample year as a calendar beside it on a wide window. Below it sit
+ * the head-to-head teaser, beside a sample head to head, and what the app can
+ * see.
+ */
 export function PlateLanding() {
-  const demo = getDemoSummary("trader");
-  // The finished sample card. Until the demo person carries a card of their own, the story fixture stands in.
-  const sample = demo.card ? demo : STORY_TRADER;
+  const trader = getDemoSummary("trader");
+  const holder = getDemoSummary("holder");
   return (
     <>
-      <main className="plate-landing relative mx-auto w-full max-w-md flex-1 px-6 pb-14">
+      <main className="plate-landing relative mx-auto w-full max-w-md flex-1 px-6 pb-14 lg:max-w-5xl lg:pb-24">
         {/* The six-column hairline grid, behind everything. */}
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-6 left-6 flex justify-between">
           {Array.from({ length: 7 }, (_, i) => (
@@ -43,82 +46,68 @@ export function PlateLanding() {
         </div>
 
         <div className="relative">
-          <header className="flex items-baseline justify-between border-b border-paper pt-6 pb-2.5">
-            <span className="text-[0.95rem] font-semibold tracking-[-0.01em]">{APP.name}</span>
-            <span className="font-mono text-[0.68rem] tracking-[0.09em] text-muted">2026</span>
+          <header className="flex items-center justify-between gap-4 border-b border-paper pt-5 pb-3">
+            <Logo className="text-[1.6rem] lg:text-[1.85rem]" />
+            {/* SnapTrade's own badge, embedded from its brand page as that page asks (snaptrade.com/brand): nothing is copied into this repo. */}
+            <a href={APP.snaptradeLinkUrl} className="shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small remote SVG; the image optimiser adds nothing */}
+              <img src={SNAPTRADE_BADGE_URL} alt="Powered by SnapTrade" width={223} height={44} className="h-9 w-auto lg:h-11" />
+            </a>
           </header>
 
-          <section id="connect" className="pt-12">
-            <Entry n="00">Your year in the market</Entry>
-            <h1 className="mt-3.5 font-display text-[clamp(3.7rem,21vw,5.2rem)] leading-[0.92] tracking-[-0.015em]">
-              Your 2026, <i>as a story.</i>
-            </h1>
-            <p className="mt-5 max-w-[21rem] bg-ink text-[1.06rem] leading-[1.42]">
-              Connect a brokerage and get a one-minute recap of how you actually traded: your busiest month, the ticker you couldn&apos;t
-              quit, and what you did on <span className="font-mono text-[0.95em]">Nov 5</span>.
-            </p>
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-x-16">
+            {/* The first screen: headline, one sentence, the button. */}
+            <section id="connect" className="pt-10 lg:pt-20">
+              <h1 className="font-display text-[clamp(3.4rem,19vw,5rem)] leading-[0.92] tracking-[-0.015em] lg:text-[7.4rem]">
+                Your year <i>in the market.</i>
+              </h1>
+              <p className="mt-5 max-w-[26rem] bg-ink text-[1.06rem] leading-[1.42] lg:text-[1.2rem]">
+                Connect a brokerage and we replay your 2026 as a story: your trades, your nerve on the five worst days, the ticker you kept
+                going back to. Then you get a Trader Card to share.
+              </p>
 
-            <div className="mt-9 flex flex-col gap-6">
-              <div>
-                <Caption label="Yours · blank">
-                  <i>Six lines to fill</i>
-                </Caption>
-                <TraderCardView card={null} year={2026} compact />
+              <div className="mt-7 flex max-w-[26rem] flex-col gap-4">
+                <Suspense fallback={null}>
+                  <ConnectNotice />
+                </Suspense>
+                <ConnectButton placement="hero" note={false} />
+                <Link
+                  href={ROUTES.demo}
+                  className="self-start font-mono text-[0.72rem] tracking-[0.09em] uppercase underline decoration-line underline-offset-[5px] hover:decoration-paper"
+                >
+                  Watch a demo →
+                </Link>
+                <p className="bg-ink text-[0.9rem] leading-[1.42] text-muted">
+                  Read-only. We never see your brokerage password. Delete everything any time.
+                </p>
               </div>
-              <div>
-                <Caption label="Sample · complete">{sample.archetype.name}</Caption>
-                {sample.card && <TraderCardView card={sample.card} year={sample.year} marked={[bestLine(sample.card)]} compact />}
-              </div>
-            </div>
-            <p className="mt-4 bg-ink text-[0.92rem] leading-[1.42] text-muted">
-              Every recap fills one Trader Card: six scores, one filled in by each part of your year. The scales are fixed, so you can hold
-              your card against a friend&apos;s line by line.
-            </p>
+            </section>
 
-            <div className="mt-8 flex flex-col gap-5">
-              <Suspense fallback={null}>
-                <ConnectNotice />
-              </Suspense>
-              <ConnectButton placement="hero" />
+            {/* Beside the headline on a wide window only: a phone's first screen stays the headline and the button. */}
+            <div className="hidden lg:block lg:pt-24">
+              <YearPlate summary={trader} />
             </div>
-          </section>
+          </div>
 
-          <section className="pt-16">
-            <Entry n="01">Sample</Entry>
-            <h2 className="mt-3 font-display text-[2.7rem] leading-[0.98] tracking-[-0.01em]">
-              Watch a <i>sample year.</i>
-            </h2>
-            <p className="mt-2.5 bg-ink text-muted">Made-up data. Yours is built from your real trades.</p>
-            <div className="plate-demo mx-auto mt-6 w-full max-w-[320px] border border-paper bg-panel">
-              <RecapPlayer
-                summary={demo}
-                demo
-                variant="embedded"
-                loop={false}
-                endScreen={
-                  <div className="flex flex-col gap-4 p-5">
-                    <p className="font-display text-[1.7rem] leading-[1.05]">That was a sample year. What did you do on Nov 5?</p>
-                    <ConnectButton placement="demo-end" label="See your own" note={false} />
-                  </div>
-                }
-              />
-            </div>
-          </section>
+          <Section
+            title={
+              <>
+                Put your card <i>next to a friend&apos;s.</i>
+              </>
+            }
+            lede="Six scores, one winner. The challenge link is at the end of your recap."
+          >
+            <VersusPlate a={trader} b={holder} />
+          </Section>
 
-          <section className="pt-16">
-            <Entry n="02">Quiz</Entry>
-            <h2 className="mt-3 font-display text-[2.7rem] leading-[0.98] tracking-[-0.01em]">
-              How did you <i>play 2026?</i>
-            </h2>
-            <p className="mt-2.5 bg-ink text-muted">Five moments. Answer from memory, then check against your trades.</p>
-            <div className="mt-6">
-              <Quiz />
-            </div>
-          </section>
-
-          <section className="pt-16">
-            <Entry n="03">What we can see</Entry>
-            <dl className="mt-4 border-b border-line bg-ink">
+          <Section
+            title={
+              <>
+                Read-only, <i>and short-lived.</i>
+              </>
+            }
+          >
+            <dl className="border-b border-line bg-ink">
               {[
                 ["Read-only", "We can see holdings and 2026 transactions. We can't trade or move money."],
                 ["No passwords", "You sign in with your brokerage through SnapTrade. We never see or store your brokerage password."],
@@ -131,9 +120,9 @@ export function PlateLanding() {
               ))}
             </dl>
             <div className="mt-8">
-              <ConnectButton placement="footer" />
+              <ConnectButton placement="footer" note={false} />
             </div>
-          </section>
+          </Section>
         </div>
       </main>
       <Footer />
