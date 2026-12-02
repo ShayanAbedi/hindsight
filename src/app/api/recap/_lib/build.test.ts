@@ -7,6 +7,7 @@ import type { SnapTradeApi } from "@/lib/snaptrade/client";
 import { RateLimitedError, SnapTradeHttpError } from "@/lib/snaptrade/http";
 import type { RawAccount, RawActivity } from "@/lib/snaptrade/types";
 import { MemoryStore } from "@/lib/store/memory";
+import { computeRecap as realComputeRecap } from "@/lib/stats";
 import { MemoryRankStore } from "@/lib/store/rank-memory";
 import { advanceBuild, CHECK_INTERVAL_MS, RANK_TIMEOUT_MS, resetBuild, WAIT_CAP_MS, type BuildDeps } from "./build";
 
@@ -33,13 +34,20 @@ function acct(id: string, synced: boolean, paper = false): RawAccount {
   return { kind: "investment", id, is_paper: paper, sync_status: { transactions: { initial_sync_completed: synced } } };
 }
 
-function setup(initial: RawAccount[]) {
+/** Nothing has arrived from the brokerage yet: the case the build waits on. */
+const NOTHING_YET = { transactions: [] as RawActivity[] };
+
+function setup(initial: RawAccount[], opts: { transactions?: RawActivity[] } = {}) {
   let clock = T0;
   let accounts = initial;
+  let transactions = opts.transactions ?? [ONE_TRADE];
   const api = {
     listAccounts: vi.fn(async () => accounts),
     getPositions: vi.fn(async () => []),
-    getTransactions: vi.fn(async () => [ONE_TRADE]),
+    getTransactions: vi.fn(async (accountId: string) => {
+      void accountId;
+      return transactions;
+    }),
   } satisfies SnapTradeApi;
   const store = new MemoryStore(() => clock);
   const ranks = new MemoryRankStore({ secret: "r".repeat(40), now: () => clock });
@@ -77,6 +85,7 @@ function setup(initial: RawAccount[]) {
       session = s;
     },
     setAccounts: (a: RawAccount[]) => (accounts = a),
+    setTransactions: (t: RawActivity[]) => (transactions = t),
     tick: (ms: number) => (clock += ms),
     async poll() {
       const step = await advanceBuild(session, deps);
@@ -107,15 +116,16 @@ describe("recap build", () => {
     expect(t.api.listAccounts).not.toHaveBeenCalled();
   });
 
-  it("shows a holdings-first partial while waiting, then pulls history once when the flag flips", async () => {
-    const t = setup([acct("a", false)]);
+  it("stores a holdings-first partial while nothing has arrived, then pulls history when the flag flips", async () => {
+    const t = setup([acct("a", false)], NOTHING_YET);
 
     const first = await t.poll();
     expect(first.response).toMatchObject({ state: "building", retryAfterMs: CHECK_INTERVAL_MS });
     if (first.response.state !== "building") throw new Error();
     expect(first.response.summary?.status).toBe("history-pending");
     expect(first.response.summary?.mode).toBe("holdings");
-    expect(t.api.getTransactions).not.toHaveBeenCalled();
+    // One look at the history as it stands: nothing there yet, so the build waits.
+    expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
     expect(t.session.build).toEqual({ phase: "waiting", startedAt: T0, checkedAt: T0 });
 
     // A poll inside the 10-second interval makes no SnapTrade call.
@@ -131,37 +141,39 @@ describe("recap build", () => {
     expect(check.response.state).toBe("building");
     expect(t.api.listAccounts).toHaveBeenCalledTimes(1);
     expect(t.session.build).toEqual({ phase: "waiting", startedAt: T0, checkedAt: T0 + 10_000 });
-    expect(t.api.getTransactions).not.toHaveBeenCalled();
+    expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
 
-    // It flips before the next check: one transactions pull, a complete summary.
+    // It flips before the next check: one more transactions pull, a complete summary.
     t.setAccounts([acct("a", true)]);
+    t.setTransactions([ONE_TRADE]);
     t.tick(10_000);
     const done = await t.poll();
     expect(done.response.state).toBe("ready");
     if (done.response.state !== "ready") throw new Error();
     expect(done.response.summary.status).toBe("complete");
-    expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
+    expect(done.response.summary.mode).toBe("trades");
+    expect(t.api.getTransactions).toHaveBeenCalledTimes(2);
     expect(t.session.build.phase).toBe("done");
   });
 
-  it("pulls once at the 60-second cap and marks the summary history-pending", async () => {
-    const t = setup([acct("a", false)]);
+  it("pulls again at the 60-second cap and marks the summary history-pending", async () => {
+    const t = setup([acct("a", false)], NOTHING_YET);
     await t.poll();
     for (let s = 10; s < 60; s += 10) {
       t.tick(10_000);
       expect((await t.poll()).response.state).toBe("building");
     }
-    expect(t.api.getTransactions).not.toHaveBeenCalled();
+    expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
     t.tick(10_000);
     const capped = await t.poll();
     expect(capped.response.state).toBe("ready");
     if (capped.response.state !== "ready") throw new Error();
     expect(capped.response.summary.status).toBe("history-pending");
-    expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
+    expect(t.api.getTransactions).toHaveBeenCalledTimes(2);
   });
 
   it("never asks the client to wait past the cap", async () => {
-    const t = setup([acct("a", false)]);
+    const t = setup([acct("a", false)], NOTHING_YET);
     await t.poll();
     t.tick(WAIT_CAP_MS - 3_000);
     t.session = { ...t.session, build: { phase: "waiting", startedAt: T0, checkedAt: T0 + WAIT_CAP_MS - 5_000 } };
@@ -170,7 +182,7 @@ describe("recap build", () => {
   });
 
   it("finishes on the next visit when the person left during the wait", async () => {
-    const t = setup([acct("a", false)]);
+    const t = setup([acct("a", false)], NOTHING_YET);
     await t.poll();
     t.tick(3 * 60 * 60 * 1000);
     t.setAccounts([acct("a", true)]);
@@ -178,6 +190,167 @@ describe("recap build", () => {
     expect(step.response.state).toBe("ready");
     if (step.response.state !== "ready") throw new Error();
     expect(step.response.summary.status).toBe("complete");
+  });
+
+  describe("when there is nothing to wait for", () => {
+    const unreported = (id: string): RawAccount => ({ kind: "investment", id, is_paper: false });
+
+    it("builds straight away when the brokerage reports no history sync at all", async () => {
+      for (const account of [unreported("a"), { ...unreported("a"), sync_status: null }, { ...unreported("a"), sync_status: { transactions: null } }, { ...unreported("a"), sync_status: { transactions: {} } }]) {
+        const t = setup([account], NOTHING_YET);
+        const step = await t.poll();
+        expect(step.response.state).toBe("ready");
+        expect(t.session.build.phase).toBe("done");
+        expect(t.api.listAccounts).toHaveBeenCalledTimes(1);
+      }
+    });
+
+    it("builds straight away when a sync has finished before, whatever the flag says", async () => {
+      const account: RawAccount = {
+        kind: "investment",
+        id: "a",
+        sync_status: { transactions: { initial_sync_completed: false, last_successful_sync: "2026-11-30" } },
+      };
+      const t = setup([account], NOTHING_YET);
+      expect((await t.poll()).response.state).toBe("ready");
+    });
+
+    it("builds straight away, marked history-pending, when a syncing account already has history", async () => {
+      const t = setup([acct("a", false)]);
+      const step = await t.poll();
+      expect(step.response.state).toBe("ready");
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.status).toBe("history-pending");
+      expect(step.response.summary.mode).toBe("trades");
+      expect(step.response.summary.rank?.number).toBe(1);
+      expect(t.session.build.phase).toBe("done");
+      // The one pull that found the history is the one the recap is built from.
+      expect(t.api.getTransactions).toHaveBeenCalledTimes(1);
+      expect(t.api.getPositions).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not hold the recap for a silent account when another account has delivered", async () => {
+      const t = setup([acct("a", true), acct("b", false)]);
+      t.api.getTransactions.mockImplementation(async (id: string) => (id === "a" ? [ONE_TRADE] : []));
+      const step = await t.poll();
+      expect(step.response.state).toBe("ready");
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.status).toBe("complete");
+      expect(t.session.build.phase).toBe("done");
+      expect(t.api.getTransactions).toHaveBeenCalledTimes(2);
+      // The silent account is handed to the stats marked silent, so the recap names it without treating its history as missing.
+      const input = vi.mocked(t.deps.computeRecap).mock.calls.at(-1)![0];
+      expect(input.accounts.map((x) => [x.id, !!x.historySilent, x.initialSyncCompleted])).toEqual([["a", false, true], ["b", true, true]]);
+    });
+
+    it("says so on the real recap: one account left out, nothing pending", async () => {
+      const t = setup([acct("a", true), acct("b", false)]);
+      t.api.getTransactions.mockImplementation(async (id: string) => (id === "a" ? [ONE_TRADE] : []));
+      t.deps.computeRecap = realComputeRecap;
+      const step = await t.poll();
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.status).toBe("complete");
+      expect(step.response.summary.notices.accountsWithoutHistory).toBe(1);
+    });
+
+    it("leaves a silent account out but stays history-pending while another syncing account has only part of its history", async () => {
+      const t = setup([acct("a", false), acct("b", false)]);
+      t.api.getTransactions.mockImplementation(async (id: string) => (id === "a" ? [ONE_TRADE] : []));
+      const step = await t.poll();
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.status).toBe("history-pending");
+      const input = vi.mocked(t.deps.computeRecap).mock.calls.at(-1)![0];
+      expect(input.accounts.map((x) => [x.id, !!x.historySilent, x.initialSyncCompleted])).toEqual([["a", false, false], ["b", true, true]]);
+    });
+
+    it("waits when every account is silent: a brokerage connected moments ago", async () => {
+      const t = setup([acct("a", false), acct("b", false)], NOTHING_YET);
+      expect((await t.poll()).response.state).toBe("building");
+      expect(t.session.build.phase).toBe("waiting");
+      // Still silent at the cap: built as it stands and marked pending, with nothing written off as left out.
+      t.tick(WAIT_CAP_MS);
+      const capped = await t.poll();
+      if (capped.response.state !== "ready") throw new Error();
+      expect(capped.response.summary.status).toBe("history-pending");
+      const input = vi.mocked(t.deps.computeRecap).mock.calls.at(-1)![0];
+      expect(input.accounts.every((x) => !x.historySilent && !x.historyUnavailable)).toBe(true);
+    });
+
+    it("stops waiting as soon as one account has delivered, leaving the silent ones out", async () => {
+      const t = setup([acct("a", false), acct("b", false)], NOTHING_YET);
+      await t.poll();
+      t.setAccounts([acct("a", true), acct("b", false)]);
+      t.api.getTransactions.mockImplementation(async (id: string) => (id === "a" ? [ONE_TRADE] : []));
+      t.tick(CHECK_INTERVAL_MS);
+      const step = await t.poll();
+      expect(step.response.state).toBe("ready");
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.status).toBe("complete");
+      const input = vi.mocked(t.deps.computeRecap).mock.calls.at(-1)![0];
+      expect(input.accounts.map((x) => [x.id, !!x.historySilent, x.initialSyncCompleted])).toEqual([["a", false, true], ["b", true, true]]);
+    });
+
+    it("does not wait on an account whose brokerage refuses history", async () => {
+      const t = setup([acct("a", false)], NOTHING_YET);
+      t.api.getTransactions.mockRejectedValue(new SnapTradeHttpError(403, "/accounts/a/transactions", null));
+      expect((await t.poll()).response.state).toBe("ready");
+    });
+
+    it("never waits a second time: a rebuild after a finished build pulls once and answers", async () => {
+      const t = setup([acct("a", false)], NOTHING_YET);
+      await t.poll();
+      t.tick(WAIT_CAP_MS);
+      expect((await t.poll()).response.state).toBe("ready");
+      const pulls = t.api.getTransactions.mock.calls.length;
+
+      t.tick(5_000);
+      t.session = resetBuild(t.session);
+      const again = await t.poll();
+      expect(again.response.state).toBe("ready");
+      if (again.response.state !== "ready") throw new Error();
+      expect(again.response.summary.status).toBe("history-pending");
+      expect(again.response.summary.generatedAt).toBe(new Date(T0 + WAIT_CAP_MS + 5_000).toISOString());
+      expect(t.api.getTransactions).toHaveBeenCalledTimes(pulls + 1);
+      expect(t.session.build.phase).toBe("done");
+
+      // Once the brokerage has delivered, the next rebuild is complete.
+      t.setAccounts([acct("a", true)]);
+      t.setTransactions([ONE_TRADE]);
+      t.session = resetBuild(t.session);
+      const full = await t.poll();
+      if (full.response.state !== "ready") throw new Error();
+      expect(full.response.summary.status).toBe("complete");
+    });
+
+    it("still waits on a rebuild when no build has finished yet", async () => {
+      const t = setup([], NOTHING_YET);
+      expect((await t.poll()).response.state).toBe("no-accounts");
+      t.setAccounts([acct("a", false)]);
+      t.session = resetBuild(t.session);
+      expect((await t.poll()).response.state).toBe("building");
+      expect(t.session.build.phase).toBe("waiting");
+    });
+
+    it("logs what each account reports and how much arrived, never an account id", async () => {
+      const t = setup([{ ...acct("acct-secret-1", true) }, { kind: "investment", id: "acct-secret-2" }]);
+      const info = vi.fn();
+      t.deps.info = info;
+      await t.poll();
+      const lines = info.mock.calls.map((c) => String(c[0]));
+      expect(lines.some((l) => l.includes("done") && l.includes("unreported"))).toBe(true);
+      expect(lines.some((l) => l.includes("transactions per account: 1, 1"))).toBe(true);
+      expect(lines.join("\n")).not.toContain("acct-secret");
+
+      const silent = setup([acct("acct-secret-1", true), { ...acct("acct-secret-2", false), status: "closed" }]);
+      silent.api.getTransactions.mockImplementation(async (id: string) => (id === "acct-secret-1" ? [ONE_TRADE] : []));
+      silent.deps.info = info;
+      info.mockClear();
+      await silent.poll();
+      const said = info.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(said).toContain("syncing[closed]");
+      expect(said).toContain("left out as never synced: 1");
+      expect(said).not.toContain("acct-secret");
+    });
   });
 
   it("answers no-accounts for an empty grant and for paper only", async () => {
@@ -233,7 +406,7 @@ describe("recap build", () => {
   });
 
   it("keeps building (with the partial) when rate limited", async () => {
-    const t = setup([acct("a", false)]);
+    const t = setup([acct("a", false)], NOTHING_YET);
     await t.poll();
     t.tick(10_000);
     t.api.listAccounts.mockRejectedValueOnce(new RateLimitedError(30_000));
@@ -273,13 +446,14 @@ describe("recap build", () => {
     });
 
     it("never records the holdings-first partial", async () => {
-      const t = setup([acct("a", false)]);
+      const t = setup([acct("a", false)], NOTHING_YET);
       const record = vi.spyOn(t.ranks, "record");
       const first = await t.poll();
       if (first.response.state !== "building") throw new Error();
       expect(first.response.summary?.rank).toBeNull();
       expect(record).not.toHaveBeenCalled();
       t.setAccounts([acct("a", true)]);
+      t.setTransactions([ONE_TRADE]);
       t.tick(CHECK_INTERVAL_MS);
       const done = await t.poll();
       if (done.response.state !== "ready") throw new Error();

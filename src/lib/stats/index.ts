@@ -342,7 +342,8 @@ export function computeRecap(input: RecapInput): RecapStats {
     }),
     card: null,
     archetype: pickArchetype(facts),
-    notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size },
+    // A silent account is named here too, though it does not count as missing history above.
+    notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size + withHistory.filter((a) => a.historySilent).length },
   };
   stats.slides = SLIDE_ORDER.filter((id: SlideId) => {
     const section = SLIDE_SECTION[id];

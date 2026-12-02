@@ -67,6 +67,13 @@ export interface AccountSnapshot {
   lastSyncedDate: string | null;
   /** True when the transactions endpoint refused this account (403). */
   historyUnavailable: boolean;
+  /**
+   * True when the account has never synced history and has no transactions,
+   * while other accounts have delivered theirs. It is counted in the notices
+   * as an account without history, but is not treated as history that is
+   * missing: one silent account does not strip the rest of the recap.
+   */
+  historySilent?: boolean;
   cash: CashBalance[];
 }
 

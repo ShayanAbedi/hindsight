@@ -2,6 +2,7 @@ import { RECAP_YEAR, type AccountSnapshot, type Position, type QuizAnswers, type
 import type { SnapTradeApi } from "./client";
 import { SnapTradeHttpError } from "./http";
 import { isInvestmentAccount, mapAccount, mapActivity, mapCash, mapPositions } from "./map";
+import { historySync } from "./sync";
 import type { RawAccount } from "./types";
 
 export const YEAR_START = `${RECAP_YEAR}-01-01`;
@@ -33,9 +34,9 @@ export function realAccounts(raw: RawAccount[]): RawAccount[] {
   return investmentAccounts(raw).filter((a) => a.is_paper !== true);
 }
 
-/** True when every real account reports `sync_status.transactions.initial_sync_completed`. */
-export function allSynced(raw: RawAccount[]): boolean {
-  return realAccounts(raw).every((a) => a.sync_status?.transactions?.initial_sync_completed === true);
+/** The real accounts whose first history sync is still running: the only ones worth waiting for. */
+export function syncingAccounts(raw: RawAccount[]): RawAccount[] {
+  return realAccounts(raw).filter((a) => historySync(a) === "syncing");
 }
 
 /** 403 on history means the brokerage does not share it: skip the account and say so. */

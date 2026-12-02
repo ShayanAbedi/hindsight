@@ -15,7 +15,8 @@ import type { SessionData } from "@/lib/session/types";
 import { SignedOutError } from "@/lib/session/tokens";
 import type { SnapTradeApi } from "@/lib/snaptrade/client";
 import { RateLimitedError, SnapTradeHttpError } from "@/lib/snaptrade/http";
-import { allSynced, fetchRecapInput, investmentAccounts, realAccounts } from "@/lib/snaptrade/input";
+import { fetchRecapInput, investmentAccounts, realAccounts, syncingAccounts } from "@/lib/snaptrade/input";
+import { historySync } from "@/lib/snaptrade/sync";
 import type { RawAccount } from "@/lib/snaptrade/types";
 import { scoresFromCard } from "@/lib/store/rank";
 
@@ -24,13 +25,23 @@ import { scoresFromCard } from "@/lib/store/rank";
  * `GET /api/recap` calls `advanceBuild` once; the state it returns goes back
  * into the session cookie, so the job survives across requests and servers.
  *
- *   new ──(all real accounts synced)──────────────────────────────▶ done
- *    │
- *    └─(not synced: store holdings-first partial)──▶ waiting
+ *   new ── pull everything, history included
+ *    ├─(no account is silent)──────────────────────────────────────▶ done
+ *    ├─(some account has delivered: leave the silent ones out)─────▶ done
+ *    ├─(a rebuild after a finished build)──────────────────────────▶ done
+ *    └─(every account is silent: store the partial)──▶ waiting
  *                                                     │ every 10 s: check the accounts list
- *                                                     ├─(flag flips)──────────▶ done (complete)
- *                                                     └─(60 s cap)────────────▶ done (history-pending)
+ *                                                     ├─(an account is no longer syncing)──▶ pull, done
+ *                                                     └─(60 s cap)────────────▶ pull, done (history-pending)
  *   no real accounts ▶ `no-accounts`, stays `new` so the next call looks again.
+ *
+ * A *silent* account is one whose first history sync has never finished and
+ * which has no transactions (and is not refused them). The wait is only for a
+ * person whose every account is silent: a brokerage connected moments ago.
+ * A silent account among others that have delivered is left out and named in
+ * the recap's notices, because some accounts never sync history at all and
+ * would otherwise hold every recap for the full minute and mark it pending. Nobody sits
+ * through the wait twice.
  */
 
 export const CHECK_INTERVAL_MS = 10_000;
@@ -52,6 +63,8 @@ export interface BuildDeps {
   quiz: QuizAnswers | null;
   now: () => number;
   log?: (message: string, err: unknown) => void;
+  /** One line per decision, for the server log. Counts and sync states only: never an id, a symbol or an amount. */
+  info?: (message: string) => void;
 }
 
 export interface BuildStep {
@@ -85,9 +98,13 @@ export async function advanceBuild(session: SessionData, deps: BuildDeps): Promi
   }
 }
 
-/** Starts over: the next step lists accounts again and replaces the stored summary. */
+/**
+ * Starts over: the next step lists accounts again and replaces the stored
+ * summary. After a finished build the person has already had their wait, so
+ * the rebuild answers from one pull.
+ */
 export function resetBuild(session: SessionData): SessionData {
-  return { ...session, build: { phase: "new" } };
+  return { ...session, build: session.build.phase === "done" ? { phase: "new", again: true } : { phase: "new" } };
 }
 
 async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
@@ -115,8 +132,13 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
     session = await noteRealAccount(session, accounts, deps);
     if (realAccounts(accounts).length === 0) return noAccounts(session, accounts);
 
-    const synced = allSynced(accounts);
-    if (synced || elapsed >= WAIT_CAP_MS) return finalBuild(session, accounts, { capped: !synced }, deps);
+    // Checked on the flags alone, so the wait costs one request per check: a pull follows only when it can end the wait.
+    const delivered = syncingAccounts(accounts).length < realAccounts(accounts).length;
+    if (delivered || elapsed >= WAIT_CAP_MS) {
+      deps.info?.(`[recap] waited ${Math.round(elapsed / 1000)} s; ${describeSync(accounts)}`);
+      const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
+      return finish(session, settle(input, accounts), deps);
+    }
 
     const partial = await store.getSummary(session.sid);
     return {
@@ -129,10 +151,12 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
   const accounts = await deps.api.listAccounts();
   session = await noteRealAccount(session, accounts, deps);
   if (realAccounts(accounts).length === 0) return noAccounts(session, accounts);
-  if (allSynced(accounts)) return finalBuild(session, accounts, { capped: false }, deps);
+  deps.info?.(`[recap] ${describeSync(accounts)}${build.again ? "; rebuild, no wait" : ""}`);
+  const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
+  const verdict = settle(input, accounts);
+  if (!verdict.wait || build.again) return finish(session, verdict, deps);
 
-  // Holdings first, so the wait is never a spinner.
-  const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: false, accounts });
+  // Stored so a person who leaves during the wait still has something; the next visit finishes the build.
   const stats = deps.computeRecap(input);
   const roast = await deps.generateRoast(stats, { timeoutMs: PARTIAL_ROAST_TIMEOUT_MS });
   const partial: RecapSummary = { ...stats, generatedAt: new Date(now).toISOString(), status: "history-pending", roast, rank: null };
@@ -143,24 +167,48 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
   };
 }
 
-async function finalBuild(
-  session: SessionData,
-  accounts: RawAccount[],
-  opts: { capped: boolean },
-  deps: BuildDeps,
-): Promise<BuildStep> {
+interface Verdict {
+  /** Every account is silent: only waiting can help. */
+  wait: boolean;
+  /** The pull, with silent accounts marked `historySilent` when the recap goes ahead without them. */
+  input: RecapInput;
+  /** A first sync is still running on an account the recap counts, so its history may be incomplete. */
+  pending: boolean;
+  leftOut: number;
+}
+
+/** Reads one full pull: can the recap be built from it, and which accounts does it go ahead without? */
+function settle(input: RecapInput, accounts: RawAccount[]): Verdict {
+  const syncing = syncingAccounts(accounts);
+  const silent = new Set(syncing.filter((a) => !hasHistory(input, a.id)).map((a) => a.id));
+  if (silent.size === 0) return { wait: false, input, pending: syncing.length > 0, leftOut: 0 };
+  if (silent.size === realAccounts(accounts).length) return { wait: true, input, pending: true, leftOut: 0 };
+  return {
+    wait: false,
+    input: {
+      ...input,
+      accounts: input.accounts.map((a) => (silent.has(a.id) ? { ...a, initialSyncCompleted: true, historySilent: true } : a)),
+    },
+    pending: syncing.length > silent.size,
+    leftOut: silent.size,
+  };
+}
+
+/** Turns one full pull into the stored summary. */
+async function finish(session: SessionData, verdict: Verdict, deps: BuildDeps): Promise<BuildStep> {
+  const { input } = verdict;
   const now = deps.now();
-  const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
   const stats = deps.computeRecap(input);
   const [roast, rank] = await Promise.all([deps.generateRoast(stats), recordRank(session.sid, stats, deps)]);
   const summary: RecapSummary = {
     ...stats,
     generatedAt: new Date(now).toISOString(),
-    status: opts.capped ? "history-pending" : stats.status,
+    status: verdict.pending ? "history-pending" : stats.status,
     roast,
     rank,
   };
   await deps.store.putSummary(session.sid, summary);
+  deps.info?.(`[recap] built mode=${summary.mode} status=${summary.status}; ${describeInput(input)}; left out as never synced: ${verdict.leftOut}`);
   return {
     response: { state: "ready", summary },
     session: { ...session, build: { phase: "done", builtAt: deps.now() } },
@@ -188,6 +236,28 @@ async function recordRank(sessionId: string, stats: RecapStats, deps: BuildDeps)
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** History has arrived for this account, or never will (the brokerage refuses it). */
+function hasHistory(input: RecapInput, accountId: string): boolean {
+  return (
+    input.accounts.some((a) => a.id === accountId && a.historyUnavailable) ||
+    input.transactions.some((t) => t.accountId === accountId)
+  );
+}
+
+function describeSync(accounts: RawAccount[]): string {
+  const real = realAccounts(accounts);
+  // A syncing account's status says why it may never deliver (closed, unavailable).
+  const state = (a: RawAccount) => (historySync(a) === "syncing" ? `syncing[${a.status ?? "no status"}]` : historySync(a));
+  return `history sync per real account: ${real.map(state).join(", ") || "none"}`;
+}
+
+function describeInput(input: RecapInput): string {
+  const real = input.accounts.filter((a) => !a.isPaper);
+  const counts = real.map((a) => input.transactions.filter((t) => t.accountId === a.id).length);
+  const without = real.filter((a) => a.historyUnavailable).length;
+  return `transactions per account: ${counts.join(", ") || "none"}; accounts without history: ${without}`;
 }
 
 function noAccounts(session: SessionData, accounts: RawAccount[]): BuildStep {

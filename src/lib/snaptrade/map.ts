@@ -6,6 +6,7 @@ import type {
   Position,
   Txn,
 } from "@/lib/contracts";
+import { historySync } from "./sync";
 import type { Decimal, RawAccount, RawActivity, RawInstrument, RawPosition } from "./types";
 
 /**
@@ -140,7 +141,8 @@ export function mapAccount(
   return {
     id: raw.id,
     isPaper: raw.is_paper === true,
-    initialSyncCompleted: tx?.initial_sync_completed === true,
+    // False only while a first sync is running: a brokerage that reports no sync has nothing left to deliver.
+    initialSyncCompleted: historySync(raw) !== "syncing",
     firstTransactionDate: tx?.first_transaction_date?.slice(0, 10) ?? null,
     lastSyncedDate: tx?.last_successful_sync?.slice(0, 10) ?? null,
     historyUnavailable: extra.historyUnavailable,

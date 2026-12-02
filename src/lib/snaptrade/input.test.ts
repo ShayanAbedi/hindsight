@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SnapTradeApi } from "./client";
 import { SnapTradeHttpError } from "./http";
-import { allSynced, fetchRecapInput, recapAsOf } from "./input";
-import { mapActivity, mapInstrument, occRoot, parseDecimal, toIsoUtc } from "./map";
+import { fetchRecapInput, recapAsOf, syncingAccounts } from "./input";
+import { historySync } from "./sync";
+import { mapAccount, mapActivity, mapInstrument, occRoot, parseDecimal, toIsoUtc } from "./map";
 import { MockSnapTrade } from "./mock";
 import type { RawAccount, RawActivity, RawPosition } from "./types";
 
@@ -236,10 +237,34 @@ describe("fetchRecapInput", () => {
     expect(json).not.toContain("Big Broker");
   });
 
-  it("reads the sync flag across real accounts only", () => {
+  it("lists the real accounts whose first history sync is still running", () => {
     const unsynced = account("b", { sync_status: { transactions: { initial_sync_completed: false } } });
-    expect(allSynced([account("a"), unsynced])).toBe(false);
-    expect(allSynced([account("a"), { ...unsynced, is_paper: true }])).toBe(true);
+    expect(syncingAccounts([account("a"), unsynced]).map((x) => x.id)).toEqual(["b"]);
+    expect(syncingAccounts([account("a"), { ...unsynced, is_paper: true }])).toEqual([]);
+    expect(syncingAccounts([account("a"), { ...unsynced, kind: "deposit" }])).toEqual([]);
+  });
+
+  it("reads an account's history sync: done, syncing, or not reported", () => {
+    const tx = (transactions: unknown) => account("a", { sync_status: { transactions } as RawAccount["sync_status"] });
+    expect(historySync(tx({ initial_sync_completed: true }))).toBe("done");
+    // A sync that has finished once means the first one is over, even if the flag was never raised.
+    expect(historySync(tx({ initial_sync_completed: false, last_successful_sync: "2026-11-27" }))).toBe("done");
+    expect(historySync(tx({ initial_sync_completed: false }))).toBe("syncing");
+    expect(historySync(tx({ initial_sync_completed: false, last_successful_sync: null, first_transaction_date: "2026-01-05" }))).toBe("syncing");
+    // Nothing reported is nothing to wait for.
+    expect(historySync(tx({}))).toBe("unreported");
+    expect(historySync(tx(null))).toBe("unreported");
+    expect(historySync(account("a", { sync_status: null }))).toBe("unreported");
+    expect(historySync(account("a", { sync_status: undefined }))).toBe("unreported");
+  });
+
+  it("only calls an account's history unfinished while its first sync is running", () => {
+    const snap = (sync_status: RawAccount["sync_status"]) => mapAccount(account("a", { sync_status }), { historyUnavailable: false, cash: [] });
+    expect(snap({ transactions: { initial_sync_completed: false } }).initialSyncCompleted).toBe(false);
+    expect(snap({ transactions: { initial_sync_completed: true } }).initialSyncCompleted).toBe(true);
+    expect(snap({ transactions: { initial_sync_completed: false, last_successful_sync: "2026-11-27" } }).initialSyncCompleted).toBe(true);
+    expect(snap(null).initialSyncCompleted).toBe(true);
+    expect(snap({ transactions: null }).initialSyncCompleted).toBe(true);
   });
 
   it("builds from the mock without errors", async () => {

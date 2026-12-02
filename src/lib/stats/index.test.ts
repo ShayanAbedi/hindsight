@@ -374,6 +374,33 @@ describe("paper accounts in the input", () => {
   });
 });
 
+describe("a silent account (never synced, nothing to show) beside accounts with history", () => {
+  const input = () =>
+    recapInput({
+      accounts: [account({ id: "a" }), account({ id: "b", historySilent: true, firstTransactionDate: null, lastSyncedDate: null })],
+      transactions: [txn("BUY", "NVDA", "2026-03-02T15:00:00Z", { accountId: "a" }), txn("SELL", "NVDA", "2026-06-02T15:00:00Z", { accountId: "a" })],
+    });
+
+  it("is named in the notices", () => {
+    expect(computeRecap(input()).notices.accountsWithoutHistory).toBe(1);
+  });
+
+  it("does not hold the recap in pending or strip the sections that need complete history", () => {
+    const stats = computeRecap(input());
+    const without = computeRecap({ ...input(), accounts: [account({ id: "a" })] });
+    expect(stats.status).toBe("complete");
+    expect(stats.holdingTime).toEqual(without.holdingTime);
+    expect(stats.holdingTime).not.toBeNull();
+    expect(stats.worstDays).toEqual(without.worstDays);
+    expect(stats.card).toEqual(without.card);
+  });
+
+  it("is not counted twice when history was also refused", () => {
+    const stats = computeRecap(recapInput({ accounts: [account({ id: "a" }), account({ id: "b", historySilent: true, historyUnavailable: true })] }));
+    expect(stats.notices.accountsWithoutHistory).toBe(1);
+  });
+});
+
 describe("an account with historyUnavailable", () => {
   const stats = run(
     recapInput({

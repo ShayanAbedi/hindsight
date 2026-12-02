@@ -167,6 +167,8 @@ export class MockSnapTrade implements SnapTradeApi {
 
   async getTransactions(accountId: string, range: { startDate: string; endDate: string }): Promise<RawActivity[]> {
     if (accountId !== MOCK_REAL_ACCOUNT) return [];
+    // Nothing arrives before the first sync finishes, so the mock still exercises the wait.
+    if (this.now() - this.signedInAt < this.syncAfterMs) return [];
     return buildActivities().filter((a) => a.date.slice(0, 10) >= range.startDate && a.date.slice(0, 10) <= range.endDate);
   }
 }

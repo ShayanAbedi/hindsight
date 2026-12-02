@@ -40,6 +40,7 @@ export async function handleRecap(opts: { rebuild: boolean }): Promise<Response>
       track: trackServer,
       quiz,
       now: Date.now,
+      info: (message) => console.info(message),
     })
       .then((step) => ({ ...step, session: step.session && { ...step.session, tokens: tokens.tokens } }))
       .finally(() => running.delete(session.sid));

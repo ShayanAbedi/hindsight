@@ -25,6 +25,10 @@ A brokerage account visible through the grant. Never the person's sign-in to thi
 An account that is not a paper account. Only real accounts feed a recap.
 _Avoid_: Live account, funded account
 
+**Silent account**:
+A real account whose first history sync has never finished and which has no transactions. Beside accounts that have delivered history it is left out of the recap and named in the end notes; when every account is silent the build waits.
+_Avoid_: unsynced account, pending account
+
 **Transaction**:
 One record in an account's history, of any type.
 _Avoid_: Activity

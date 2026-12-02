@@ -336,7 +336,7 @@ function ReadyEnd({ summary, rebuild, rebuilding, onDeleted }: { summary: RecapS
             )}
             {noHistory > 0 && (
               <li>
-                {noHistory} {plural(noHistory, "account")} didn&apos;t share trade history, so {noHistory === 1 ? "its" : "their"} trades aren&apos;t in this recap.
+                {noHistory} {plural(noHistory, "account")} had no trade history to pull, so {noHistory === 1 ? "its" : "their"} trades aren&apos;t in this recap.
               </li>
             )}
           </ul>
