@@ -85,6 +85,9 @@ export interface QuizReceipt {
   matches: boolean;
 }
 
+/** For one moment: whether each possible quiz answer matches what the data shows. */
+export type QuizKey = Record<QuizChoice, boolean>;
+
 export interface HoldingsSection {
   positions: number;
   /** Up to five, largest first. Weights are percent of total holdings value incl. cash. */
@@ -157,6 +160,8 @@ export interface BigDaySection {
   /** Up to three tickers traded that day. */
   tickers: string[];
   quiz: QuizReceipt | null;
+  /** Which quiz answers the data bears out. Null or absent when no receipt can be given. With it, a receipt can be stamped for an answer given after the build. */
+  quizKey?: QuizKey | null;
 }
 
 export interface ListingMoment {
@@ -167,6 +172,8 @@ export interface ListingMoment {
   trades: number;
   holdsNow: boolean;
   quiz: QuizReceipt | null;
+  /** Which quiz answers the data bears out. Null or absent when no receipt can be given. With it, a receipt can be stamped for an answer given after the build. */
+  quizKey?: QuizKey | null;
 }
 
 export interface AutopilotSection {
@@ -295,6 +302,8 @@ export interface WorstDaysSection {
   asOf?: string;
   /** The quiz asked about Nov 5; present when they answered it and that day is known. */
   quiz: QuizReceipt | null;
+  /** Which quiz answers the data bears out. Null or absent when no receipt can be given. With it, a receipt can be stamped for an answer given after the build. */
+  quizKey?: QuizKey | null;
 }
 
 export interface ClockSection {

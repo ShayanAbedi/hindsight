@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ROUTES } from "@/lib/contracts";
-import { APP } from "@/lib/config";
+import { Logo } from "@/components/brand/Logo";
 
-/** Full-screen, non-player states of /recap: loading, empty, signed out, errors. */
+/** Full-screen, non-player states of /recap: empty, signed out, errors. Loading and ready are in the look (`plate/Loading`). */
 
 export function Screen({ children, eyebrow }: { children: ReactNode; eyebrow?: string }) {
   return (
     <main className="fixed inset-0 z-40 flex justify-center overflow-y-auto bg-black">
       <div className="slide-ground flex min-h-dvh w-full max-w-[calc(100dvh*9/16)] min-w-0 flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] @container">
-        <p className="font-mono text-xs font-medium tracking-[0.14em] text-paper/70 uppercase">{APP.name}</p>
+        <p>
+          <Logo className="text-[1.45rem]" />
+        </p>
         <div className="flex flex-1 flex-col justify-center py-10">
           {eyebrow && <p className="mb-4 font-mono text-xs tracking-[0.14em] text-muted uppercase">{eyebrow}</p>}
           {children}
@@ -55,40 +57,6 @@ export function SecondaryButton({ onClick, children, disabled }: { onClick: () =
     >
       {children}
     </button>
-  );
-}
-
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-
-/** "Pulling your year": shown while the first sync runs and there is no partial to play. */
-export function Pulling() {
-  return (
-    <Screen>
-      <div style={{ "--accent": "var(--color-green)" } as CSSProperties}>
-        <p className="flex items-center gap-2 font-mono text-xs tracking-[0.14em] text-muted uppercase">
-          <span className="recap-pulse inline-block size-2 bg-green" aria-hidden />
-          Pulling your year
-        </p>
-        <h1 className="mt-4 font-display text-[clamp(3.5rem,22cqw,7rem)] leading-[0.85] font-black tracking-[-0.05em] text-green">2026</h1>
-        <div aria-hidden className="-mx-6 mt-8 overflow-hidden border-y border-line py-3 whitespace-nowrap">
-          <div className="recap-tape inline-flex font-mono text-xl font-bold text-paper/35">
-            {[0, 1].map((copy) => (
-              <span key={copy} className="inline-flex">
-                {MONTHS.map((m) => (
-                  <span key={`${copy}-${m}`} className="px-3">
-                    {m} <span className="text-green">▲</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
-        <Copy>Your brokerage is sending over this year&apos;s history. It usually takes under a minute, sometimes a couple. Keep this tab open.</Copy>
-        <p role="status" className="sr-only">
-          Pulling your year. This page updates on its own.
-        </p>
-      </div>
-    </Screen>
   );
 }
 

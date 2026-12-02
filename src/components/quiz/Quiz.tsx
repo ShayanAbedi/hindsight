@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ConnectButton } from "@/components/connect/ConnectButton";
 import { track } from "@/lib/analytics/client";
 import { ARCHETYPE_NAMES, QUIZ_MOMENTS, type QuizAnswers, type QuizChoice } from "@/lib/contracts";
 import { MOMENTS } from "@/lib/moments";
@@ -18,12 +17,28 @@ function saveAnswers(answers: QuizAnswers) {
   try {
     document.cookie = quizCookie(answers, window.location.protocol === "https:");
   } catch {
-    // Cookies blocked: the recap falls back to plain slides.
+    // Cookies blocked: the answers still count for this visit.
   }
 }
 
-/** "How did you play 2026?": five moments, then a labelled guess and the connect button. */
-export function Quiz() {
+export interface QuizProps {
+  /** The recap is built and is waiting for the quiz to end. */
+  ready: boolean;
+  /** Runs on every answer, with all the answers so far. */
+  onAnswer: (answers: QuizAnswers) => void;
+  /** Runs once, on the last answer. */
+  onFinish: (answers: QuizAnswers) => void;
+  /** The person would rather not, or would rather stop. */
+  onSkip: () => void;
+}
+
+/**
+ * The optional quiz, shown while a recap takes its time to build: three
+ * moments answered from memory, one tap each. The recap sets each answer
+ * beside what the trades show. After the last answer it shows a guess at the
+ * archetype, labelled as a guess, for as long as the build still runs.
+ */
+export function Quiz({ ready, onAnswer, onFinish, onSkip }: QuizProps) {
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [step, setStep] = useState(0);
   const done = step >= QUIZ_MOMENTS.length;
@@ -34,30 +49,21 @@ export function Quiz() {
     setAnswers(next);
     saveAnswers(next);
     setStep(step + 1);
+    onAnswer(next);
     if (step + 1 === QUIZ_MOMENTS.length) {
       track("quiz_finished", { guess: guessArchetype(next) });
+      onFinish(next);
     }
-  }
-
-  function restart() {
-    setAnswers({});
-    setStep(0);
   }
 
   if (done) {
     const guess = guessArchetype(answers);
     return (
-      <div className="flex flex-col gap-6" aria-live="polite">
-        <div className="rounded-3xl border border-line bg-panel p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-violet">Our guess, from five answers</p>
-          <p className="mt-3 font-display text-5xl font-black leading-[0.95] tracking-tight">{ARCHETYPE_NAMES[guess]}</p>
-          <p className="mt-3 text-lg text-paper/80">{GUESS_LINES[guess]}</p>
-          <p className="mt-4 text-sm text-muted">It&apos;s only a guess. Your trades decide the real one.</p>
-        </div>
-        <ConnectButton placement="quiz" label="Connect to see your real answer" />
-        <button type="button" onClick={restart} className="text-sm text-muted underline underline-offset-4">
-          Take the quiz again
-        </button>
+      <div className="plate-load-rise border border-line bg-panel p-5" aria-live="polite">
+        <p className="font-mono text-[0.68rem] tracking-[0.09em] text-muted uppercase">Our guess, from three answers</p>
+        <p className="mt-2.5 font-display text-[2.4rem] leading-[0.98] tracking-[-0.01em]">{ARCHETYPE_NAMES[guess]}</p>
+        <p className="mt-2 text-[1.02rem] leading-[1.42]">{GUESS_LINES[guess]}</p>
+        <p className="mt-3 text-[0.9rem] leading-[1.42] text-muted">Your trades decide the real one.</p>
       </div>
     );
   }
@@ -65,14 +71,14 @@ export function Quiz() {
   const id = QUIZ_MOMENTS[step];
   const moment = MOMENTS[id];
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2" aria-hidden>
         {QUIZ_MOMENTS.map((m, i) => (
-          <span key={m} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-violet" : "bg-line"}`} />
+          <span key={m} className={`h-1 flex-1 ${i <= step ? "bg-paper" : "bg-line"}`} />
         ))}
       </div>
-      <div className="min-h-44 rounded-3xl border border-line bg-panel p-6">
-        <p className="font-mono text-sm text-violet">
+      <div key={id} className="plate-load-rise border border-line bg-panel p-5">
+        <p className="font-mono text-[0.78rem]">
           {shortDate(moment.date)}
           {moment.endDate ? `–${shortDate(moment.endDate).split(" ")[1]}` : ""}
           <span className="text-muted">
@@ -80,21 +86,24 @@ export function Quiz() {
             · {step + 1} of {QUIZ_MOMENTS.length}
           </span>
         </p>
-        <p className="mt-3 font-display text-2xl font-bold leading-tight">{moment.quizPrompt}</p>
-        <p className="mt-2 text-muted">What did you do?</p>
+        <p className="mt-2.5 min-h-[4.2rem] font-display text-[1.55rem] leading-[1.12] text-balance">{moment.quizPrompt}</p>
+        <p className="mt-1.5 text-[0.95rem] text-muted">What did you do?</p>
       </div>
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Your answer">
+      <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Your answer">
         {QUIZ_CHOICES.map((choice) => (
           <button
             key={choice.value}
             type="button"
             onClick={() => answer(choice.value)}
-            className="min-h-14 rounded-2xl border border-line bg-ink px-3 font-display text-lg font-bold transition hover:border-violet active:scale-[0.98] active:bg-violet active:text-ink"
+            className="min-h-13 border border-line bg-ink px-3 text-[1.02rem] font-semibold transition hover:border-paper active:scale-[0.98] active:bg-paper active:text-ink"
           >
             {choice.label}
           </button>
         ))}
       </div>
+      <button type="button" onClick={onSkip} className="self-start font-mono text-[0.72rem] tracking-[0.09em] uppercase underline decoration-line underline-offset-[5px] hover:decoration-paper">
+        {ready ? "Skip to my recap →" : "Skip the quiz"}
+      </button>
     </div>
   );
 }

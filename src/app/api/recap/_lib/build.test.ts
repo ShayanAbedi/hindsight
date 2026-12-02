@@ -254,9 +254,9 @@ describe("recap build", () => {
 
   it("passes the quiz through to the stats", async () => {
     const t = setup([acct("a", true)]);
-    t.deps.quiz = { "mar-low": "bought" };
+    t.deps.quiz = { "nov5-selloff": "bought" };
     await t.poll();
-    expect(vi.mocked(t.deps.computeRecap).mock.calls[0][0].quiz).toEqual({ "mar-low": "bought" });
+    expect(vi.mocked(t.deps.computeRecap).mock.calls[0][0].quiz).toEqual({ "nov5-selloff": "bought" });
   });
 
   describe("rank", () => {

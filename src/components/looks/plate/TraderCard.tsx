@@ -76,34 +76,41 @@ export function TraderCardView({ card, year, rank, states, fill = 1, marked = []
 }
 
 /**
- * The card as a slide shows it: lines filled by earlier slides in ink, the
- * line this slide fills arriving in blue on the slide clock, the rest blank.
- * Above it, what set the line. Renders nothing for a summary without a card,
- * and nothing on a slide that fills no line.
+ * What a slide adds to the card: the one line it fills, large, its score
+ * counting up on the slide clock with the look's blue bar under it. The whole
+ * card is shown once, on the finale; the six squares beside each slide's label
+ * count the lines filled so far. Renders nothing for a summary without a card
+ * and on a slide that fills no line.
  */
-export function SlideCard({ summary, slideId, at = 1500, compact = true }: { summary: RecapSummary; slideId: SlideId; at?: number; compact?: boolean }) {
+export function SlideCard({ summary, slideId, at = 1500 }: { summary: RecapSummary; slideId: SlideId; at?: number; compact?: boolean }) {
   const p = usePhase(at, 1300);
-  const said = usePhase(at + 500, 500);
+  const shown = usePhase(at, 400);
   if (!summary.card) return null;
-  const states = cardStates(summary, slideId);
   const filling = linesFilledBy(summary, slideId);
   if (filling.length === 0) return null;
+  const single = filling.length === 1;
   return (
-    <div>
-      {filling.length > 0 && (
-        <div className="mb-[2.2cqw] flex flex-col gap-[0.8cqw]" style={{ opacity: said }}>
-          {filling.map((line) => (
-            <p key={line.id} className="flex items-center gap-[2cqw] font-mono text-[2.6cqw] leading-[1.25] tracking-[0.09em] uppercase">
-              <span aria-hidden className="inline-block size-[2.2cqw] shrink-0 bg-(--plate-blue)" />
+    <div className="flex flex-col gap-[3cqw]" style={{ opacity: shown }} role="group" aria-label="Added to your Trader Card">
+      {filling.map((line) => (
+        <div key={line.id} className="border-t border-paper bg-ink pt-[2.4cqw]">
+          <div className="flex items-end justify-between gap-[3cqw]">
+            <p className="flex items-center gap-[2cqw] pb-[0.6cqw] font-mono text-[3.2cqw] leading-none tracking-[0.09em] uppercase">
+              <span aria-hidden className="inline-block size-[2.6cqw] shrink-0 bg-(--plate-blue)" />
               <span>
-                That sets your {SCORE_NAMES[line.id]}: {line.score}
-                <span className="text-muted normal-case tracking-normal"> · {line.note}</span>
+                <span className="text-muted">Trader Card · </span>
+                {SCORE_NAMES[line.id]}
               </span>
             </p>
-          ))}
+            <p className="font-display leading-[0.8] tabular-nums" style={{ fontSize: single ? "13cqw" : "9.5cqw" }}>
+              {Math.round(line.score * p)}
+              <span className="sr-only"> out of 99</span>
+            </p>
+          </div>
+          <div className="mt-[2.2cqw] h-[2.4cqw] border border-line bg-panel" aria-hidden>
+            <div className="h-full bg-(--plate-blue)" style={{ width: `${line.score * p}%` }} />
+          </div>
         </div>
-      )}
-      <TraderCardView card={summary.card} year={summary.year} rank={summary.rank} states={states} fill={p} marked={filling.map((l) => l.id)} compact={compact} />
+      ))}
     </div>
   );
 }

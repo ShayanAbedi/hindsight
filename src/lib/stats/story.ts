@@ -6,6 +6,7 @@ import type {
   HalvesSection,
   HoldingTimeSection,
   QuizAnswers,
+  QuizKey,
   StreaksSection,
   TickerRaceSection,
   TopTickerSection,
@@ -13,6 +14,7 @@ import type {
 } from "@/lib/contracts";
 import { MARKET_HOLIDAYS_2026, WORST_DAYS, WORST_DAYS_AS_OF, worstDayMove } from "@/lib/moments";
 import { addDays, daysBetween, isMarketDay, minDate, monthIndex, weekdayIndex } from "./dates";
+import { stampReceipt } from "./quiz";
 import type { TradeRecord } from "./records";
 import { AWARDS, CLOCK } from "./scales";
 
@@ -237,20 +239,17 @@ export function worstDaysSection(
   });
   if (days.every((d) => d.action === "no-data")) return null;
   const nov5 = days.find((d) => d.date === "2026-11-05" && d.action !== "no-data");
-  const said = quiz["nov5-selloff"];
+  const quizKey: QuizKey | null = nov5
+    ? { bought: nov5.action === "bought" || nov5.action === "both", sold: nov5.action === "sold" || nov5.action === "both", held: nov5.action === "nothing", "not-watching": nov5.action === "nothing" }
+    : null;
   return {
     days,
     bought: days.filter((d) => d.action === "bought" || d.action === "both").length,
     sold: days.filter((d) => d.action === "sold" || d.action === "both").length,
     satOut: days.filter((d) => d.action === "nothing").length,
     asOf: minDate(WORST_DAYS_AS_OF, coverage.end),
-    quiz:
-      said && nov5
-        ? {
-            said,
-            matches: { bought: nov5.action === "bought" || nov5.action === "both", sold: nov5.action === "sold" || nov5.action === "both", held: nov5.action === "nothing", "not-watching": nov5.action === "nothing" }[said],
-          }
-        : null,
+    quiz: stampReceipt(quiz["nov5-selloff"], quizKey),
+    quizKey,
   };
 }
 

@@ -1,28 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { ARCHETYPE_NAMES, type QuizAnswers, type QuizChoice } from "@/lib/contracts";
+import { ARCHETYPE_NAMES, QUIZ_MOMENTS, type QuizAnswers, type QuizChoice } from "@/lib/contracts";
 import { GUESS_LINES, guessArchetype, parseQuizAnswers, quizCookie, serializeQuizAnswers } from "./guess";
 
-/** Answers in quiz order: mar-low, spcx-listing, nov5-selloff, ant-listing, nov23-rebound. */
+/** Answers in quiz order: spcx-listing, nov5-selloff, ant-listing. */
 function a(...choices: QuizChoice[]): QuizAnswers {
-  const [m, s, n5, an, n23] = choices;
-  return { "mar-low": m, "spcx-listing": s, "nov5-selloff": n5, "ant-listing": an, "nov23-rebound": n23 };
+  const [s, n5, an] = choices;
+  return { "spcx-listing": s, "nov5-selloff": n5, "ant-listing": an };
 }
+
+describe("the quiz", () => {
+  it("asks only about the three moments a slide can print a receipt for", () => {
+    expect(QUIZ_MOMENTS).toEqual(["spcx-listing", "nov5-selloff", "ant-listing"]);
+  });
+});
 
 describe("guessArchetype", () => {
   it.each([
-    ["bought both listings", a("held", "bought", "held", "bought", "held"), "ipo-tourist"],
-    ["bought both dips", a("bought", "held", "bought", "held", "sold"), "knife-catcher"],
-    ["listings beat dips", a("bought", "bought", "bought", "bought", "bought"), "ipo-tourist"],
-    ["traded every moment", a("bought", "sold", "sold", "sold", "bought"), "human-algo"],
-    ["buying and selling", a("sold", "held", "sold", "not-watching", "bought"), "scalper"],
-    ["one listing buy", a("held", "bought", "held", "held", "not-watching"), "ipo-tourist"],
-    ["bought the worst day only", a("held", "held", "bought", "held", "held"), "knife-catcher"],
-    ["held through everything", a("held", "held", "held", "held", "not-watching"), "diamond-hands"],
-    ["sold into cash", a("sold", "held", "sold", "held", "sold"), "dry-powder"],
-    ["wasn't watching", a("not-watching", "not-watching", "not-watching", "not-watching", "held"), "dca-bot"],
-    ["held or away", a("held", "not-watching", "held", "not-watching", "not-watching"), "diamond-hands"],
-    ["mixed", a("sold", "held", "held", "not-watching", "bought"), "retail-flow"],
-    ["two quiet buys", a("bought", "held", "held", "held", "bought"), "retail-flow"],
+    ["bought both listings", a("bought", "held", "bought"), "ipo-tourist"],
+    ["listings beat the dip", a("bought", "bought", "bought"), "ipo-tourist"],
+    ["traded every moment", a("bought", "sold", "sold"), "human-algo"],
+    ["bought the worst day", a("held", "bought", "held"), "knife-catcher"],
+    ["bought the worst day and sold a listing", a("sold", "bought", "held"), "knife-catcher"],
+    ["buying and selling", a("bought", "sold", "not-watching"), "scalper"],
+    ["one listing buy", a("bought", "held", "not-watching"), "ipo-tourist"],
+    ["held through everything", a("held", "held", "held"), "diamond-hands"],
+    ["sold into cash", a("sold", "sold", "held"), "dry-powder"],
+    ["wasn't watching", a("not-watching", "not-watching", "not-watching"), "dca-bot"],
+    ["held or away", a("held", "not-watching", "held"), "diamond-hands"],
+    ["mostly away", a("not-watching", "held", "not-watching"), "retail-flow"],
+    ["one sale", a("held", "sold", "not-watching"), "retail-flow"],
   ] as const)("%s", (_label, answers, expected) => {
     expect(guessArchetype(answers)).toBe(expected);
   });
@@ -34,11 +40,7 @@ describe("guessArchetype", () => {
   it("only guesses real archetypes, never full-port, each with a line", () => {
     const choices: QuizChoice[] = ["bought", "sold", "held", "not-watching"];
     const seen = new Set<string>();
-    for (const m of choices)
-      for (const s of choices)
-        for (const n5 of choices)
-          for (const an of choices)
-            for (const n23 of choices) seen.add(guessArchetype(a(m, s, n5, an, n23)));
+    for (const s of choices) for (const n5 of choices) for (const an of choices) seen.add(guessArchetype(a(s, n5, an)));
     for (const id of seen) {
       expect(id).not.toBe("full-port");
       expect(ARCHETYPE_NAMES).toHaveProperty(id);
@@ -49,7 +51,7 @@ describe("guessArchetype", () => {
 });
 
 describe("quiz cookie", () => {
-  const answers = a("bought", "sold", "held", "not-watching", "bought");
+  const answers = a("bought", "sold", "not-watching");
 
   it("round-trips encoded and decoded values", () => {
     const value = serializeQuizAnswers(answers);
@@ -59,7 +61,7 @@ describe("quiz cookie", () => {
   });
 
   it("drops unknown moments and choices", () => {
-    expect(parseQuizAnswers(JSON.stringify({ "mar-low": "yolo", hacked: "bought", "nov5-selloff": "held" }))).toEqual({
+    expect(parseQuizAnswers(JSON.stringify({ "spcx-listing": "yolo", "mar-low": "bought", hacked: "bought", "nov5-selloff": "held" }))).toEqual({
       "nov5-selloff": "held",
     });
   });

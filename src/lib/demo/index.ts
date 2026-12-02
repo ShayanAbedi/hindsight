@@ -132,11 +132,9 @@ function makeTrader(): RecapInput {
   ];
 
   const quiz: QuizAnswers = {
-    "mar-low": "bought",
     "spcx-listing": "bought",
     "nov5-selloff": "held",
     "ant-listing": "bought",
-    "nov23-rebound": "bought",
   };
 
   return {

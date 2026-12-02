@@ -36,7 +36,7 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
   const stats = card ? [] : legacyStats(summary);
 
   return (
-    <Frame label={`Your archetype · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
+    <Frame label={`Your archetype · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId} top>
       <Fade at={100} as="h2" className="mt-[3.4cqw] font-display leading-[0.94] tracking-[-0.015em] text-balance" style={{ fontSize: `${fitWords(name, 15.5)}cqw` }}>
         {name}
       </Fade>

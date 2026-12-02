@@ -19,7 +19,7 @@ export const QUIZ_CHOICES: { value: QuizChoice; label: string }[] = [
 export type GuessableArchetype = Exclude<ArchetypeId, "full-port">;
 
 /**
- * A playful guess at the archetype from five quiz answers, first match wins.
+ * A playful guess at the archetype from the three quiz answers, first match wins.
  * It is labelled as a guess on screen; the real archetype comes from the
  * person's trades (src/lib/stats).
  */
@@ -31,17 +31,15 @@ export function guessArchetype(answers: QuizAnswers): GuessableArchetype {
   const held = count("held");
   const away = count("not-watching");
   const listingBuys = (answers["spcx-listing"] === "bought" ? 1 : 0) + (answers["ant-listing"] === "bought" ? 1 : 0);
-  const dipBuys = (answers["mar-low"] === "bought" ? 1 : 0) + (answers["nov5-selloff"] === "bought" ? 1 : 0);
 
   if (listingBuys === 2) return "ipo-tourist";
-  if (dipBuys === 2) return "knife-catcher";
   if (bought + sold === QUIZ_MOMENTS.length) return "human-algo";
-  if (bought >= 1 && sold >= 1 && bought + sold >= 3) return "scalper";
-  if (listingBuys === 1) return "ipo-tourist";
   if (answers["nov5-selloff"] === "bought") return "knife-catcher";
-  if (held >= 4) return "diamond-hands";
+  if (bought >= 1 && sold >= 1) return "scalper";
+  if (listingBuys === 1) return "ipo-tourist";
+  if (held === QUIZ_MOMENTS.length) return "diamond-hands";
   if (sold >= 2 && bought === 0) return "dry-powder";
-  if (away >= 4) return "dca-bot";
+  if (away === QUIZ_MOMENTS.length) return "dca-bot";
   if (held >= 2 && held + away === QUIZ_MOMENTS.length) return "diamond-hands";
   return "retail-flow";
 }
@@ -69,7 +67,7 @@ export const GUESS_LINES: Record<GuessableArchetype, string> = {
 
 const VALID: ReadonlySet<string> = new Set(QUIZ_CHOICES.map((c) => c.value));
 
-/** Keeps only the five quiz moments with valid choices. */
+/** Keeps only the quiz moments with valid choices. */
 export function cleanAnswers(input: unknown): QuizAnswers {
   const out: QuizAnswers = {};
   if (!input || typeof input !== "object") return out;

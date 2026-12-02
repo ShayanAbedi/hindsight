@@ -1,53 +1,112 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ROUTES, type RecapResponse, type RecapSummary } from "@/lib/contracts";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { COOKIES, QUIZ_MOMENTS, ROUTES, type QuizAnswers, type RecapResponse, type RecapSummary } from "@/lib/contracts";
 import { track } from "@/lib/analytics/client";
 import { APP } from "@/lib/config";
+import { LoadingScreen } from "@/components/looks/plate/Loading";
+import { MusicPicker } from "@/components/music";
+import { Quiz } from "@/components/quiz/Quiz";
+import { parseQuizAnswers } from "@/components/quiz/guess";
 import { RecapPlayer } from "@/components/player/RecapPlayer";
 import { SharePanel } from "@/components/share/SharePanel";
 import { plural } from "@/components/slides/format";
+import { withQuizAnswers } from "@/lib/stats/quiz";
 import { parseRecapResponse, pollDelay } from "./response";
-import { Copy, DeleteMyData, PrimaryLink, Pulling, Screen, SecondaryButton, Title } from "./screens";
+import { Copy, DeleteMyData, PrimaryLink, Screen, SecondaryButton, Title } from "./screens";
 
 /** Network failures in a row before the page gives up and shows an error. */
 const MAX_FAILURES = 3;
 const FAILURE_RETRY_MS = 3000;
 
 async function request(url: string, method: "GET" | "POST"): Promise<RecapResponse> {
-  const res = await fetch(url, { method, cache: "no-store", credentials: "same-origin", headers: { accept: "application/json" } });
+  const res = await fetch(url, {
+    method,
+    cache: "no-store",
+    credentials: "same-origin",
+    headers: { accept: "application/json" },
+  });
   const body: unknown = await res.json().catch(() => null);
   const parsed = parseRecapResponse(body, res.status);
   if (!parsed) throw new Error(`Unexpected response (${res.status})`);
   return parsed;
 }
 
-interface Playing {
-  summary: RecapSummary;
-  /** The holdings-first partial shown while history is still syncing. */
-  partial: boolean;
-}
+/** Set in this tab once the person has opened their recap, so a reload skips the loading walk-through. */
+const OPENED_KEY = "pr_recap_opened";
+const noSubscription = () => () => {};
+const readOpened = () => {
+  try {
+    return window.sessionStorage.getItem(OPENED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const writeOpened = (opened: boolean) => {
+  try {
+    if (opened) window.sessionStorage.setItem(OPENED_KEY, "1");
+    else window.sessionStorage.removeItem(OPENED_KEY);
+  } catch {
+    // Storage blocked: the walk-through simply plays again on a reload.
+  }
+};
 
-/** Polls `/api/recap` and renders each state; plays the recap once there is one. */
+/** The quiz cookie as it stands, undecoded. A string, so the snapshot is stable between renders. */
+const readQuizCookie = (): string | null => {
+  try {
+    const prefix = `${COOKIES.quiz}=`;
+    const hit = document.cookie.split("; ").find((part) => part.startsWith(prefix));
+    return hit ? hit.slice(prefix.length) : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Polls `/api/recap` and renders each state. The loading screen stays up until
+ * the whole recap is built, then the recap plays: nothing partial is shown and
+ * there is no screen in between. When the build outlasts the loading steps the
+ * screen offers the quiz; a quiz the person has started holds the recap until
+ * they finish it or skip it.
+ */
 export function RecapClient() {
   const [response, setResponse] = useState<RecapResponse | null>(null);
-  const [playing, setPlaying] = useState<Playing | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [rebuilding, setRebuilding] = useState(false);
   const [fetchCount, setFetchCount] = useState(0);
   const failures = useRef(0);
+  // The loading steps are walked through once per tab; a reload goes straight back in.
+  const openedBefore = useSyncExternalStore(noSubscription, readOpened, () => false);
+  const [walked, setWalked] = useState(false);
+  const stepsDone = walked || openedBefore;
+  // The quiz as answered on this visit, once a question has been answered. `over` when finished or skipped.
+  const [quizRun, setQuizRun] = useState<{ answers: QuizAnswers; over: boolean } | null>(null);
+  const [quizSkipped, setQuizSkipped] = useState(false);
+  const savedQuiz = useSyncExternalStore(noSubscription, readQuizCookie, () => null);
+  const answers = useMemo(() => quizRun?.answers ?? parseQuizAnswers(savedQuiz), [quizRun, savedQuiz]);
+  // Only a finished build plays. A holdings-first summary sent while building is ignored.
+  const built: RecapSummary | null = response?.state === "ready" ? response.summary : null;
+  // The build may have started before the answers existed, so receipts are stamped here from the latest ones.
+  const summary = useMemo(() => (built ? withQuizAnswers(built, answers) : null), [built, answers]);
+  const midQuiz = !!quizRun && !quizRun.over;
+  const showing = !!summary && stepsDone && !midQuiz;
+  // Offered once the server has said the build is still running after the steps; never to someone who has answered it before.
+  const quizOpen =
+    !quizSkipped && (!!quizRun || (stepsDone && response?.state === "building" && QUIZ_MOMENTS.some((id) => !answers?.[id])));
+  useEffect(() => {
+    if (showing) writeOpened(true);
+  }, [showing]);
+  const markDeleted = () => {
+    writeOpened(false);
+    setDeleted(true);
+  };
 
   const apply = useCallback((res: RecapResponse) => {
     failures.current = 0;
     setFailure(null);
     setResponse(res);
-    setPlaying((prev) => {
-      if (res.state === "ready") return prev?.partial ? prev : { summary: res.summary, partial: false };
-      if (res.state === "building") return prev ?? (res.summary ? { summary: res.summary, partial: true } : null);
-      return null;
-    });
   }, []);
 
   // One fetch per `fetchCount`; transient network failures retry quietly.
@@ -91,7 +150,6 @@ export function RecapClient() {
     setRebuilding(true);
     try {
       const res = await request(ROUTES.api.recapRebuild, "POST");
-      setPlaying(null);
       apply(res);
     } catch {
       setFailure("We couldn't start a rebuild.");
@@ -127,59 +185,52 @@ export function RecapClient() {
     );
   }
 
-  if (playing) {
-    const fullReady = playing.partial && response?.state === "ready" ? response.summary : null;
-    const { summary, partial } = playing;
+  if (summary && showing) {
     return (
-      <>
-        <RecapPlayer
-          key={`${summary.generatedAt}-${partial ? "partial" : "full"}`}
-          summary={summary}
-          onFinish={() => {
-            if (!partial) {
-              track("recap_finished", { mode: summary.mode, status: summary.status, archetype: summary.archetype.id, slides: summary.slides.length });
-            }
-          }}
-          endScreen={
-            partial ? (
-              <PartialEnd fullReady={!!fullReady} onWatchFull={() => fullReady && setPlaying({ summary: fullReady, partial: false })} />
-            ) : (
-              <ReadyEnd summary={summary} rebuild={rebuild} rebuilding={rebuilding} onDeleted={() => setDeleted(true)} />
-            )
-          }
-        />
-        {fullReady && (
-          <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <button
-              type="button"
-              onClick={() => setPlaying({ summary: fullReady, partial: false })}
-              className="flex w-full max-w-sm items-center justify-between gap-3 bg-paper px-5 py-4 text-left text-ink shadow-2xl"
-            >
-              <span className="font-display text-base leading-tight font-extrabold">Your trades are in.</span>
-              <span className="font-mono text-xs font-bold tracking-[0.12em] uppercase">Watch your full year →</span>
-            </button>
-          </div>
-        )}
-      </>
+      <RecapPlayer
+        key={summary.generatedAt}
+        summary={summary}
+        onFinish={() => {
+          track("recap_finished", {
+            mode: summary.mode,
+            status: summary.status,
+            archetype: summary.archetype.id,
+            slides: summary.slides.length,
+          });
+        }}
+        endScreen={<ReadyEnd summary={summary} rebuild={rebuild} rebuilding={rebuilding} onDeleted={markDeleted} />}
+      />
     );
   }
 
-  if (!response) {
+  // Fetching, building, or built while the loading steps finish. The music choice sits here, so a pick is the tap that lets sound start.
+  if (!response || response.state === "building" || response.state === "ready") {
     return (
-      <Screen>
-        <p className="flex items-center gap-2 font-mono text-xs tracking-[0.14em] text-muted uppercase" role="status">
-          <span className="recap-pulse inline-block size-2 bg-green" aria-hidden />
-          Loading your recap
-        </p>
-      </Screen>
+      <LoadingScreen
+        done={stepsDone}
+        fetching={!response}
+        music={<MusicPicker />}
+        ready={!!summary}
+        quizOver={!!quizRun?.over}
+        quiz={
+          quizOpen ? (
+            <Quiz
+              ready={!!summary}
+              onAnswer={(next) => setQuizRun({ answers: next, over: false })}
+              onFinish={(next) => setQuizRun({ answers: next, over: true })}
+              onSkip={() => {
+                setQuizSkipped(true);
+                setQuizRun((run) => run && { ...run, over: true });
+              }}
+            />
+          ) : undefined
+        }
+        onDone={() => setWalked(true)}
+      />
     );
   }
 
   switch (response.state) {
-    case "building":
-    case "ready":
-      return <Pulling />;
-
     case "unauthenticated":
       return (
         <Screen eyebrow="Not connected">
@@ -208,7 +259,7 @@ export function RecapClient() {
             </SecondaryButton>
           </div>
           <div className="mt-12">
-            <DeleteMyData onDeleted={() => setDeleted(true)} />
+            <DeleteMyData onDeleted={markDeleted} />
           </div>
         </Screen>
       );
@@ -227,49 +278,14 @@ export function RecapClient() {
             </Link>
           </div>
           <div className="mt-12">
-            <DeleteMyData onDeleted={() => setDeleted(true)} />
+            <DeleteMyData onDeleted={markDeleted} />
           </div>
         </Screen>
       );
   }
 }
 
-/** After the holdings-first partial: trades are still on their way. */
-function PartialEnd({ fullReady, onWatchFull }: { fullReady: boolean; onWatchFull: () => void }) {
-  return (
-    <section className="flex flex-col gap-4 pt-6">
-      <p className="flex items-center gap-2 font-mono text-xs tracking-[0.14em] text-muted uppercase">
-        {!fullReady && <span className="recap-pulse inline-block size-2 bg-green" aria-hidden />}
-        {fullReady ? "Ready" : "Still pulling your trades"}
-      </p>
-      <h2 className="font-display text-3xl leading-tight font-black tracking-tight text-balance">
-        {fullReady ? "Your full year is in." : "That was the part we could build from your holdings."}
-      </h2>
-      <p className="text-base leading-snug text-paper/75">
-        {fullReady
-          ? "Trades, top tickers, the big days of 2026 and your archetype."
-          : "Your brokerage is still sending this year's trades. This page checks on its own and will offer the full recap the moment it lands."}
-      </p>
-      {fullReady && (
-        <button type="button" onClick={onWatchFull} className="mt-2 bg-green px-5 py-4 font-display text-lg font-extrabold text-ink hover:brightness-110">
-          Watch your full year
-        </button>
-      )}
-    </section>
-  );
-}
-
-function ReadyEnd({
-  summary,
-  rebuild,
-  rebuilding,
-  onDeleted,
-}: {
-  summary: RecapSummary;
-  rebuild: () => void;
-  rebuilding: boolean;
-  onDeleted: () => void;
-}) {
+function ReadyEnd({ summary, rebuild, rebuilding, onDeleted }: { summary: RecapSummary; rebuild: () => void; rebuilding: boolean; onDeleted: () => void }) {
   const { paperAccountsExcluded: paper, accountsWithoutHistory: noHistory } = summary.notices;
   return (
     <div className="flex flex-col gap-8">

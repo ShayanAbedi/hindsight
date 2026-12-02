@@ -55,7 +55,7 @@ describe("one ETF, no trades", () => {
   });
 
   it("did nothing on the big days, held through the correction, and is Diamond Hands", () => {
-    expect(stats.nov5).toEqual({ action: "nothing", buys: 0, sells: 0, tickers: [], quiz: null });
+    expect(stats.nov5).toEqual({ action: "nothing", buys: 0, sells: 0, tickers: [], quiz: null, quizKey: { bought: false, sold: false, held: true, "not-watching": true } });
     expect(stats.nov23?.action).toBe("nothing");
     expect(stats.heldThrough).toEqual({ sells: 0, positionsHeld: 1 });
     expect(stats.archetype).toEqual({ id: "diamond-hands", name: "Diamond Hands", ticker: null });
@@ -433,7 +433,6 @@ describe("quiz receipts", () => {
       ],
       quiz: {
         "nov5-selloff": "held",
-        "nov23-rebound": "not-watching",
         "spcx-listing": "bought",
         "ant-listing": "bought",
       },
@@ -442,7 +441,7 @@ describe("quiz receipts", () => {
 
   it("compare each answer with the trades", () => {
     expect(stats.nov5?.quiz).toEqual({ said: "held", matches: false });
-    expect(stats.nov23?.quiz).toEqual({ said: "not-watching", matches: true });
+    expect(stats.nov23?.quiz).toBeNull();
     expect(stats.listings).toEqual([
       {
         symbol: "SPCX",
@@ -452,6 +451,7 @@ describe("quiz receipts", () => {
         trades: 3,
         holdsNow: true,
         quiz: { said: "bought", matches: true },
+        quizKey: { bought: true, sold: true, held: true, "not-watching": false },
       },
     ]);
   });

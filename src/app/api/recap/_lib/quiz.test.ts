@@ -3,8 +3,8 @@ import { parseQuizCookie } from "./quiz";
 
 describe("quiz cookie", () => {
   it("keeps known moments and choices only", () => {
-    const value = encodeURIComponent(JSON.stringify({ "mar-low": "bought", "nov5-selloff": "panic", other: "held" }));
-    expect(parseQuizCookie(value)).toEqual({ "mar-low": "bought" });
+    const value = encodeURIComponent(JSON.stringify({ "spcx-listing": "bought", "nov5-selloff": "panic", "mar-low": "held", other: "held" }));
+    expect(parseQuizCookie(value)).toEqual({ "spcx-listing": "bought" });
   });
 
   it("is null when missing, malformed or empty", () => {

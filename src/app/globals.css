@@ -63,14 +63,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* "Pulling your year": the one animation not on the player clock, since nothing is playing yet. */
-@keyframes recap-tape {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.recap-tape {
-  animation: recap-tape 14s linear infinite;
-}
+/* A small square that breathes while something is still on its way (the partial recap's end screen). */
 @keyframes recap-pulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
@@ -79,7 +72,6 @@ body {
   animation: recap-pulse 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .recap-tape,
   .recap-pulse {
     animation: none;
   }

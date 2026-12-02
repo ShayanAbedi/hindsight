@@ -73,8 +73,3 @@
 body:has([data-look="plate"]) {
   background: #f5f4f0;
 }
-
-/* The landing page's embedded demo sits in a plate: square corners. */
-[data-look="plate"] .plate-demo > div {
-  border-radius: 0;
-}

@@ -78,14 +78,8 @@ export type MomentId =
   | "nov23-rebound"
   | "correction-window";
 
-/** The five moments the landing quiz asks about, in order. */
-export const QUIZ_MOMENTS = [
-  "mar-low",
-  "spcx-listing",
-  "nov5-selloff",
-  "ant-listing",
-  "nov23-rebound",
-] as const satisfies readonly MomentId[];
+/** The three moments the quiz asks about, in order: the ones a slide can print a receipt for. */
+export const QUIZ_MOMENTS = ["spcx-listing", "nov5-selloff", "ant-listing"] as const satisfies readonly MomentId[];
 
 export type QuizChoice = "bought" | "sold" | "held" | "not-watching";
 export type QuizAnswers = Partial<Record<(typeof QUIZ_MOMENTS)[number], QuizChoice>>;

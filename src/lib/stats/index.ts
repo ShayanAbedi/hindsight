@@ -1,5 +1,4 @@
 import {
-  QUIZ_MOMENTS,
   RECAP_YEAR,
   SLIDE_ORDER,
   SLIDE_SECTION,
@@ -12,10 +11,8 @@ import {
   type FeesSection,
   type HeldThroughSection,
   type ListingMoment,
-  type MomentId,
   type OptionsSection,
-  type QuizChoice,
-  type QuizReceipt,
+  type QuizKey,
   type RecapInput,
   type RecapStats,
   type SlideId,
@@ -27,6 +24,7 @@ import { traderAge } from "./age";
 import { pickArchetype, type ArchetypeFacts } from "./archetype";
 import { buildCard, tradesPerMonth } from "./card";
 import { guessSection } from "./guess";
+import { stampReceipt } from "./quiz";
 import {
   awardsSection,
   clockSection,
@@ -93,10 +91,6 @@ function dominant(votes: (string | null)[]): string | null {
   const counts = new Map<string, number>();
   for (const v of votes) if (v) increment(counts, v);
   return ranked(counts)[0]?.[0] ?? null;
-}
-
-function receipt(said: QuizChoice, matches: Record<QuizChoice, boolean>): QuizReceipt {
-  return { said, matches: matches[said] };
 }
 
 /**
@@ -184,7 +178,7 @@ export function computeRecap(input: RecapInput): RecapStats {
 
   // --- Big days, listings, held-through -----------------------------------------
   const quiz = input.quiz ?? {};
-  const bigDay = (id: MomentId & (typeof QUIZ_MOMENTS)[number]): BigDaySection | null => {
+  const bigDay = (id: "nov5-selloff" | "nov23-rebound"): BigDaySection | null => {
     const date = MOMENTS[id].date;
     if (!covers(date)) return null;
     const day = trades.filter((t) => t.day === date);
@@ -193,7 +187,9 @@ export function computeRecap(input: RecapInput): RecapStats {
     if (day.length === 0 && !historyComplete) return null;
     const dayTickers = new Map<string, number>();
     for (const t of day) if (t.ticker) increment(dayTickers, t.ticker);
-    const said = quiz[id];
+    // Only Nov 5 is a quiz moment.
+    const asked = id === "nov5-selloff";
+    const quizKey: QuizKey | null = asked && historyComplete ? { bought: dayBuys > 0, sold: daySells > 0, held: day.length === 0, "not-watching": day.length === 0 } : null;
     return {
       action: dayBuys && daySells ? "both" : dayBuys ? "bought" : daySells ? "sold" : "nothing",
       buys: dayBuys,
@@ -201,15 +197,8 @@ export function computeRecap(input: RecapInput): RecapStats {
       tickers: ranked(dayTickers)
         .slice(0, 3)
         .map(([s]) => s),
-      quiz:
-        said && historyComplete
-          ? receipt(said, {
-              bought: dayBuys > 0,
-              sold: daySells > 0,
-              held: day.length === 0,
-              "not-watching": day.length === 0,
-            })
-          : null,
+      quiz: stampReceipt(asked ? quiz[id] : undefined, quizKey),
+      quizKey,
     };
   };
 
@@ -219,8 +208,9 @@ export function computeRecap(input: RecapInput): RecapStats {
     const holdsNow = view.merged.some((h) => h.symbol === symbol && h.kind !== "option");
     if (own.length === 0 && !holdsNow) continue;
     const listingDay = MOMENTS[moment].date;
-    const said = quiz[moment];
     const ownBuys = own.filter((t) => t.side === "buy").length;
+    const quizKey: QuizKey | null =
+      historyComplete && covers(listingDay) ? { bought: ownBuys > 0, sold: own.length - ownBuys > 0, held: holdsNow, "not-watching": own.length === 0 && !holdsNow } : null;
     listingMoments.push({
       symbol,
       tradedOnListingDay: own.some((t) => t.day === listingDay),
@@ -228,15 +218,8 @@ export function computeRecap(input: RecapInput): RecapStats {
       firstAction: own[0] ? (own[0].side === "buy" ? "bought" : "sold") : null,
       trades: own.length,
       holdsNow,
-      quiz:
-        said && historyComplete && covers(listingDay)
-          ? receipt(said, {
-              bought: ownBuys > 0,
-              sold: own.length - ownBuys > 0,
-              held: holdsNow,
-              "not-watching": own.length === 0 && !holdsNow,
-            })
-          : null,
+      quiz: stampReceipt(quiz[moment], quizKey),
+      quizKey,
     });
   }
 

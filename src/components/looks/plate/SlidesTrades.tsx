@@ -40,7 +40,8 @@ function pace(summary: RecapSummary): string | null {
   return every <= 1 ? "About one every market day." : `About one every ${numberWord(every)} market days.`;
 }
 
-function CalendarStrip({ year, month, counts, start, end, run, silence, at }: { year: number; month: number; counts: Map<string, number>; start: string; end: string; run: [string, string] | null; silence: [string, string] | null; at: number }) {
+/** One month of the calendar: a bar on each day with a trade, a hairline on each quiet day inside coverage. */
+function CalendarStrip({ year, month, counts, start, end, at }: { year: number; month: number; counts: Map<string, number>; start: string; end: string; at: number }) {
   const p = usePhase(at, 350);
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   return (
@@ -52,11 +53,7 @@ function CalendarStrip({ year, month, counts, start, end, run, silence, at }: { 
           const iso = `${year}-${pad(month + 1)}-${pad(i + 1)}`;
           const n = counts.get(iso) ?? 0;
           const covered = iso >= start && iso <= end;
-          const inRun = run != null && iso >= run[0] && iso <= run[1];
-          const inSilence = silence != null && iso >= silence[0] && iso <= silence[1];
-          if (n) return <span key={i} className="mx-[0.15cqw] flex-1 bg-paper" style={{ height: inRun ? "100%" : "60%" }} />;
-          // The longest silence reads as one hollow bar; any other quiet day as a hairline.
-          if (inSilence) return <span key={i} className="h-[70%] flex-1 border-y border-paper/60" />;
+          if (n) return <span key={i} className="mx-[0.15cqw] h-[70%] flex-1 bg-paper" />;
           return <span key={i} className={cx("mx-[0.15cqw] h-px flex-1", covered ? "bg-line" : "bg-transparent")} />;
         })}
       </div>
@@ -64,18 +61,15 @@ function CalendarStrip({ year, month, counts, start, end, run, silence, at }: { 
   );
 }
 
-/** The real count against the guess, the pace, the calendar of trade days, the longest run and the longest silence. */
+/** The real count against the guess, the pace and the calendar of trade days. */
 export function TradeCount({ summary, slideId }: SlideProps) {
   const tc = summary.tradeCount!;
   const yp = summary.yearPicture;
-  const streaks = summary.streaks;
   const { choice } = useGuess();
   const guessed = summary.guess && choice !== null ? summary.guess.options[choice] : null;
   const right = summary.guess != null && choice === summary.guess.answerIndex;
   const rate = pace(summary);
   const counts = new Map((yp?.days ?? []).map((d) => [d.date, d.trades]));
-  const run = streaks?.longestRun ?? null;
-  const silence = streaks?.longestSilence ?? null;
   return (
     <Frame label={`Trades · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
       <Lead>You made</Lead>
@@ -88,18 +82,18 @@ export function TradeCount({ summary, slideId }: SlideProps) {
         </Unit>
       </div>
       {guessed !== null && (
-        <Body at={1700} className="mt-[2.6cqw] text-[4cqw]">
+        <Body at={1700} className="mt-[3cqw] text-[4.6cqw]">
           You guessed {formatCount(guessed)}. {right ? <b className="font-semibold">Spot on.</b> : <b className="font-semibold">{tc.trades > guessed ? "More than you thought." : "Fewer than you thought."}</b>}
         </Body>
       )}
       {rate && (
-        <Fade at={1900} as="p" className="mt-[2.2cqw] font-display text-[6.2cqw] leading-[1.05] italic">
+        <Fade at={1900} as="p" className="mt-[2.4cqw] font-display text-[7cqw] leading-[1.05] italic">
           {rate}
         </Fade>
       )}
 
       {yp && (
-        <div className="mt-[2.6cqw] border-y border-paper bg-ink py-[0.9cqw]">
+        <div className="mt-[4cqw] border-y border-paper bg-ink py-[0.9cqw]">
           {Array.from({ length: 12 }, (_, m) => (
             <CalendarStrip
               key={m}
@@ -109,36 +103,9 @@ export function TradeCount({ summary, slideId }: SlideProps) {
               counts={counts}
               start={summary.coverage.start}
               end={summary.coverage.end}
-              run={run ? [run.start, run.end] : null}
-              silence={silence ? [silence.start, silence.end] : null}
             />
           ))}
         </div>
-      )}
-      {(run || silence) && (
-        <Fade at={2100} className="mt-[1.6cqw] flex flex-col gap-[0.7cqw] font-mono text-[2.5cqw] leading-[1.25] tracking-[0.05em] text-muted">
-          {run && (
-            <p className="flex items-center gap-[1.6cqw]">
-              <span aria-hidden className="inline-block h-[2.2cqw] w-[1cqw] bg-paper" />
-              <span>
-                <span className="text-paper">Longest run: {formatCount(run.days)} market {plural(run.days, "day")}</span>, {shortDate(run.start)} to {shortDate(run.end)}
-              </span>
-            </p>
-          )}
-          {silence && (
-            <p className="flex items-center gap-[1.6cqw]">
-              <span aria-hidden className="inline-block h-[1.6cqw] w-[3cqw] border-y border-paper/60" />
-              <span>
-                <span className="text-paper">Longest silence: {formatCount(silence.days)} {plural(silence.days, "day")}</span>, {shortDate(silence.start)} to {shortDate(silence.end)}
-              </span>
-            </p>
-          )}
-        </Fade>
-      )}
-      {tc.otherCurrencyTrades > 0 && (
-        <Fade at={2400} as="p" className="mt-[1.4cqw] text-[3.2cqw] leading-[1.35] text-muted">
-          Includes {formatCount(tc.otherCurrencyTrades)} {plural(tc.otherCurrencyTrades, "trade")} in other currencies.
-        </Fade>
       )}
 
       <Foot>
@@ -184,12 +151,11 @@ export function TickerRace({ summary, slideId }: SlideProps) {
 
   return (
     <Frame label={`Top tickers · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
-      <Lead>Your top {numberWord(n)}, month by month</Lead>
-      <Title at={200} className="mt-[2cqw] text-[9.6cqw]">
+      <Title at={100} className="text-[10.4cqw]">
         <Ticker symbol={winner} className="tracking-[-0.02em]" /> {ledAllYear ? <i>led all year.</i> : <>took the lead <i>in {monthName(since)}.</i></>}
       </Title>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-[4cqw] block w-full" role="img" aria-label={`${winner} finished first of ${n}: ${race.symbols.slice(0, n).join(", ")}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-[7cqw] block w-full" role="img" aria-label={`${winner} finished first of ${n}: ${race.symbols.slice(0, n).join(", ")}`}>
         <defs>
           <clipPath id="plate-race-clip">
             <rect x={0} y={0} width={left + (right - left) * p + 1.2} height={H} />
@@ -239,7 +205,7 @@ export function TickerRace({ summary, slideId }: SlideProps) {
   );
 }
 
-/** One ticker's year: first and last trade, buys and sells, round trips, longest gap. */
+/** One ticker's year: first and last trade, how many trades, how many round trips. */
 export function TopTicker({ summary, slideId }: SlideProps) {
   const tt = summary.topTicker!;
   const total = dayOfYear(`${summary.year}-12-31`);
@@ -266,28 +232,16 @@ export function TopTicker({ summary, slideId }: SlideProps) {
         </p>
       </div>
 
-      <div className="mt-[3cqw]">
-        <Row dense first name="Trades" at={1300}>
+      <div className="mt-[5cqw]">
+        <Row first name="Trades" at={1300}>
           <Aside>{tt.sharePct}% of all</Aside>
-          <Val dense>
+          <Val>
             <CountUp value={tt.trades} at={1300} dur={900} />
           </Val>
         </Row>
-        <Row dense name="Buys / sells" at={1500}>
-          <Val dense>
-            {formatCount(tt.buys)} / {formatCount(tt.sells)}
-          </Val>
+        <Row name="Round trips" at={1600}>
+          <Val>{formatCount(tt.roundTrips)}</Val>
         </Row>
-        <Row dense name="Round trips" at={1700}>
-          <Val dense>{formatCount(tt.roundTrips)}</Val>
-        </Row>
-        {tt.longestGapDays != null && (
-          <Row dense name="Longest gap" at={1900}>
-            <Val dense>
-              {formatCount(tt.longestGapDays)} {plural(tt.longestGapDays, "day")}
-            </Val>
-          </Row>
-        )}
       </div>
 
       <Foot>
@@ -300,7 +254,7 @@ export function TopTicker({ summary, slideId }: SlideProps) {
 /** Where a number of days sits on a ruler from one day to a year, which grows by ratio so short and long holds both show. */
 const onRuler = (days: number) => (Math.log(Math.min(366, Math.max(1, days + 1))) / Math.log(366)) * 100;
 
-/** Typical hold, fastest exit, longest hold, and the share of buys still held. */
+/** Typical hold, fastest exit and longest hold. */
 export function HoldingTime({ summary, slideId }: SlideProps) {
   const ht = summary.holdingTime!;
   // "You never sold" is a claim about absence, so it needs complete history.
@@ -325,9 +279,6 @@ export function HoldingTime({ summary, slideId }: SlideProps) {
             </Hero>
             <Unit className="mb-[-0.4cqw] text-[10cqw]">{plural(typical, "day")}.</Unit>
           </div>
-          <Body at={900} className="mt-[2.4cqw] text-[3.8cqw] text-muted">
-            The middle of {formatCount(ht.closedRoundTrips)} {plural(ht.closedRoundTrips, "buy")} you later sold.
-          </Body>
         </>
       ) : (
         <Title at={100}>{historyComplete ? <>You sold nothing <i>you bought this year.</i></> : <>No buy of this year <i>has been sold yet,</i> in the trades we can see.</>}</Title>
@@ -347,29 +298,25 @@ export function HoldingTime({ summary, slideId }: SlideProps) {
         {typical != null && <span className="absolute top-0 h-[5cqw] w-[1.1cqw] -translate-x-1/2 bg-paper" style={{ left: `${onRuler(typical)}%`, transform: `translateX(-50%) scaleY(${marks})`, transformOrigin: "bottom" }} />}
       </div>
 
-      <div className="mt-[3.4cqw]">
+      <div className="mt-[5cqw]">
         {ht.fastestExit && (
-          <Row dense first name="Fastest exit" at={1500}>
+          <Row first name="Fastest exit" at={1500}>
             <Aside>
               <Ticker symbol={ht.fastestExit.symbol} />
             </Aside>
-            <Val dense>{ht.fastestExit.days === 0 ? "same day" : `${formatCount(ht.fastestExit.days)} ${plural(ht.fastestExit.days, "day")}`}</Val>
+            <Val>{ht.fastestExit.days === 0 ? "same day" : `${formatCount(ht.fastestExit.days)} ${plural(ht.fastestExit.days, "day")}`}</Val>
           </Row>
         )}
         {ht.longestHold && (
-          <Row dense first={!ht.fastestExit} name="Longest hold" at={1700}>
+          <Row first={!ht.fastestExit} name="Longest hold" at={1700}>
             <Aside>
               <Ticker symbol={ht.longestHold.symbol} />
             </Aside>
-            <Val dense>
+            <Val>
               {formatCount(ht.longestHold.days)} {plural(ht.longestHold.days, "day")}
             </Val>
           </Row>
         )}
-        <Row dense first={!ht.fastestExit && !ht.longestHold} name="Still holding" at={1900}>
-          <Aside>of this year&apos;s buys</Aside>
-          <Val dense>{ht.stillHeldPct}%</Val>
-        </Row>
       </div>
 
       <Foot>
@@ -379,7 +326,7 @@ export function HoldingTime({ summary, slideId }: SlideProps) {
   );
 }
 
-/** Calls against puts, selling to open, and same-week expiries. */
+/** The count, calls against puts, the favourite underlying and same-week expiries. */
 export function Options({ summary, slideId }: SlideProps) {
   const o = summary.options!;
   const split = usePhase(1100, 900);
@@ -404,18 +351,19 @@ export function Options({ summary, slideId }: SlideProps) {
       </div>
 
       <Foot>
-        <Row name="Sold to open" first at={1900}>
-          <Val>{o.soldToOpenPct}%</Val>
-        </Row>
-        {o.topUnderlying && (
-          <Row name="Mostly on" at={2100}>
-            <Ticker symbol={o.topUnderlying} className="text-[5.4cqw] leading-none" />
-          </Row>
-        )}
-        {o.sameWeekExpiries > 0 && (
-          <Body at={2400} className="border-t border-line bg-ink pt-[2.2cqw] text-[3.9cqw]">
-            {capital(numberWord(o.sameWeekExpiries))} {plural(o.sameWeekExpiries, "contract")} opened and expired in the same week.
-          </Body>
+        {(o.topUnderlying || o.sameWeekExpiries > 0) && (
+          <Fade at={1900} as="p" className="border-t border-paper bg-ink pt-[2.8cqw] font-display text-[7cqw] leading-[1.08]">
+            {o.topUnderlying && (
+              <>
+                Mostly on <Ticker symbol={o.topUnderlying} className="text-[0.86em]" />.{" "}
+              </>
+            )}
+            {o.sameWeekExpiries > 0 && (
+              <i>
+                {capital(numberWord(o.sameWeekExpiries))} expired the week {o.sameWeekExpiries === 1 ? "it was" : "they were"} opened.
+              </i>
+            )}
+          </Fade>
         )}
         <div className="mt-[3cqw]">
           <SlideCard summary={summary} slideId={slideId} />

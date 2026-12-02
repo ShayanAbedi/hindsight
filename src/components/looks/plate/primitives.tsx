@@ -2,9 +2,9 @@
 
 import type { CSSProperties, ElementType, ReactNode } from "react";
 import type { RecapSummary, SlideId } from "@/lib/contracts";
-import { formatMoney } from "@/components/slides/format";
 import { CountUp } from "@/components/slides/CountUp";
-import { usePhase } from "@/components/slides/time";
+import { easeOut, usePhase, useSlideTime } from "@/components/slides/time";
+import { leadInLine, useLeadIn } from "@/components/player/leadin";
 import { CardProgress } from "./TraderCard";
 
 /**
@@ -38,20 +38,67 @@ function GridLines() {
 }
 
 /**
+ * The lead-in, set where the slide's headline will go: one short line at a
+ * time in the serif, each lifting in and out, the last in italic. It reads
+ * the player's clock, so a hold freezes it mid-line.
+ */
+function LeadInLines() {
+  const line = leadInLine(useLeadIn());
+  if (!line) return null;
+  const opacity = line.enter * (1 - line.exit);
+  const lift = (1 - line.enter) * 2.2 - line.exit * 1.4;
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center pb-[18cqw]">
+      <p
+        key={line.index}
+        className={cx("max-w-[84cqw] font-display text-[12cqw] leading-[1.02] tracking-[-0.01em] text-balance", line.last && "italic")}
+        style={{ opacity, transform: `translateY(${lift}cqw)` }}
+      >
+        {line.text}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * A slide says one thing, so its content sits in the middle of the space between the label and
+ * the foot (or the bottom, when there is no foot) rather than leaving the lower half empty.
+ */
+const CENTRED = "[&>:first-child]:mt-auto [&>:last-child:not([data-foot])]:mb-auto";
+
+/**
  * The slide: ground, grid, the entry's label, then the content. The chrome
  * sits in the top padding. With `summary` and `slideId`, the label row also
  * shows how many of the Trader Card's lines are filled so far.
+ *
+ * While the slide's lead-in plays, the label stays and the lead-in lines
+ * stand in for the content, which is held back (out of the way of taps and
+ * screen readers) until its own clock starts at zero. `top` keeps a full
+ * slide (the finale) laid out from the top instead of centred.
  */
-export function Frame({ label, children, summary, slideId }: { label: ReactNode; children: ReactNode; summary?: RecapSummary; slideId?: SlideId }) {
-  const p = usePhase(0, 400);
+export function Frame({ label, children, summary, slideId, top = false }: { label: ReactNode; children: ReactNode; summary?: RecapSummary; slideId?: SlideId; top?: boolean }) {
+  const lead = useLeadIn();
+  const time = useSlideTime();
+  const own = usePhase(0, 400);
+  // With a lead-in the label arrives with the first line; without one, with the content.
+  const labelIn = lead ? easeOut(Math.min(1, Math.max(0, lead.t / 400))) : own;
+  const waiting = lead != null && time.t < 0;
+  // Things a slide draws without a fade of their own (rules, boxes) come in softly rather than popping.
+  const arrive = lead ? easeOut(Math.min(1, Math.max(0, time.t / 260))) : 1;
   return (
     <div className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper">
       <GridLines />
-      <div className="relative flex items-center justify-between gap-[3cqw]" style={{ opacity: p }}>
+      <div className="relative flex items-center justify-between gap-[3cqw]" style={{ opacity: labelIn }}>
         <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{label}</p>
         {summary && slideId && <CardProgress summary={summary} slideId={slideId} />}
       </div>
-      <div className="relative flex min-h-0 flex-1 flex-col">{children}</div>
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <LeadInLines />
+        {/* No opacity once arrived: an opacity here would trap a slide's own controls under the player's tap surface. */}
+        <div className={cx("relative flex min-h-0 flex-1 flex-col", !top && CENTRED)} style={{ visibility: waiting ? "hidden" : undefined, opacity: arrive < 1 ? arrive : undefined }}>
+          {children}
+        </div>
+      </div>
     </div>
   );
 }
@@ -154,8 +201,8 @@ export function Fact({ children, at = 1800 }: { children: ReactNode; at?: number
 export function Row({ name, children, first, at = 0, dense = false }: { name: ReactNode; children: ReactNode; first?: boolean; at?: number; dense?: boolean }) {
   const p = usePhase(at, 450);
   return (
-    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t bg-ink", dense ? "py-[1.5cqw]" : "py-[2.1cqw]", first ? "border-paper" : "border-line")} style={{ opacity: p }}>
-      <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{name}</p>
+    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t bg-ink", dense ? "py-[1.5cqw]" : "py-[2.8cqw]", first ? "border-paper" : "border-line")} style={{ opacity: p }}>
+      <p className={cx("font-mono leading-[1.2] tracking-[0.09em] text-muted uppercase", dense ? "text-[2.7cqw]" : "text-[3.2cqw]")}>{name}</p>
       <div className="flex min-w-0 items-baseline gap-[2cqw] text-right">{children}</div>
     </div>
   );
@@ -163,55 +210,34 @@ export function Row({ name, children, first, at = 0, dense = false }: { name: Re
 
 /** A row's figure, in the serif. */
 export function Val({ children, className, dense = false }: { children: ReactNode; className?: string; dense?: boolean }) {
-  return <p className={cx("font-display leading-none tabular-nums", dense ? "text-[6.2cqw]" : "text-[7.4cqw]", className)}>{children}</p>;
+  return <p className={cx("font-display leading-none tabular-nums", dense ? "text-[6.2cqw]" : "text-[8.6cqw]", className)}>{children}</p>;
 }
 
 /** A row's secondary note beside the figure. */
 export function Aside({ children }: { children: ReactNode }) {
-  return <p className="text-[3.3cqw] leading-none text-muted">{children}</p>;
+  return <p className="text-[3.7cqw] leading-none text-muted">{children}</p>;
 }
 
 /** Everything pinned to the foot of the slide. */
 export function Foot({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("mt-auto pt-[3cqw]", className)}>{children}</div>;
-}
-
-/** A private figure in the person's currency, counting up, with its code. */
-export function Money({ amount, currency, at = 0, dur = 1200 }: { amount: number; currency: string | null; at?: number; dur?: number }) {
-  const final = formatMoney(amount, currency);
   return (
-    <span className="inline-flex items-baseline gap-[1.6cqw]">
-      <CountUp value={amount} at={at} dur={dur} format={(n) => formatMoney(n, currency).text} />
-      {final.code && <span className="font-mono text-[0.26em] font-medium tracking-[0.06em] text-muted">{final.code}</span>}
-    </span>
+    <div data-foot className={cx("mt-auto pt-[3cqw]", className)}>
+      {children}
+    </div>
   );
 }
 
-/** Marks a dollar figure as private to the person's own recap. */
-export function PrivateNote({ at = 0 }: { at?: number }) {
-  return (
-    <Fade at={at} className="inline-flex items-center gap-[1.8cqw] border border-line bg-ink px-[2.2cqw] py-[1.3cqw] font-mono text-[2.5cqw] tracking-[0.09em] text-muted uppercase">
-      <svg viewBox="0 0 12 14" className="h-[2.8cqw] w-auto fill-current" aria-hidden>
-        <path d="M6 0a4 4 0 0 0-4 4v2H1a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a4 4 0 0 0-4-4Zm-2.5 4a2.5 2.5 0 0 1 5 0v2h-5V4Z" />
-      </svg>
-      Only you see this number.
-    </Fade>
-  );
-}
-
-/** A quiz receipt: what they said, what the trades show, and whether the two agree. */
+/** A quiz receipt in one line: what they said, what the trades show, and a stamp for whether the two agree. */
 export function QuizReceipt({ said, did, matches, at = 0 }: { said: string; did: string; matches: boolean; at?: number }) {
   const stamp = usePhase(at + 600, 300);
   return (
-    <Fade at={at} className="border-t border-paper bg-ink pt-[2.2cqw]">
-      <div className="flex items-center justify-between">
-        <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">Quiz receipt</p>
-        <p className={cx("border px-[1.6cqw] py-[0.7cqw] font-mono text-[2.4cqw] leading-none font-medium tracking-[0.09em] uppercase", matches ? "border-paper bg-paper text-ink" : "border-paper text-paper")} style={{ opacity: stamp }}>
-          {matches ? "Checks out" : "Not quite"}
-        </p>
-      </div>
-      <p className="mt-[1.8cqw] text-[3.9cqw] leading-[1.3] text-muted">{said}</p>
-      <p className="mt-[0.4cqw] font-display text-[6.8cqw] leading-[1.06]">{did}</p>
+    <Fade at={at} className="flex items-center justify-between gap-[3cqw] border-t border-line bg-ink pt-[2.4cqw]">
+      <p className="text-[4.1cqw] leading-[1.3]">
+        <span className="text-muted">{said}</span> <span className="font-semibold">{did}</span>
+      </p>
+      <p className={cx("shrink-0 border border-paper px-[1.6cqw] py-[0.8cqw] font-mono text-[2.6cqw] leading-none font-medium tracking-[0.09em] uppercase", matches ? "bg-paper text-ink" : "text-paper")} style={{ opacity: stamp }}>
+        {matches ? "Checks out" : "Not quite"}
+      </p>
     </Fade>
   );
 }

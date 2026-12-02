@@ -1,13 +1,19 @@
 import type { ComponentType } from "react";
-import type { SlideId } from "@/lib/contracts";
+import type { RecapSummary, SlideId } from "@/lib/contracts";
 import type { SlideProps } from "@/components/slides/types";
 
 /** One slide of a look: what the player needs to show it. */
 export interface LookSlideDef {
   /** Short name for screen readers. */
   label: string;
-  /** ms on screen. */
+  /** ms the slide's own content is on screen, after any lead-in. */
   duration: number;
+  /**
+   * The lead-in: two or three short lines shown one at a time before the
+   * content, setting the reveal up without giving it away. Each must be true
+   * for this person. Left out, the slide opens on its content.
+   */
+  leadIn?: (summary: RecapSummary) => string[];
   Component: ComponentType<SlideProps>;
 }
 
@@ -23,6 +29,8 @@ export interface PlayerChromeProps {
   onToggle: () => void;
   onPrev: () => void;
   onNext: () => void;
+  /** True for the small player on the landing page: it carries no music control. */
+  embedded?: boolean;
 }
 
 /** A look's part of the player: every slide, and the chrome drawn over them. */

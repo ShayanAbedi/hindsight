@@ -5,20 +5,20 @@ import { MOMENTS } from "@/lib/moments";
 import { formatCount, momentText, numberWord, plural, receipt, shortDate } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
-import { Body, Fact, Fade, Foot, Frame, Hero, Lead, QuizReceipt, Ticker, Title, Unit, cx } from "./primitives";
+import { Fade, Foot, Frame, Hero, Lead, QuizReceipt, Ticker, Title, Unit, cx } from "./primitives";
 import { linesFilledBy } from "./card";
 import { SlideCard } from "./TraderCard";
 
 type DayAction = WorstDaysSection["days"][number]["action"];
 
-const ACTION_WORD: Record<DayAction, string> = { bought: "Bought", sold: "Sold", both: "Both", nothing: "Sat out", "no-data": "No data" };
+const ACTION_WORD: Record<DayAction, string> = { bought: "Bought", sold: "Sold", both: "Both", nothing: "Sat out", "no-data": "—" };
 
 /** One of the five boxes: solid for a buy, hatched for a sell, half and half for both, empty for sitting out. */
 function DayBox({ action, at }: { action: DayAction; at: number }) {
   const p = usePhase(at, 450);
   const hatch = { backgroundImage: "repeating-linear-gradient(135deg, var(--paper) 0 1px, transparent 1px 5px)" };
   return (
-    <div className={cx("relative h-[15cqw] overflow-hidden border bg-panel", action === "no-data" ? "border-dashed border-line" : "border-paper")}>
+    <div className={cx("relative h-[20cqw] overflow-hidden border bg-panel", action === "no-data" ? "border-dashed border-line" : "border-paper")}>
       {action === "bought" && <span className="absolute inset-0 origin-bottom bg-paper" style={{ transform: `scaleY(${p})` }} />}
       {action === "sold" && <span className="absolute inset-0" style={{ ...hatch, opacity: p }} />}
       {action === "both" && (
@@ -66,21 +66,17 @@ export function WorstDays({ summary, slideId }: SlideProps) {
 
       {/* With no card line and no receipt below, the days take the middle of the slide. */}
       <div className={cx(alone && "my-auto")}>
-      <div className="mt-[5cqw] flex gap-[1.8cqw]">
+      <div className="mt-[7cqw] flex gap-[1.8cqw]">
         {days.map((d, i) => (
           <div key={d.date} className="min-w-0 flex-1">
             <DayBox action={d.action} at={600 + i * 260} />
-            <Fade at={600 + i * 260} className="mt-[1.6cqw] font-mono text-[2.3cqw] leading-[1.3] tracking-[0.05em] uppercase">
-              <p>{shortDate(d.date)}</p>
-              <p className="text-muted">{ACTION_WORD[d.action]}</p>
-              <p className="text-muted">{d.movePct.toFixed(1).replace("-", "−")}%</p>
+            <Fade at={600 + i * 260} className="mt-[1.8cqw] font-mono text-[2.6cqw] leading-[1.35] tracking-[0.04em] uppercase">
+              <p className="text-muted">{shortDate(d.date)}</p>
+              <p className="font-medium">{ACTION_WORD[d.action]}</p>
             </Fade>
           </div>
         ))}
       </div>
-      <Fade at={2000} as="p" className="mt-[2.4cqw] font-mono text-[2.5cqw] leading-[1.3] text-muted">
-        The S&amp;P 500&apos;s move that day. Solid: you bought. Hatched: you sold. Empty: you sat out.
-      </Fade>
       </div>
 
       <Foot>
@@ -166,22 +162,18 @@ function ListingEntry({ listing: l, at, canClaimNoTrades, first }: { listing: Li
   if (l.trades === 0 && l.holdsNow) lines.splice(0, lines.length, "You hold it.", ...(canClaimNoTrades ? ["Never traded it."] : []));
 
   return (
-    <Fade at={at} className={cx("border-t bg-ink pt-[2.2cqw] pb-[2.6cqw]", first ? "border-paper" : "border-line")}>
+    <Fade at={at} className={cx("border-t bg-ink pt-[3cqw] pb-[3.4cqw]", first ? "border-paper" : "border-line")}>
       <div className="flex items-baseline justify-between gap-[3cqw]">
-        <Ticker symbol={l.symbol} className="text-[8.6cqw] leading-none" />
-        <p className="flex items-center gap-[2cqw] font-mono text-[2.5cqw] leading-none tracking-[0.09em] text-muted uppercase">
-          Listed {moment.date}
-          {l.tradedOnListingDay && <span className="bg-paper px-[1.4cqw] py-[0.7cqw] font-medium text-ink">Day one</span>}
-        </p>
+        <Ticker symbol={l.symbol} className="text-[10cqw] leading-none" />
+        <p className="font-mono text-[2.8cqw] leading-none tracking-[0.09em] text-muted uppercase">{moment.date}</p>
       </div>
-      <p className="mt-[1.8cqw] text-[3.9cqw] leading-[1.35]">{lines.join(" ")}</p>
-      {moment.fact && <p className="mt-[1.2cqw] font-mono text-[2.6cqw] leading-[1.4] text-muted">{moment.fact}</p>}
+      <p className="mt-[2cqw] text-[4.4cqw] leading-[1.3]">{lines.join(" ")}</p>
       {quiz && (
-        <div className="mt-[1.8cqw] flex items-center justify-between gap-[3cqw]">
-          <p className="text-[3.5cqw] leading-[1.3]">
+        <div className="mt-[2cqw] flex items-center justify-between gap-[3cqw]">
+          <p className="text-[3.9cqw] leading-[1.3]">
             <span className="text-muted">{quiz.said}</span> <span className="font-semibold">{quiz.did}</span>
           </p>
-          <p className={cx("shrink-0 border border-paper px-[1.4cqw] py-[0.6cqw] font-mono text-[2.3cqw] leading-none font-medium tracking-[0.09em] uppercase", quiz.matches ? "bg-paper text-ink" : "text-paper")} style={{ opacity: stamp }}>
+          <p className={cx("shrink-0 border border-paper px-[1.6cqw] py-[0.8cqw] font-mono text-[2.6cqw] leading-none font-medium tracking-[0.09em] uppercase", quiz.matches ? "bg-paper text-ink" : "text-paper")} style={{ opacity: stamp }}>
             {quiz.matches ? "Checks out" : "Not quite"}
           </p>
         </div>
@@ -204,7 +196,6 @@ function weekdays(start: string, end: string): number {
 
 /** Zero sells through the autumn window. Doing nothing is the result. */
 export function HeldThrough({ summary, slideId }: SlideProps) {
-  const ht = summary.heldThrough!;
   const window = MOMENTS["correction-window"];
   const moment = momentText(window);
   const range = `${moment.date} – ${moment.endDate ?? ""}`;
@@ -221,12 +212,9 @@ export function HeldThrough({ summary, slideId }: SlideProps) {
           things.
         </Unit>
       </div>
-      <Body at={1000} className="mt-[3.4cqw] text-[4.2cqw]">
-        {ht.positionsHeld === 1 ? "You held your position through every one of those days." : `You held all ${formatCount(ht.positionsHeld)} positions through every one of those days.`}
-      </Body>
 
       {/* One box a weekday across the window, every one of them empty, on one unbroken line. */}
-      <div aria-hidden className="mt-[5cqw]">
+      <div aria-hidden className="mt-[7cqw]">
         <div className="flex gap-[0.5cqw]">
           {Array.from({ length: days }, (_, i) => (
             <span key={i} className="h-[2.4cqw] flex-1 border border-paper/45" style={{ opacity: draw * days > i ? 1 : 0 }} />
@@ -240,14 +228,9 @@ export function HeldThrough({ summary, slideId }: SlideProps) {
         </p>
       </div>
 
-      <Fade at={1900} as="p" className="mt-[4cqw] font-display text-[6.4cqw] leading-[1.08]">
+      <Fade at={1900} as="p" className="mt-[6cqw] font-display text-[7.6cqw] leading-[1.06]">
         Doing nothing was the hard part. <i>You did it.</i>
       </Fade>
-      {moment.fact && (
-        <div className="mt-[2cqw]">
-          <Fact at={2300}>{moment.fact}</Fact>
-        </div>
-      )}
 
       <Foot>
         <SlideCard summary={summary} slideId={slideId} at={2600} />

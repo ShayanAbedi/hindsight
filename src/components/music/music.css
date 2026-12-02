@@ -1,0 +1,51 @@
+/* The three bars beside the track name. They move only while sound is playing.
+   Plain global classes with a prefix: this project runs every .css file through the Tailwind
+   loader as global CSS, so CSS modules export no class names. */
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0.14em;
+  height: 0.95em;
+}
+
+.music-bars > span {
+  width: 0.16em;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.28);
+}
+
+.music-bars-playing > span {
+  animation: music-bar-move 900ms ease-in-out infinite alternate;
+}
+.music-bars-playing > span:nth-child(2) {
+  animation-duration: 640ms;
+  animation-delay: -200ms;
+}
+.music-bars-playing > span:nth-child(3) {
+  animation-duration: 780ms;
+  animation-delay: -420ms;
+}
+
+@keyframes music-bar-move {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-bars-playing > span {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+  .music-bars-playing > span:nth-child(2) {
+    transform: scaleY(1);
+  }
+  .music-bars-playing > span:nth-child(3) {
+    transform: scaleY(0.5);
+  }
+}

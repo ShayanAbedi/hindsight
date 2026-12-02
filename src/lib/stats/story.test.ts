@@ -127,6 +127,7 @@ describe("a small complete trading year", () => {
       satOut: 2,
       asOf: "2026-11-27",
       quiz: { said: "sold", matches: false },
+      quizKey: { bought: true, sold: false, held: false, "not-watching": false },
     });
   });
 

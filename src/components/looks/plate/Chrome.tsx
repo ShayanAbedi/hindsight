@@ -1,10 +1,15 @@
 "use client";
 
 import type { PlayerChromeProps } from "@/components/looks/types";
+import { MusicToggle } from "@/components/music";
 import { two } from "./primitives";
 
-/** The Plate Index chrome: hairline progress segments, the entry number and a boxed pause key. */
-export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev, onNext }: PlayerChromeProps) {
+/**
+ * The Plate Index chrome: hairline progress segments, the entry number, the
+ * music key (full-screen player only) and a boxed pause key. The keys sit
+ * above the player's tap surface, so a tap on one never moves the story.
+ */
+export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev, onNext, embedded = false }: PlayerChromeProps) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[7cqw] pt-[max(3.6cqw,env(safe-area-inset-top))] text-paper">
       <div className="flex gap-[0.8cqw]" aria-hidden>
@@ -18,13 +23,14 @@ export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev,
         <p className="font-mono text-[2.8cqw] leading-none tracking-[0.09em] uppercase">
           No. {two(index + 1)} <span className="text-muted">/ {two(slides.length)}</span>
         </p>
-        <div className="pointer-events-auto flex items-center gap-[2.4cqw]">
+        <div className="pointer-events-auto flex items-center gap-[1.8cqw]">
           <button type="button" className="sr-only focus:not-sr-only" onClick={onPrev}>
             Previous
           </button>
           <button type="button" className="sr-only focus:not-sr-only" onClick={onNext}>
             Next
           </button>
+          {!embedded && <MusicToggle />}
           <button
             type="button"
             onClick={onToggle}

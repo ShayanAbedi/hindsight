@@ -8,7 +8,8 @@ import { LOOK_PLAYERS } from "@/components/looks/player";
 import { playableSlides } from "@/components/slides/format";
 import { SlideTimeProvider } from "@/components/slides/time";
 import { GuessProvider, type GuessState } from "./guess";
-import { clockReducer, createClock, isPlaying, slideProgress, type ClockEvent } from "./clock";
+import { clockReducer, createClock, isPlaying, leadOf, slideProgress, type ClockEvent } from "./clock";
+import { LEAD_LINE_MS, LeadInProvider, leadInMs, type LeadInState } from "./leadin";
 import { useReducedMotion } from "./useReducedMotion";
 
 export interface RecapPlayerProps {
@@ -32,11 +33,14 @@ export interface RecapPlayerProps {
 /** A press shorter than this is a tap (move); longer is a hold (pause only). */
 const TAP_MS = 250;
 const TAP_SLOP_PX = 12;
+/** How long a tapped guess stays on screen before the story moves on. */
+const GUESS_ADVANCE_MS = 550;
 
 /**
  * SEAM (owned by the player area). The stories player: segmented progress
  * bars, tap right or left to move, hold to pause, arrows, space and escape.
- * One clock (`./clock`) drives every moving part.
+ * Each slide opens with its lead-in (`./leadin`); a tap forward during one
+ * cuts to the reveal. One clock (`./clock`) drives every moving part.
  */
 export function RecapPlayer({ summary, demo = false, onFinish, endScreen, variant = "fullscreen", loop }: RecapPlayerProps) {
   const embedded = variant === "embedded";
@@ -46,27 +50,54 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   const lookPlayer = LOOK_PLAYERS[useLook()];
   const defOf = (slide: SlideId) => lookPlayer.slides[slide];
   const Chrome = lookPlayer.Chrome;
-  const durations = useMemo(() => slides.map((slide) => lookPlayer.slides[slide].duration), [slides, lookPlayer]);
-  const [clock, dispatch] = useReducer(clockReducer, durations, createClock);
   const reduced = useReducedMotion();
+  // Each slide's lead-in lines. Reduced motion skips them: the slide opens on its content.
+  const leadLines = useMemo(
+    () => slides.map((slide) => (reduced ? [] : (lookPlayer.slides[slide].leadIn?.(summary) ?? []).filter(Boolean))),
+    [slides, lookPlayer, summary, reduced],
+  );
+  // A slide's time on screen is its lead-in plus its own content.
+  const timing = useMemo(() => {
+    const leads = leadLines.map(leadInMs);
+    return { leads, durations: slides.map((slide, i) => leads[i] + lookPlayer.slides[slide].duration) };
+  }, [slides, lookPlayer, leadLines]);
+  const [clock, dispatch] = useReducer(clockReducer, timing, (t) => createClock(t.durations, t.leads));
   const rootRef = useRef<HTMLDivElement>(null);
   const playing = isPlaying(clock);
 
-  // A new summary (a rebuild, or the full recap replacing the partial) starts from the top.
-  const durationsKey = durations.join(",");
+  // A new summary (a rebuild) starts from the top.
+  const durationsKey = `${timing.durations.join(",")}|${timing.leads.join(",")}`;
   const lastKey = useRef(durationsKey);
 
   // The guess made on the opener, kept for this playthrough of this summary.
   const [guess, setGuess] = useState<{ choice: number; of: string } | null>(null);
+  // A guess is an answer, so the story moves on by itself: a beat to see the choice land, then the next slide.
+  const clockRef = useRef(clock);
+  useEffect(() => {
+    clockRef.current = clock;
+  });
+  const afterGuess = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(afterGuess.current), []);
   const guessState = useMemo<GuessState>(
-    () => ({ choice: guess && guess.of === durationsKey ? guess.choice : null, choose: (choice) => setGuess({ choice, of: durationsKey }) }),
+    () => ({
+      choice: guess && guess.of === durationsKey ? guess.choice : null,
+      choose: (choice) => {
+        setGuess({ choice, of: durationsKey });
+        const from = clockRef.current.index;
+        clearTimeout(afterGuess.current);
+        afterGuess.current = setTimeout(() => {
+          // Not if the person has already moved on, or back.
+          if (clockRef.current.index === from && !clockRef.current.finished) dispatch({ type: "next" });
+        }, GUESS_ADVANCE_MS);
+      },
+    }),
     [guess, durationsKey],
   );
   useEffect(() => {
     if (lastKey.current === durationsKey) return;
     lastKey.current = durationsKey;
-    dispatch({ type: "reset", durations });
-  }, [durationsKey, durations]);
+    dispatch({ type: "reset", durations: timing.durations, leads: timing.leads });
+  }, [durationsKey, timing]);
 
   // The one clock: animation-frame deltas, capped so a stalled frame cannot skip a slide.
   // The cap is half a second so a browser that throttles frames (in-app browsers under load,
@@ -177,6 +208,10 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
   const id = slides[clock.index] ?? "finale";
   const def = defOf(id);
   const Slide = def.Component;
+  // The slide's content reads a clock that starts when its lead-in ends, so its own timings never move.
+  const lead = leadOf(clock);
+  const lines = leadLines[clock.index] ?? [];
+  const leadIn: LeadInState | null = lead > 0 && lines.length > 0 ? { lines, t: clock.elapsed, lineMs: LEAD_LINE_MS, total: lead } : null;
   const userPaused = clock.pausedBy.includes("user");
   const showEnd = clock.finished && !looping;
 
@@ -187,12 +222,14 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
       aria-roledescription="recap"
       aria-label={`${APP.name}: slide ${clock.index + 1} of ${slides.length}, ${def.label}`}
     >
-      <SlideTimeProvider value={{ t: clock.elapsed, reduced, duration: def.duration }}>
-        <div key={`${id}-${clock.index}`} className="absolute inset-0" aria-live="polite">
-          <GuessProvider value={guessState}>
-            <Slide summary={summary} demo={demo} slideId={id} />
-          </GuessProvider>
-        </div>
+      <SlideTimeProvider value={{ t: clock.elapsed - lead, reduced, duration: def.duration }}>
+        <LeadInProvider value={leadIn}>
+          <div key={`${id}-${clock.index}`} className="absolute inset-0" aria-live="polite">
+            <GuessProvider value={guessState}>
+              <Slide summary={summary} demo={demo} slideId={id} />
+            </GuessProvider>
+          </div>
+        </LeadInProvider>
       </SlideTimeProvider>
 
       {/* Tap and hold surface, under the controls. */}
@@ -215,6 +252,7 @@ export function RecapPlayer({ summary, demo = false, onFinish, endScreen, varian
         onToggle={() => dispatch({ type: "toggle", reason: "user" })}
         onPrev={() => dispatch({ type: "prev" })}
         onNext={() => dispatch({ type: "next" })}
+        embedded={embedded}
       />
 
       {showEnd && (
