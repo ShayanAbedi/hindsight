@@ -60,6 +60,17 @@ describe("handoff URLs", () => {
     expect(handoffUrl("https://example.com", "ig")).toBe("https://example.com/?ref=ig&from=inapp#connect");
   });
 
+  it("carries a challenge through the step and lands back on the challenge page", () => {
+    expect(openStepHref("ig", "9b91b2768d23")).toBe("/open?ref=ig&vs=9b91b2768d23");
+    expect(openStepHref(null, "9b91b2768d23")).toBe("/open?vs=9b91b2768d23");
+    expect(handoffUrl("https://example.com", "ig", "9b91b2768d23")).toBe("https://example.com/vs/9b91b2768d23?ref=ig&from=inapp");
+  });
+
+  it("drops a challenger id that is not a card id", () => {
+    expect(openStepHref("ig", "../admin")).toBe("/open?ref=ig");
+    expect(handoffUrl("https://example.com", null, "a b")).toBe("https://example.com/?from=inapp#connect");
+  });
+
   it("builds an Android intent with a fallback", () => {
     const intent = androidIntentUrl("https://example.com/?ref=ig&from=inapp#connect");
     expect(intent).toMatch(/^intent:\/\/example\.com\/\?ref=ig&from=inapp#Intent;scheme=https;/);

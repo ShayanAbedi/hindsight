@@ -20,10 +20,11 @@ export function OpenInBrowser() {
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
 
   useEffect(() => {
-    const ref = normalizeRef(new URLSearchParams(window.location.search).get("ref"));
+    const params = new URLSearchParams(window.location.search);
+    const ref = normalizeRef(params.get("ref"));
     // Reading the user agent and origin only works after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHandoff({ ctx: detectInAppBrowser(navigator.userAgent), url: handoffUrl(window.location.origin, ref) });
+    setHandoff({ ctx: detectInAppBrowser(navigator.userAgent), url: handoffUrl(window.location.origin, ref, params.get("vs")) });
   }, []);
 
   async function copyLink() {

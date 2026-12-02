@@ -45,16 +45,29 @@ export function androidIntentUrl(url: string): string {
   return `intent://${rest}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
 }
 
-/** The `/open` step URL, carrying the channel. */
-export function openStepHref(ref: string | null): string {
-  return ref ? `/open?ref=${encodeURIComponent(ref)}` : "/open";
+/** A public Share Card id, as carried through the in-app browser step. */
+const CARD_ID = /^[A-Za-z0-9_-]{6,64}$/;
+
+/** The `/open` step URL, carrying the channel and, for someone taking up a challenge, the challenger's card id. */
+export function openStepHref(ref: string | null, vs: string | null = null): string {
+  const params = new URLSearchParams();
+  if (ref) params.set("ref", ref);
+  if (vs && CARD_ID.test(vs)) params.set("vs", vs);
+  const query = params.toString();
+  return query ? `/open?${query}` : "/open";
 }
 
-/** Where the person lands in their real browser: the landing page with their channel, scrolled to connect. */
-export function handoffUrl(origin: string, ref: string | null): string {
-  const url = new URL("/", origin);
+/**
+ * Where the person lands in their real browser: the landing page with their
+ * channel, scrolled to connect. Cookies do not follow them out of an in-app
+ * browser, so someone taking up a challenge lands back on the challenge page,
+ * where pressing connect remembers the challenger again.
+ */
+export function handoffUrl(origin: string, ref: string | null, vs: string | null = null): string {
+  const challenged = vs !== null && CARD_ID.test(vs);
+  const url = new URL(challenged ? `/vs/${vs}` : "/", origin);
   if (ref) url.searchParams.set("ref", ref);
   url.searchParams.set("from", "inapp");
-  url.hash = "connect";
+  if (!challenged) url.hash = "connect";
   return url.toString();
 }
