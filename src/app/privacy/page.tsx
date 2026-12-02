@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DeleteNotice } from "@/components/landing/DeleteNotice";
+import { Logo } from "@/components/brand/Logo";
 import { APP } from "@/lib/config";
 import { ROUTES } from "@/lib/contracts";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-5 pb-16 pt-6">
-      <Link href={ROUTES.home} className="font-display text-sm font-black tracking-tight text-paper/70">
-        {APP.name}
+      <Link href={ROUTES.home} aria-label={`${APP.name}, home`}>
+        <Logo className="text-[1.45rem]" />
       </Link>
       <h1 className="mt-10 font-display text-5xl font-black leading-none tracking-tight">Privacy</h1>
       <p className="mt-4 text-sm text-muted">
@@ -67,8 +68,9 @@ export default function PrivacyPage() {
             transactions, account numbers or your brokerage&apos;s name. It is deleted after 7 days.
           </li>
           <li>
-            <strong>A share card</strong>, only if you make a share link. It holds what the card shows and is kept
-            until you delete it.
+            <strong>A share card</strong>, only if you make a share link. It holds what the card shows, the style
+            you picked and, only if you type one, the name you want on it. No dollar amounts. It is public to anyone
+            with the link, including a friend you challenge, and is kept until you delete it.
           </li>
           <li>
             <strong>One anonymous row for ranking</strong>: the six scores on your Trader Card and your recap&apos;s
@@ -79,8 +81,13 @@ export default function PrivacyPage() {
             to remove it.
           </li>
           <li>
-            <strong>Two small cookies</strong>: your quiz answers (7 days) and the link you arrived from (until you
-            close your browser).
+            <strong>Three small cookies</strong>: your quiz answers (7 days), the link you arrived from (until you
+            close your browser) and, if a friend challenged you, which card you were asked to beat (7 days, removed
+            once you see the result).
+          </li>
+          <li>
+            <strong>Your music choice</strong>, kept in your browser only, so the recap remembers whether you picked a
+            track or turned it off.
           </li>
         </ul>
       </Section>
@@ -88,7 +95,8 @@ export default function PrivacyPage() {
       <Section title="Who else is involved">
         <ul className="flex flex-col gap-3">
           <li>
-            <strong>SnapTrade</strong> connects to your brokerage and provides the read-only data.
+            <strong>SnapTrade</strong> connects to your brokerage and provides the read-only data. The &ldquo;Powered by
+            SnapTrade&rdquo; badge on the home page is an image loaded from SnapTrade&apos;s site.
           </li>
           <li>
             <strong>Anthropic</strong> writes the one-line roast at the end. It is sent counts, percentages, month

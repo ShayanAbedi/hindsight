@@ -4,17 +4,19 @@ import type { ShareFont } from "../index";
 
 /**
  * The font files the Plate Index share images are drawn with: Instrument
- * Serif, Inter Tight and IBM Plex Mono, all under the SIL Open Font License
+ * Serif (upright, and italic for the wordmark), Inter Tight and IBM Plex Mono, all under the SIL Open Font License
  * (the licence texts sit next to the files). Static instances, because the
  * renderer cannot read variable fonts. Each path is a literal so the bundler
  * ships exactly these files.
  */
 export const PLATE_FONT_FILES = {
-  serif: { family: "Instrument Serif", weight: 400, load: () => readFileSync(new URL("./InstrumentSerif-Regular.ttf", import.meta.url)) },
-  sans: { family: "Inter Tight", weight: 400, load: () => readFileSync(new URL("./InterTight-Regular.ttf", import.meta.url)) },
-  "sans-semibold": { family: "Inter Tight", weight: 600, load: () => readFileSync(new URL("./InterTight-SemiBold.ttf", import.meta.url)) },
-  mono: { family: "IBM Plex Mono", weight: 400, load: () => readFileSync(new URL("./IBMPlexMono-Regular.ttf", import.meta.url)) },
-  "mono-medium": { family: "IBM Plex Mono", weight: 500, load: () => readFileSync(new URL("./IBMPlexMono-Medium.ttf", import.meta.url)) },
+  serif: { family: "Instrument Serif", weight: 400, style: "normal", load: () => readFileSync(new URL("./InstrumentSerif-Regular.ttf", import.meta.url)) },
+  /** The wordmark only. */
+  "serif-italic": { family: "Instrument Serif", weight: 400, style: "italic", load: () => readFileSync(new URL("./InstrumentSerif-Italic.ttf", import.meta.url)) },
+  sans: { family: "Inter Tight", weight: 400, style: "normal", load: () => readFileSync(new URL("./InterTight-Regular.ttf", import.meta.url)) },
+  "sans-semibold": { family: "Inter Tight", weight: 600, style: "normal", load: () => readFileSync(new URL("./InterTight-SemiBold.ttf", import.meta.url)) },
+  mono: { family: "IBM Plex Mono", weight: 400, style: "normal", load: () => readFileSync(new URL("./IBMPlexMono-Regular.ttf", import.meta.url)) },
+  "mono-medium": { family: "IBM Plex Mono", weight: 500, style: "normal", load: () => readFileSync(new URL("./IBMPlexMono-Medium.ttf", import.meta.url)) },
 } as const;
 
 export type PlateFace = keyof typeof PLATE_FONT_FILES;
@@ -48,7 +50,7 @@ export function plateFonts(): ShareFont[] {
     return {
       name: PLATE_FONT_FILES[face].family,
       weight: PLATE_FONT_FILES[face].weight,
-      style: "normal" as const,
+      style: PLATE_FONT_FILES[face].style,
       data: buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer,
     };
   });
