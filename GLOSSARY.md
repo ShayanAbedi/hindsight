@@ -1,6 +1,6 @@
-# Portfolio Recap
+# Hindsight
 
-Turns a person's 2026 brokerage activity into a short, shareable, story-style recap. The app name is a placeholder.
+Turns a person's 2026 brokerage activity into a short, shareable, story-style recap.
 
 ## Language
 
@@ -72,6 +72,10 @@ _Avoid_: Quiet year, fallback recap
 One screen of a recap. A slide is shown only when it applies to the person.
 _Avoid_: Card, page, story
 
+**Lead-in**:
+The two or three short lines a slide shows one at a time before its content, setting the reveal (the moment the content appears) up without giving it away.
+_Avoid_: Intro, teaser, drum roll, beat
+
 **Trader Card**:
 The six scored lines a recap builds, one slide at a time, and shows complete at the finale.
 _Avoid_: Stat sheet, player card, profile, the piece
@@ -114,7 +118,7 @@ _Avoid_: Event, milestone
 A slide's comparison of what a person answered in the quiz with what their trades show.
 
 **Private figure**:
-A dollar amount in a recap. Visible to the person, left off the share card unless they opt in.
+A dollar amount in a recap. It stays in the person's own summary: no slide and no share card design shows one.
 
 ### Sharing and growth
 
@@ -125,8 +129,31 @@ _Avoid_: Share image (an image is a rendering of the card), post
 **Share link**:
 The public page showing one share card and "Make yours".
 
+**Design**:
+One of the four layouts a share card can be drawn in: Plate, Poster, Index, Slip. The card's content is the same in each.
+_Avoid_: Style, template, theme
+
+**Palette**:
+One of the five colourings a design can take: Paper, Ink, Blue, Moss, Ochre.
+_Avoid_: Theme, colourway. Not a Look: a look styles the whole app, a palette only a share card.
+
+**Card name**:
+The optional name a person types to appear on their share card and in a head to head. A card without one goes by its archetype.
+_Avoid_: Username, handle
+
+**Head to head**:
+Two share cards compared score by score; the higher score takes each line and the card with more lines takes it.
+_Avoid_: Battle, match. `versus` is the code's word for it.
+
+**Challenge link**:
+The page that asks a visitor to beat one share card by making their own.
+_Avoid_: Invite, referral
+
+**Tally**:
+Lines won by each side of a head to head, such as "4–2". Draws count for neither.
+
 **Quiz**:
-The five-question "How did you play 2026?" on the landing page, answered before connecting.
+The three questions "Call your shots first." asks on the loading screen when a recap takes longer than the loading steps to build. Optional; answered from memory before the recap plays.
 _Avoid_: Teaser, survey
 
 **Demo**:
