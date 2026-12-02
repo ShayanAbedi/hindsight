@@ -24,7 +24,7 @@ Work inside your area's paths. When you need something from another area, call i
 
 | Area | Owns |
 |---|---|
-| data | `src/lib/snaptrade/`, `src/lib/session/`, `src/lib/store/`, `src/app/api/auth/`, `src/app/api/recap/`, `src/app/api/session/`, `supabase/` |
+| data | `src/lib/snaptrade/`, `src/lib/session/`, `src/lib/store/`, `src/app/api/auth/`, `src/app/api/recap/`, `src/app/api/session/`, `supabase/`, `neon/` |
 | stats | `src/lib/stats/`, `src/lib/moments/`, `src/lib/demo/` |
 | look | `src/components/looks/plate/` (every slide, the Trader Card, the chrome, the landing page), `src/lib/share/looks/plate*` (share images) |
 | player | `src/components/player/`, `src/components/slides/` (clock, copy helpers), `src/app/recap/`, `src/app/demo/`, `src/app/globals.css` |
