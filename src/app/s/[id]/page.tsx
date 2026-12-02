@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const card = await getCard(id);
   if (!card) {
-    return { title: `Not found · ${APP.name}`, robots: { index: false, follow: false } };
+    return { title: { absolute: `Not found · ${APP.name}` }, robots: { index: false, follow: false } };
   }
 
   const title = `${card.archetype.name} · my 2026 on ${APP.name}`;
@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
   return {
     metadataBase: new URL(APP.url),
-    title,
+    // Absolute: the root layout's template would add the app name a second time.
+    title: { absolute: title },
     description,
     // A person's card is for the people they send it to, not for search results.
     robots: { index: false, follow: true },
@@ -50,19 +51,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function SharePage({ params }: Props) {
   return (
-    <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-6 px-4 py-6">
-      <Suspense fallback={<div className="aspect-[9/16] h-[calc(100svh-8rem)] max-w-full rounded-2xl bg-panel" />}>
+    <main className="flex min-h-svh flex-1 flex-col items-center justify-center gap-5 px-4 py-6">
+      <Suspense fallback={<div className="aspect-[9/16] h-[calc(100svh-11rem)] max-w-full bg-panel" />}>
         <SharedCard params={params} />
       </Suspense>
-      <Link
-        href={MAKE_YOURS_HREF}
-        className="rounded-full bg-green px-8 py-4 font-display text-lg font-black uppercase tracking-wide text-ink transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
-      >
-        Make yours
-      </Link>
     </main>
   );
 }
+
+const LINK = "font-mono text-[0.72rem] tracking-[0.09em] uppercase underline decoration-line underline-offset-[5px] hover:decoration-paper";
 
 async function SharedCard({ params }: Props) {
   const { id } = await params;
@@ -73,20 +70,39 @@ async function SharedCard({ params }: Props) {
         <p className="font-mono text-sm uppercase tracking-widest text-muted">Not found</p>
         <h1 className="font-display text-3xl font-black">This card isn&apos;t here anymore.</h1>
         <p className="text-muted">It may have been deleted by the person who made it.</p>
+        <Link href={MAKE_YOURS_HREF} className={`mt-3 ${LINK}`}>
+          Make yours →
+        </Link>
       </div>
     );
   }
 
   const alt = `${card.archetype.name}: ${card.roast}`;
   return (
-    <picture>
-      {/* Wide screens get the square, phones the story. Both are the same card. */}
-      <source media="(min-aspect-ratio: 1/1)" srcSet={shareImageUrl(card, "square")} />
-      <img
-        src={shareImageUrl(card, "story")}
-        alt={alt}
-        className="h-auto max-h-[calc(100svh-8rem)] w-auto max-w-full rounded-2xl border border-line shadow-2xl shadow-black/60"
-      />
-    </picture>
+    <>
+      {card.name && (
+        <p className="font-mono text-[0.72rem] tracking-[0.09em] text-muted uppercase">
+          {card.name} · 2026
+        </p>
+      )}
+      <picture>
+        {/* Wide screens get the square, phones the story. Both are the same card. */}
+        <source media="(min-aspect-ratio: 1/1)" srcSet={shareImageUrl(card, "square")} />
+        <img src={shareImageUrl(card, "story")} alt={alt} className="h-auto max-h-[calc(100svh-11rem)] w-auto max-w-full border border-line" />
+      </picture>
+      <div className="flex w-full max-w-sm flex-col items-center gap-4">
+        <Link
+          href={MAKE_YOURS_HREF}
+          className="flex min-h-14 w-full items-center justify-center rounded-full bg-green px-8 font-display text-lg font-black text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+        >
+          Make yours
+        </Link>
+        {card.card && (
+          <Link href={ROUTES.vs(card.id)} className={LINK}>
+            Can you beat this card? →
+          </Link>
+        )}
+      </div>
+    </>
   );
 }

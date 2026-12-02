@@ -11,7 +11,7 @@ import { plateMetrics, type PlateFace } from "./fonts";
  * tickers and the rank or recap number. It never draws a dollar amount.
  */
 
-interface TextBox {
+export interface TextBox {
   maxWidth: number;
   maxLines: number;
   maxSize: number;
@@ -137,14 +137,14 @@ export interface PlateLayout {
   address: string;
 }
 
-function block(face: PlateFace, text: string, box: TextBox, letterSpacing = 0): TextBlock {
+export function block(face: PlateFace, text: string, box: TextBox, letterSpacing = 0): TextBlock {
   const metrics = plateMetrics(face);
   const fit = fitText({ text: drawable(text, metrics), metrics, letterSpacing, ...box });
   return { face, lines: fit.lines, fontSize: fit.fontSize };
 }
 
 /** The roast is never cut: when it will not fit at the smallest size, it takes the lines it needs. */
-function roastBlock(text: string, box: TextBox): TextBlock {
+export function roastBlock(text: string, box: TextBox): TextBlock {
   const fitted = block("sans", text, box);
   if (fitted.lines.join(" ") === drawable(text, plateMetrics("sans"))) return fitted;
   return block("sans", text, { ...box, maxLines: 40, maxSize: box.minSize });

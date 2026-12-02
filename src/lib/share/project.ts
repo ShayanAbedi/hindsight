@@ -1,4 +1,4 @@
-import type { Coverage, RecapSummary, ShareCardDraft } from "@/lib/contracts";
+import type { Coverage, RecapSummary, ShareCardDraft, ShareDesign, SharePalette } from "@/lib/contracts";
 import type { LookId } from "@/lib/look";
 
 export const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
@@ -17,8 +17,19 @@ export function coverageLabel(coverage: Coverage): string | null {
  * spread, and the dollars block is built only when the person opted in.
  * Fees never reach a card. The Trader Card, trader age and rank are counts,
  * scores and facts only; a summary without them gives a card without them.
+ * The design, the palette and the name are the person's own choices for the
+ * card, not anything from the summary.
  */
-export function toShareCard(summary: RecapSummary, { showDollars, look }: { showDollars: boolean; look?: LookId }): ShareCardDraft {
+export interface ShareCardOptions {
+  showDollars: boolean;
+  look?: LookId;
+  design?: ShareDesign;
+  palette?: SharePalette;
+  /** Already validated (`cleanShareName`). */
+  name?: string | null;
+}
+
+export function toShareCard(summary: RecapSummary, { showDollars, look, design, palette, name }: ShareCardOptions): ShareCardDraft {
   const traded = summary.topTickers?.map((t) => t.symbol) ?? [];
   const held = summary.holdings?.top.map((t) => t.symbol) ?? [];
   const tickers = (summary.mode === "trades" && traded.length > 0 ? traded : held).slice(0, 3);
@@ -43,6 +54,9 @@ export function toShareCard(summary: RecapSummary, { showDollars, look }: { show
       ? { rank: { number: summary.rank.number, of: summary.rank.of, standout: summary.rank.standout ? { score: summary.rank.standout.score, topPct: summary.rank.standout.topPct } : null } }
       : {}),
     ...(look ? { look } : {}),
+    ...(design ? { design } : {}),
+    ...(palette ? { palette } : {}),
+    ...(name ? { name } : {}),
     dollars: showDollars ? dollarsOf(summary) : null,
   };
 }

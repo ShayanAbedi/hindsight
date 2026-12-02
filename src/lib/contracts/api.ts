@@ -1,4 +1,4 @@
-import type { ShareCard, ShareImageSize } from "./share";
+import type { ShareCard, ShareDesign, ShareImageSize, SharePalette } from "./share";
 import type { RecapSummary } from "./summary";
 
 /** Every route in the app. Each area owns the routes listed under it in AGENTS.md. */
@@ -10,6 +10,12 @@ export const ROUTES = {
   /** In-app browser step shown before connecting. */
   openInBrowser: "/open",
   share: (id: string) => `/s/${id}`,
+  /** The challenge page for one card: "Can you beat this?" */
+  vs: (id: string) => `/vs/${id}`,
+  /** Two cards head to head. `a` is the challenger, `b` the person who answered. */
+  vsResult: (a: string, b: string) => `/vs/${a}/${b}`,
+  /** GET. The head-to-head link-preview image. */
+  vsImage: (a: string, b: string) => `/vs/${a}/${b}/image`,
   api: {
     /** GET. Starts OAuth; redirects to SnapTrade. */
     authStart: "/api/auth/start",
@@ -38,6 +44,11 @@ export type RecapResponse =
 
 export interface ShareRequest {
   showDollars: boolean;
+  /** The design and palette the public image is drawn in. Left out, the card keeps the ones it has. */
+  design?: ShareDesign;
+  palette?: SharePalette;
+  /** The optional name on the card. An empty string removes it; left out, the card keeps the one it has. */
+  name?: string;
 }
 
 export interface ShareResponse {
@@ -51,8 +62,10 @@ export const COOKIES = {
   session: "pr_session",
   /** Channel from `?ref=`, kept for the session. */
   ref: "pr_ref",
-  /** JSON `QuizAnswers` from the landing quiz. */
+  /** JSON `QuizAnswers` from the quiz on the loading screen. */
   quiz: "pr_quiz",
+  /** The public id of the Share Card this browser was challenged by on /vs. Not httpOnly: the end panel reads it. */
+  vs: "pr_vs",
 } as const;
 
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -66,6 +79,10 @@ export const FUNNEL_EVENTS = [
   "real_account_present",
   "recap_finished",
   "shared",
+  /** A challenge page was opened. */
+  "challenge_opened",
+  /** A challenged person finished their recap and opened the head to head. */
+  "challenge_finished",
 ] as const;
 
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];

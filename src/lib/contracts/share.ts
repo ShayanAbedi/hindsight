@@ -29,6 +29,12 @@ export interface ShareCard {
   rank?: RecapRank | null;
   /** The look the card was made in; cards without one are drawn in the default look. */
   look?: LookId;
+  /** Which of the look's card designs the public image is drawn in; cards without one use "plate". */
+  design?: ShareDesign;
+  /** The colours the public image is drawn in; cards without one use "paper". */
+  palette?: SharePalette;
+  /** A name the person typed so a friend knows whose card this is. Optional, public, never taken from the brokerage. */
+  name?: string;
   /** Present only when the person opted in to showing dollar amounts. */
   dollars: {
     currency: string;
@@ -36,6 +42,21 @@ export interface ShareCard {
     dividendsTotal: number | null;
   } | null;
 }
+
+/** The share image designs. Any design can be drawn in any palette. */
+export const SHARE_DESIGNS = ["plate", "poster", "index", "slip"] as const;
+export type ShareDesign = (typeof SHARE_DESIGNS)[number];
+export const DEFAULT_SHARE_DESIGN: ShareDesign = "plate";
+export const SHARE_DESIGN_NAMES: Record<ShareDesign, string> = { plate: "Plate", poster: "Poster", index: "Index", slip: "Slip" };
+
+/** The share image palettes. */
+export const SHARE_PALETTES = ["paper", "ink", "blue", "moss", "ochre"] as const;
+export type SharePalette = (typeof SHARE_PALETTES)[number];
+export const DEFAULT_SHARE_PALETTE: SharePalette = "paper";
+export const SHARE_PALETTE_NAMES: Record<SharePalette, string> = { paper: "Paper", ink: "Ink", blue: "Blue", moss: "Moss", ochre: "Ochre" };
+
+/** Longest name a person can put on their card. */
+export const SHARE_NAME_MAX = 20;
 
 /** Card content before it is stored. */
 export type ShareCardDraft = Omit<ShareCard, "id" | "createdAt" | "updatedAt">;
