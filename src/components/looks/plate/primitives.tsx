@@ -1,10 +1,12 @@
 "use client";
 
-import type { CSSProperties, ElementType, ReactNode } from "react";
+import { useMemo, type CSSProperties, type ElementType, type ReactNode } from "react";
 import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { CountUp } from "@/components/slides/CountUp";
+import { playableSlides } from "@/components/slides/format";
 import { easeOut, usePhase, useSlideTime } from "@/components/slides/time";
 import { leadInLine, useLeadIn } from "@/components/player/leadin";
+import { plateFor } from "./plates";
 import { CardProgress } from "./TraderCard";
 
 /**
@@ -17,7 +19,14 @@ import { CardProgress } from "./TraderCard";
  * full-screen phone down to the landing page embed. A 9:16 stage is about
  * 178cqw tall; every slide is laid out to fit that and to breathe when taller.
  * Colours come from the look's tokens: `ink` is the ground, `paper` the text.
+ *
+ * Blue is the look's one colour, and a slide spends it once: on its headline
+ * figure (`Hero`, `TickerHero`, `Unit`, or the italic words of a `Title`),
+ * and on that same figure where the slide's graphic draws it.
  */
+
+/** The look's blue as a text colour. On a blue plate the token is cream, so this needs no second thought there. */
+export const BLUE = "text-(--plate-blue)";
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -75,6 +84,9 @@ const CENTRED = "[&>:first-child]:mt-auto [&>:last-child:not([data-foot])]:mb-au
  * stand in for the content, which is held back (out of the way of taps and
  * screen readers) until its own clock starts at zero. `top` keeps a full
  * slide (the finale) laid out from the top instead of centred.
+ *
+ * The lead-in that opens a chapter, and all of the finale, are printed on a
+ * blue plate (`./plates`); the ground turns back to cream as the content arrives.
  */
 export function Frame({ label, children, summary, slideId, top = false }: { label: ReactNode; children: ReactNode; summary?: RecapSummary; slideId?: SlideId; top?: boolean }) {
   const lead = useLeadIn();
@@ -85,11 +97,13 @@ export function Frame({ label, children, summary, slideId, top = false }: { labe
   const waiting = lead != null && time.t < 0;
   // Things a slide draws without a fade of their own (rules, boxes) come in softly rather than popping.
   const arrive = lead ? easeOut(Math.min(1, Math.max(0, time.t / 260))) : 1;
+  const deck = useMemo(() => (summary ? playableSlides(summary) : []), [summary]);
+  const plate = slideId ? plateFor(deck, slideId, waiting) : null;
   return (
-    <div className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper">
+    <div data-plate={plate ?? undefined} className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper transition-colors duration-300">
       <GridLines />
       <div className="relative flex items-center justify-between gap-[3cqw]" style={{ opacity: labelIn }}>
-        <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{label}</p>
+        <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase transition-colors duration-300">{label}</p>
         {summary && slideId && <CardProgress summary={summary} slideId={slideId} />}
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -138,39 +152,39 @@ export function fitWords(name: string, max: number, em = 0.47, budget = 86): num
   return Math.min(max, budget / (longest * em));
 }
 
-/** The hero numeral, in the serif. `text` is the final string, used to size the line. */
+/** The hero numeral, in the serif and the blue. `text` is the final string, used to size the line. */
 export function Hero({ text, children, max = 40, className, at = 150 }: { text: string; children?: ReactNode; max?: number; className?: string; at?: number }) {
   const p = usePhase(at, 500);
   return (
-    <p className={cx("font-display leading-[0.8] tracking-[-0.03em] whitespace-nowrap", className)} style={{ fontSize: `${fit(text, max, 0.47)}cqw`, opacity: p }}>
+    <p className={cx("font-display leading-[0.8] tracking-[-0.03em] whitespace-nowrap", BLUE, className)} style={{ fontSize: `${fit(text, max, 0.47)}cqw`, opacity: p }}>
       {children ?? text}
     </p>
   );
 }
 
-/** A ticker as the hero, in the mono. */
+/** A ticker as the hero, in the mono and the blue. */
 export function TickerHero({ symbol, max = 30, at = 150 }: { symbol: string; max?: number; at?: number }) {
   const p = usePhase(at, 500);
   return (
-    <p className="mt-[3cqw] font-mono leading-[0.86] font-medium tracking-[-0.03em] whitespace-nowrap" style={{ fontSize: `${fit(symbol, max, 0.6, 84)}cqw`, opacity: p }}>
+    <p className={cx("mt-[3cqw] font-mono leading-[0.86] font-medium tracking-[-0.03em] whitespace-nowrap", BLUE)} style={{ fontSize: `${fit(symbol, max, 0.6, 84)}cqw`, opacity: p }}>
       {symbol}
     </p>
   );
 }
 
-/** The word under the hero: "trades." */
+/** The word under the hero, in the blue with it: "trades." */
 export function Unit({ children, at = 600, className }: { children: ReactNode; at?: number; className?: string }) {
   return (
-    <Fade at={at} as="p" className={cx("mt-[1.2cqw] font-display text-[11.5cqw] leading-none italic", className)}>
+    <Fade at={at} as="p" className={cx("mt-[1.2cqw] font-display text-[11.5cqw] leading-none italic", BLUE, className)}>
       {children}
     </Fade>
   );
 }
 
-/** A sentence set as the headline. */
-export function Title({ children, at = 100, className }: { children: ReactNode; at?: number; className?: string }) {
+/** A sentence set as the headline. Its italic words are the slide's blue, unless `plain`: for a slide whose blue is spent elsewhere. */
+export function Title({ children, at = 100, className, plain = false }: { children: ReactNode; at?: number; className?: string; plain?: boolean }) {
   return (
-    <Fade at={at} as="h2" className={cx("mt-[3cqw] font-display text-[10.4cqw] leading-[0.99] tracking-[-0.01em] text-balance", className)}>
+    <Fade at={at} as="h2" className={cx("mt-[3cqw] font-display text-[10.4cqw] leading-[0.99] tracking-[-0.01em] text-balance", !plain && "[&_i]:text-(--plate-blue)", className)}>
       {children}
     </Fade>
   );

@@ -125,7 +125,7 @@ export function Listings({ summary, slideId }: SlideProps) {
           const at = yearShare(MOMENTS[LISTING_MOMENT[l.symbol]].date);
           return (
             <div key={l.symbol} className="absolute top-0" style={{ left: `${at}%` }}>
-              <span className={cx("absolute top-[0.2cqw] left-0 size-[3.6cqw] -translate-x-1/2", l.tradedOnListingDay ? "bg-paper" : "border border-paper bg-panel")} />
+              <span className={cx("absolute top-[0.2cqw] left-0 size-[3.6cqw] -translate-x-1/2", l.tradedOnListingDay ? "bg-(--plate-blue)" : "border border-paper bg-panel")} />
               <span className={cx("absolute top-[5.4cqw] font-mono text-[2.4cqw] leading-none tracking-[0.06em] whitespace-nowrap uppercase", at > 75 ? "right-0 translate-x-[1.8cqw]" : "-translate-x-1/2")}>{l.symbol}</span>
             </div>
           );

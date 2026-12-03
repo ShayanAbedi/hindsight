@@ -27,6 +27,7 @@ function legacyStats(s: RecapSummary): { label: string; value: string; mono?: bo
 /**
  * The finale: the archetype and the roast, the finished Trader Card (any line
  * still blank fills in here), trader age, and the rank when there is one.
+ * It is a blue plate from its lead-in to its last frame; the card hangs on it in cream.
  */
 export function Finale({ summary, demo, slideId }: SlideProps) {
   const name = summary.archetype.name;
@@ -46,7 +47,9 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
 
       {card && (
         <Fade at={1200} className="my-auto py-[3.4cqw]">
+          <div data-plate="cream">
           <TraderCardView card={card} year={summary.year} states={cardStates(summary, slideId)} fill={fill} marked={[bestLine(card, summary.rank)]} />
+          </div>
         </Fade>
       )}
 

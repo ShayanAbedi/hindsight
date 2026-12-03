@@ -3,7 +3,7 @@
 import { formatCount, numberWord, periodLabel, plural } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
-import { Body, CountUp, Fade, Foot, Frame, Hero, Lead, Row, Title, cx } from "./primitives";
+import { BLUE, Body, CountUp, Fade, Foot, Frame, Hero, Lead, Row, Title, cx } from "./primitives";
 import { SlideCard } from "./TraderCard";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
@@ -21,7 +21,7 @@ function WeekBar({ trades, max, busiest, name, at }: { trades: number; max: numb
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex h-[36cqw] items-end border-b border-paper">
-        <div className={cx("w-full origin-bottom", busiest ? "bg-paper" : "border border-b-0 border-paper bg-panel")} style={{ height: `${Math.max(2, (trades / max) * 100)}%`, transform: `scaleY(${p})` }} />
+        <div className={cx("w-full origin-bottom", busiest ? "bg-(--plate-blue)" : "border border-b-0 border-paper bg-panel")} style={{ height: `${Math.max(2, (trades / max) * 100)}%`, transform: `scaleY(${p})` }} />
       </div>
       <p className={cx("mt-[1.6cqw] font-mono text-[2.5cqw] leading-none tracking-[0.07em] uppercase", busiest ? "font-medium text-paper" : "text-muted")}>{name.slice(0, 3)}</p>
       <p className={cx("mt-[1.2cqw] font-display text-[5.6cqw] leading-none tabular-nums", !busiest && "text-muted")} style={{ opacity: p }}>
@@ -40,7 +40,7 @@ export function Clock({ summary, slideId }: SlideProps) {
   return (
     <Frame label={`Your week · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
       <Lead>You trade most on</Lead>
-      <Title at={200} className="mt-[1.4cqw] text-[14cqw] italic">
+      <Title at={200} className={cx("mt-[1.4cqw] text-[14cqw] italic", BLUE)}>
         {WEEKDAYS[c.busiestWeekday] ?? "Monday"}s.
       </Title>
 
@@ -200,7 +200,7 @@ export function TraderAge({ summary, slideId }: SlideProps) {
         {Array.from({ length: 32 }, (_, i) => (
           <span key={i} className="absolute top-[4cqw] w-px bg-paper/50" style={{ left: `${(i / 31) * 100}%`, height: i % 5 === 1 ? "2cqw" : "1.1cqw" }} />
         ))}
-        <span className="absolute top-0 h-[4cqw] w-[1.2cqw] origin-bottom bg-paper" style={{ left: `${at}%`, transform: `translateX(-50%) scaleY(${p})` }} />
+        <span className="absolute top-0 h-[4cqw] w-[1.2cqw] origin-bottom bg-(--plate-blue)" style={{ left: `${at}%`, transform: `translateX(-50%) scaleY(${p})` }} />
         <p className="absolute top-[7.4cqw] left-0 font-mono text-[2.3cqw] leading-none tracking-[0.06em] text-muted">18</p>
         <p className="absolute top-[7.4cqw] right-0 font-mono text-[2.3cqw] leading-none tracking-[0.06em] text-muted">80</p>
       </div>

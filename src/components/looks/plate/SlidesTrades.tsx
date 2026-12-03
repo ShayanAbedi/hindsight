@@ -5,7 +5,7 @@ import { formatCount, monthName, numberWord, periodLabel, plural, shortDate } fr
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
 import { useGuess } from "@/components/player/guess";
-import { Aside, Body, CountUp, Fade, Foot, Frame, Hero, Lead, Row, Ticker, TickerHero, Title, Unit, Val, cx } from "./primitives";
+import { Aside, BLUE, Body, CountUp, Fade, Foot, Frame, Hero, Lead, Row, Ticker, TickerHero, Title, Unit, Val, cx } from "./primitives";
 import { SlideCard } from "./TraderCard";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -151,8 +151,8 @@ export function TickerRace({ summary, slideId }: SlideProps) {
 
   return (
     <Frame label={`Top tickers · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId}>
-      <Title at={100} className="text-[10.4cqw]">
-        <Ticker symbol={winner} className="tracking-[-0.02em]" /> {ledAllYear ? <i>led all year.</i> : <>took the lead <i>in {monthName(since)}.</i></>}
+      <Title at={100} plain className="text-[10.4cqw]">
+        <Ticker symbol={winner} className={cx("tracking-[-0.02em]", BLUE)} /> {ledAllYear ? <i>led all year.</i> : <>took the lead <i>in {monthName(since)}.</i></>}
       </Title>
 
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-[7cqw] block w-full" role="img" aria-label={`${winner} finished first of ${n}: ${race.symbols.slice(0, n).join(", ")}`}>
@@ -177,8 +177,8 @@ export function TickerRace({ summary, slideId }: SlideProps) {
             const [sx, sy] = points[0].split(",").map(Number);
             return (
               <g key={race.symbols[t]}>
-                <polyline points={points.join(" ")} fill="none" stroke="currentColor" strokeOpacity={t === 0 ? 1 : 0.42} strokeWidth={t === 0 ? 1.1 : 0.5} strokeLinejoin="round" strokeLinecap="round" />
-                <circle cx={sx} cy={sy} r={t === 0 ? 1.1 : 0.8} fill="currentColor" fillOpacity={t === 0 ? 1 : 0.6} />
+                <polyline points={points.join(" ")} fill="none" stroke={t === 0 ? "var(--plate-blue)" : "currentColor"} strokeOpacity={t === 0 ? 1 : 0.42} strokeWidth={t === 0 ? 1.1 : 0.5} strokeLinejoin="round" strokeLinecap="round" />
+                <circle cx={sx} cy={sy} r={t === 0 ? 1.1 : 0.8} fill={t === 0 ? "var(--plate-blue)" : "currentColor"} fillOpacity={t === 0 ? 1 : 0.6} />
               </g>
             );
           })}
@@ -187,7 +187,7 @@ export function TickerRace({ summary, slideId }: SlideProps) {
         <g opacity={done}>
           {Array.from({ length: n }, (_, t) => (
             <g key={race.symbols[t]}>
-              <text x={right + 3} y={y(t) + 1.1} className="font-mono" fontSize={t === 0 ? 4 : 3.2} fontWeight={500} fill="currentColor" fillOpacity={t === 0 ? 1 : 0.75}>
+              <text x={right + 3} y={y(t) + 1.1} className="font-mono" fontSize={t === 0 ? 4 : 3.2} fontWeight={500} fill={t === 0 ? "var(--plate-blue)" : "currentColor"} fillOpacity={t === 0 ? 1 : 0.75}>
                 {race.symbols[t]}
               </text>
               <text x={W} y={y(t) + 1.1} textAnchor="end" className="font-mono" fontSize={2.6} fill="currentColor" fillOpacity={0.6}>
@@ -223,7 +223,7 @@ export function TopTicker({ summary, slideId }: SlideProps) {
         {Array.from({ length: 13 }, (_, m) => (
           <span key={m} className="absolute top-[2.2cqw] h-[1.7cqw] w-px bg-paper/30" style={{ left: `${(m / 12) * 100}%` }} />
         ))}
-        <div className="absolute top-[2.55cqw] h-[1cqw] bg-paper" style={{ left: `${from}%`, width: `${Math.max(0.8, (to - from) * span)}%` }} />
+        <div className="absolute top-[2.55cqw] h-[1cqw] bg-(--plate-blue)" style={{ left: `${from}%`, width: `${Math.max(0.8, (to - from) * span)}%` }} />
         <p className="absolute top-[5.4cqw] font-mono text-[2.4cqw] leading-none tracking-[0.06em] whitespace-nowrap uppercase" style={{ left: `${Math.min(from, 70)}%` }}>
           {shortDate(tt.firstTrade)}
         </p>
@@ -295,7 +295,7 @@ export function HoldingTime({ summary, slideId }: SlideProps) {
         ))}
         {ht.fastestExit && <span className="absolute top-[2.6cqw] h-[2.4cqw] w-[0.5cqw] bg-paper/60" style={{ left: `${onRuler(ht.fastestExit.days)}%`, opacity: marks }} />}
         {ht.longestHold && <span className="absolute top-[2.6cqw] h-[2.4cqw] w-[0.5cqw] bg-paper/60" style={{ left: `${onRuler(ht.longestHold.days)}%`, opacity: marks }} />}
-        {typical != null && <span className="absolute top-0 h-[5cqw] w-[1.1cqw] -translate-x-1/2 bg-paper" style={{ left: `${onRuler(typical)}%`, transform: `translateX(-50%) scaleY(${marks})`, transformOrigin: "bottom" }} />}
+        {typical != null && <span className="absolute top-0 h-[5cqw] w-[1.1cqw] -translate-x-1/2 bg-(--plate-blue)" style={{ left: `${onRuler(typical)}%`, transform: `translateX(-50%) scaleY(${marks})`, transformOrigin: "bottom" }} />}
       </div>
 
       <div className="mt-[5cqw]">

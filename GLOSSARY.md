@@ -76,6 +76,10 @@ _Avoid_: Card, page, story
 The two or three short lines a slide shows one at a time before its content, setting the reveal (the moment the content appears) up without giving it away.
 _Avoid_: Intro, teaser, drum roll, beat
 
+**Blue plate**:
+A slide, or a slide's lead-in, printed the other way round: a blue ground with cream type. The lead-in that opens each chapter is one, and so is the whole finale.
+_Avoid_: Dark mode, inverted slide, accent slide
+
 **Trader Card**:
 The six scored lines a recap builds, one slide at a time, and shows complete at the finale.
 _Avoid_: Stat sheet, player card, profile, the piece

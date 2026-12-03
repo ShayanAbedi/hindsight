@@ -148,7 +148,7 @@ export function Lookthrough({ summary, slideId }: SlideProps) {
     <Frame label="Look-through" summary={summary} slideId={slideId}>
       <Lead>One ticker.</Lead>
       <TickerHero symbol={lt.symbol} max={26} />
-      <Title at={800} className="mt-[4cqw] text-[8.8cqw]">
+      <Title at={800} plain className="mt-[4cqw] text-[8.8cqw]">
         {/* The count sits on a line of its own, so the words do not jump lines as the number grows. */}
         <span className="block whitespace-nowrap tabular-nums">
           About <CountUp value={lt.companies} at={1200} dur={1700} format={(n) => formatCount(n)} /> companies
@@ -185,7 +185,7 @@ export function Allocation({ summary, slideId }: SlideProps) {
       )}
       <div aria-hidden className="mt-[7cqw] flex h-[9cqw] gap-[0.6cqw]">
         {slices.map((s, i) => (
-          <span key={s.kind} className={i === 0 ? "bg-paper" : i === 1 ? "border border-paper bg-panel" : "border border-line"} style={{ width: `${s.weightPct * grow}%` }} />
+          <span key={s.kind} className={i === 0 ? "bg-(--plate-blue)" : i === 1 ? "border border-paper bg-panel" : "border border-line"} style={{ width: `${s.weightPct * grow}%` }} />
         ))}
       </div>
       <Foot>

@@ -1,8 +1,11 @@
 /* Plate Index look. Remaps the app's colour and font tokens while this look is on.
    --ink is the ground and --paper the text, whatever their names suggest.
-   The look's one colour is the blue mark on the Trader Card, so every accent token is the ink:
-   pages this look does not replace come out in black on paper. */
-[data-look="plate"] {
+   The look has one colour, blue. On cream it is the headline figure of a slide and the mark on the
+   Trader Card; a blue plate (below) turns the two round. Every other accent token is the ink, so
+   pages this look does not replace come out in black on paper.
+   [data-plate="cream"] puts the cream plate back for something hung on a blue one: the Trader Card on the finale. */
+[data-look="plate"],
+[data-look="plate"] [data-plate="cream"] {
   --ink: #f5f4f0;
   --panel: #fbfaf7;
   --line: #d8d5cd;
@@ -13,7 +16,7 @@
   --amber: #161616;
   --blue: #161616;
   --violet: #161616;
-  /* The look's one colour: the mark on the Trader Card line a slide is filling. */
+  /* The look's one colour: a slide's headline figure, and the mark on the Trader Card line it is filling. */
   --plate-blue: #1f3bdb;
   --look-display: var(--font-plate-display), "Iowan Old Style", Georgia, serif;
   --look-sans: var(--font-plate-sans), system-ui, sans-serif;
@@ -31,6 +34,23 @@
   --radius-2xl: 0;
   --radius-3xl: 0;
   --radius-4xl: 0;
+}
+
+/* A blue plate: the blue as the ground and cream type on it. The slide sets it on itself
+   (`plates.ts` says when); the player's chrome is a later sibling of the slide, so it follows. */
+[data-look="plate"] [data-plate="blue"],
+[data-look="plate"] :has([data-plate="blue"]) ~ [data-plate-chrome] {
+  --ink: #1f3bdb;
+  --panel: #2a47e3;
+  --line: color-mix(in srgb, #f5f4f0 32%, transparent);
+  --paper: #f5f4f0;
+  --muted: #c3caf6;
+  --green: #f5f4f0;
+  --red: #f5f4f0;
+  --amber: #f5f4f0;
+  --blue: #f5f4f0;
+  --violet: #f5f4f0;
+  --plate-blue: #f5f4f0;
 }
 
 /* Pages this look does not replace: headings in the serif read better a little larger and tighter. */
