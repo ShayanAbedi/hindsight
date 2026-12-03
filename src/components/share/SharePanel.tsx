@@ -80,6 +80,8 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [challenger, setChallenger] = useState<string | null>(null);
+  /** The challenge link once it is made, and how it left: said back beside the button that made it. */
+  const [sent, setSent] = useState<{ link: string; how: "copied" | "shared" | "manual" } | null>(null);
   /** False until the panel knows whether this session already has a card (demo mode never has one). */
   const [loaded, setLoaded] = useState(demo);
   /** The stored card and the choices it was last saved with. */
@@ -262,12 +264,30 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
 
   const copyLink = () => run(async () => copy(await ensureLink(), "Link copied."));
 
+  /**
+   * Makes the challenge link and hands it over: the share sheet on a phone,
+   * the clipboard elsewhere. Either way the link and what to do with it are
+   * then shown under the button, so a copy that made no sound is not a dead end.
+   */
   const challenge = () =>
     run(async () => {
       const { card, url } = await ensureCard();
       const link = `${new URL(url).origin}${ROUTES.vs(card.id)}`;
-      if (caps.share && caps.touch) await navigator.share({ text: "Can you beat my 2026?", url: link });
-      else await copy(link, "Challenge link copied. Send it to a friend.");
+      if (caps.share && caps.touch) {
+        try {
+          await navigator.share({ text: "Can you beat my 2026?", url: link });
+          return setSent({ link, how: "shared" });
+        } catch (e) {
+          // Closed the share sheet: the link is still shown below. Any other failure falls through to the clipboard.
+          if ((e as Error).name === "AbortError") return setSent({ link, how: "manual" });
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(link);
+        setSent({ link, how: "copied" });
+      } catch {
+        setSent({ link, how: "manual" });
+      }
     });
 
   const answer = () =>
@@ -442,9 +462,25 @@ export function SharePanel({ summary, demo = false }: SharePanelProps) {
             <p id={`${nameId}-hint`} className="text-[0.82rem] leading-snug text-muted" role={nameError ? "alert" : undefined}>
               {nameError ?? "So they know it's you. Optional, shown on your card's page."}
             </p>
-            <button type="button" onClick={challenge} disabled={busy || !loaded} className={`${PRIMARY} ${FOCUS} flex-none`}>
-              Challenge a friend →
+            <button type="button" onClick={challenge} disabled={busy || !loaded} className={`${sent ? SECONDARY : PRIMARY} ${FOCUS} flex-none`}>
+              {sent ? (sent.how === "copied" ? "Copy it again" : "Send it again") : "Challenge a friend →"}
             </button>
+            <div role="status" aria-live="polite">
+              {sent ? (
+                <div className="flex flex-col gap-2.5 border-t border-paper pt-4">
+                  <p className={`${KICKER} flex items-center gap-2`}>
+                    <span aria-hidden className="inline-block size-2 bg-(--plate-blue)" />
+                    {sent.how === "copied" ? "Challenge link copied" : "Your challenge link"}
+                  </p>
+                  <input readOnly value={sent.link} aria-label="Challenge link" onFocus={(e) => e.currentTarget.select()} className="border border-line bg-ink px-3 py-2.5 font-mono text-[0.82rem]" />
+                  <ol className="flex list-decimal flex-col gap-1 pl-5 text-[0.95rem] leading-[1.42]">
+                    <li>{sent.how === "copied" ? "Paste it in a message to a friend." : sent.how === "shared" ? "Sent. You can copy it from here to send it to someone else." : "Copy it and send it to a friend."}</li>
+                    <li>They open it and unwrap their own 2026.</li>
+                    <li>They land on the result, your card beside theirs, with a button to send it back to you.</li>
+                  </ol>
+                </div>
+              ) : null}
+            </div>
           </>
         )}
       </div>
