@@ -8,9 +8,10 @@ import "./music.css";
 export { MUSIC_CHOICES, musicLabel, type MusicChoice, type MusicTrack } from "./choices";
 
 /**
- * The recap's music: three instrumental loops and Off. Sound starts only from
- * a tap: a choice in the picker or the toggle, or, when the browser refused
- * the player's own start, the first tap or key press in the recap. It stops
+ * The recap's music: three instrumental loops and Off. The chosen track starts
+ * as soon as the browser allows it: at once where it permits that, otherwise
+ * on the first tap or key press on the page, or a tap on the picker or the
+ * toggle. It stops
  * when the person leaves the player and pauses while the tab is in the
  * background. The choice is remembered in this browser.
  */
@@ -35,6 +36,28 @@ export function useMusic(): MusicState & { choose: (choice: MusicChoice) => void
   return { ...state, choose: engine.choose, cycle: engine.cycle };
 }
 
+/**
+ * Start the chosen track now, and if the browser refuses (no tap on this page
+ * yet), again on the first tap or key press anywhere. Taps on the music
+ * controls themselves are left to their own handlers, so choosing Off never
+ * starts a track first.
+ */
+function useStartWhenAllowed() {
+  useEffect(() => {
+    const events = ["pointerup", "click", "keydown"] as const;
+    const stopListening = () => events.forEach((type) => document.removeEventListener(type, retry, true));
+    function retry(event: Event) {
+      if (event.target instanceof Element && event.target.closest("[data-music-control]")) return;
+      const now = engine.getState();
+      if (now.playing) stopListening();
+      else if (now.choice !== "off") engine.start();
+    }
+    engine.start();
+    events.forEach((type) => document.addEventListener(type, retry, true));
+    return stopListening;
+  }, []);
+}
+
 function Bars({ playing }: { playing: boolean }) {
   return (
     <span aria-hidden className={playing ? "music-bars music-bars-playing" : "music-bars"}>
@@ -56,24 +79,13 @@ const TOGGLE =
 export function MusicToggle({ className = TOGGLE }: { className?: string }) {
   const { choice, playing, cycle } = useMusic();
   useEffect(() => engine.hold(), []);
-  // The recap plays without a screen to tap first, so try to start now. A browser that
-  // refuses (no tap on this page yet) gets asked again on the first tap or key press.
-  useEffect(() => {
-    const events = ["pointerup", "click", "keydown"] as const;
-    const stopListening = () => events.forEach((type) => document.removeEventListener(type, retry, true));
-    function retry() {
-      const now = engine.getState();
-      if (now.playing) stopListening();
-      else if (now.choice !== "off") engine.start();
-    }
-    engine.start();
-    events.forEach((type) => document.addEventListener(type, retry, true));
-    return stopListening;
-  }, []);
+  // The recap plays without a screen to tap first.
+  useStartWhenAllowed();
   const off = choice === "off";
   return (
     <button
       type="button"
+      data-music-control
       onClick={cycle}
       aria-label={off ? "Music is off. Turn on music" : `Music: ${musicLabel(choice)}. Change music`}
       className={className}
@@ -85,20 +97,22 @@ export function MusicToggle({ className = TOGGLE }: { className?: string }) {
 }
 
 /**
- * The choice on the loading screen, before any sound: four options as a radio
- * group. Picking a track plays it straight away, as a preview.
+ * The choice on the loading screen: four options as a radio group. The chosen
+ * track plays as soon as the browser allows, so what is shown as selected is
+ * what is heard; picking another switches at once.
  */
 export function MusicPicker({ className }: { className?: string }) {
   const { choice, playing, choose } = useMusic();
-  // A preview keeps playing into the recap; it stops if the person leaves without one starting.
+  // It keeps playing into the recap; it stops if the person leaves without one starting.
   useEffect(() => engine.hold(), []);
+  useStartWhenAllowed();
   return (
     <div className={className}>
       <p id="music-picker-label" className="flex items-center gap-2 font-mono text-[0.68rem] tracking-[0.09em] text-muted uppercase">
         <Bars playing={playing && choice !== "off"} />
         Music
       </p>
-      <div role="radiogroup" aria-labelledby="music-picker-label" className="mt-2 grid grid-cols-4 border border-paper">
+      <div role="radiogroup" data-music-control aria-labelledby="music-picker-label" className="mt-2 grid grid-cols-4 border border-paper">
         {MUSIC_CHOICES.map((option, i) => {
           const selected = option.id === choice;
           return (

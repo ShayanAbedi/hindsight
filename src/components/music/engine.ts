@@ -44,6 +44,8 @@ export function createMusicEngine(env: MusicEnv) {
   let loaded: MusicChoice | null = null;
   /** A tap has asked for sound in this tab, so it may resume after the tab was hidden. */
   let started = false;
+  /** The browser turned down the last request to play (no tap on the page yet). */
+  let refused = false;
   let hidden = false;
   let hydrated = false;
   let holders = 0;
@@ -95,7 +97,11 @@ export function createMusicEngine(env: MusicEnv) {
       loaded = state.choice;
     }
     // A browser that refuses (no tap yet, or a blocked in-app browser) leaves the music off; nothing else breaks.
-    el.play().catch(() => set({ playing: false }));
+    refused = false;
+    el.play().catch(() => {
+      refused = true;
+      set({ playing: false });
+    });
   };
 
   const stop = () => {
@@ -138,10 +144,16 @@ export function createMusicEngine(env: MusicEnv) {
     stop,
     /** Pick a track (or Off) and remember it. Call inside a tap's handler: a track starts at once. */
     choose,
-    /** The next choice in order: Lo-fi, House, Classical, Off. Call inside a tap's handler. */
+    /**
+     * The toggle's tap: the next choice in order (Lo-fi, House, Classical,
+     * Off). When a track is chosen but silent, because nothing has asked for
+     * sound yet or the browser refused, the tap plays that track instead of
+     * moving past it. Call inside a tap's handler.
+     */
     cycle() {
       hydrate();
-      choose(nextMusicChoice(state.choice));
+      if (state.choice !== "off" && (!started || refused)) choose(state.choice);
+      else choose(nextMusicChoice(state.choice));
     },
     /** A mounted player holds the music; when the last one leaves, it stops. Returns the release. */
     hold() {

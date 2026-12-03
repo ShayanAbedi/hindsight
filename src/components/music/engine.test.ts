@@ -191,6 +191,39 @@ describe("music engine", () => {
     expect(audio.src).toBe("/audio/house.mp3");
   });
 
+  it("plays the chosen track on the toggle's tap when the browser had refused it, instead of moving to the next one", async () => {
+    const opts = { refuse: true };
+    const audio = fakeAudio(opts);
+    const engine = createMusicEngine({ createAudio: () => audio, read: () => null, write: () => {}, onVisibility: () => {}, defer: () => () => {} });
+    // The recap opened without a tap: House is shown as chosen, but the browser would not start it.
+    engine.start();
+    await Promise.resolve();
+    expect(engine.getState()).toEqual({ choice: "house", playing: false });
+
+    // The first tap on the toggle is that tap.
+    opts.refuse = false;
+    engine.cycle();
+    expect(engine.getState()).toEqual({ choice: "house", playing: true });
+
+    // Now that it plays, the next tap moves on.
+    engine.cycle();
+    expect(engine.getState()).toEqual({ choice: "classical", playing: true });
+  });
+
+  it("plays the chosen track on the toggle's first tap when nothing has asked for sound yet", () => {
+    const { engine } = setup({ stored: "lofi" });
+    engine.cycle();
+    expect(engine.getState()).toEqual({ choice: "lofi", playing: true });
+    engine.cycle();
+    expect(engine.getState().choice).toBe("house");
+  });
+
+  it("still turns music on from off with one tap", () => {
+    const { engine } = setup({ stored: "off" });
+    engine.cycle();
+    expect(engine.getState()).toEqual({ choice: "lofi", playing: true });
+  });
+
   it("works for the visit when storage is blocked", () => {
     const { engine, audio } = setup({ storageBlocked: true });
     engine.start();

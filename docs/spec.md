@@ -141,8 +141,8 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 ### Music
 
 - Three instrumental loops and Off: Lo-fi, House, Classical. They are static files in `public/audio/` (how they were made is in its README); nothing is fetched from a music service at run time.
-- No sound starts without a tap. The loading screen shows the choice (the default is House) and picking a track there plays it, on into the recap. The player also asks the browser to start the chosen track when it opens; where the browser refuses because nothing on the page has been tapped yet, the track starts on the first tap or key press in the recap.
-- A pill in the full-screen player's chrome shows the track and moves to the next choice on each tap.
+- The track shown as chosen is the one that plays (the default is House). The loading screen and the player both ask the browser to start it when they open; where the browser refuses because nothing on the page has been tapped yet, it starts on the first tap or key press anywhere on the page. Picking a track on the loading screen switches at once, and the music carries on into the recap.
+- A pill in the full-screen player's chrome shows the track and moves to the next choice on each tap. If the chosen track is silent because the browser has not let it start, the first tap on the pill plays that track instead of moving past it.
 - Music pauses while the tab is in the background and stops when the person leaves the player. The choice is remembered in the browser (`localStorage`, key `pr_music`); it holds a track name and nothing else.
 
 ## The look

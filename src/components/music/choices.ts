@@ -15,7 +15,7 @@ export const MUSIC_CHOICES: readonly { id: MusicChoice; label: string }[] = [
   { id: "off", label: "Off" },
 ];
 
-/** What plays for someone who has never chosen. They see the choice before any sound starts. */
+/** What plays for someone who has never chosen. */
 export const DEFAULT_MUSIC: MusicChoice = "house";
 
 /** localStorage key for the last choice. It holds one of the ids above and nothing else. */
