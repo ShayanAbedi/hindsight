@@ -8,13 +8,10 @@ import { two } from "./primitives";
  * The Plate Index chrome: hairline progress segments, the entry number, the
  * music key (full-screen player only) and a boxed pause key. The keys sit
  * above the player's tap surface, so a tap on one never moves the story.
- *
- * `data-plate-chrome` lets the chrome take the colours of the slide under it
- * when that slide is a blue plate (`tokens.css`).
  */
 export function PlateChrome({ slides, index, progress, paused, onToggle, onPrev, onNext, embedded = false }: PlayerChromeProps) {
   return (
-    <div data-plate-chrome className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[7cqw] pt-[max(3.6cqw,env(safe-area-inset-top))] text-paper transition-colors duration-300 [&_*]:transition-colors [&_*]:duration-300">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-[7cqw] pt-[max(3.6cqw,env(safe-area-inset-top))] text-paper">
       <div className="flex gap-[0.8cqw]" aria-hidden>
         {slides.map((s, i) => (
           <div key={`${s}-${i}`} className="h-[max(2px,0.5cqw)] flex-1 overflow-hidden bg-line">

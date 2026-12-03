@@ -1,12 +1,10 @@
 "use client";
 
-import { useMemo, type CSSProperties, type ElementType, type ReactNode } from "react";
+import type { CSSProperties, ElementType, ReactNode } from "react";
 import type { RecapSummary, SlideId } from "@/lib/contracts";
 import { CountUp } from "@/components/slides/CountUp";
-import { playableSlides } from "@/components/slides/format";
 import { easeOut, usePhase, useSlideTime } from "@/components/slides/time";
 import { leadInLine, useLeadIn } from "@/components/player/leadin";
-import { plateFor } from "./plates";
 import { CardProgress } from "./TraderCard";
 
 /**
@@ -20,12 +18,13 @@ import { CardProgress } from "./TraderCard";
  * 178cqw tall; every slide is laid out to fit that and to breathe when taller.
  * Colours come from the look's tokens: `ink` is the ground, `paper` the text.
  *
- * Blue is the look's one colour, and a slide spends it once: on its headline
- * figure (`Hero`, `TickerHero`, `Unit`, or the italic words of a `Title`),
- * and on that same figure where the slide's graphic draws it.
+ * Blue is the look's one colour, and a slide spends it on one thing: its
+ * headline figure (`Hero`, `TickerHero`, `Unit`, or the italic words of a
+ * `Title`), that same figure where the slide's graphic draws it, the mark
+ * beside the label and the rule above the first row.
  */
 
-/** The look's blue as a text colour. On a blue plate the token is cream, so this needs no second thought there. */
+/** The look's blue as a text colour. */
 export const BLUE = "text-(--plate-blue)";
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -84,9 +83,6 @@ const CENTRED = "[&>:first-child]:mt-auto [&>:last-child:not([data-foot])]:mb-au
  * stand in for the content, which is held back (out of the way of taps and
  * screen readers) until its own clock starts at zero. `top` keeps a full
  * slide (the finale) laid out from the top instead of centred.
- *
- * The lead-in that opens a chapter, and all of the finale, are printed on a
- * blue plate (`./plates`); the ground turns back to cream as the content arrives.
  */
 export function Frame({ label, children, summary, slideId, top = false }: { label: ReactNode; children: ReactNode; summary?: RecapSummary; slideId?: SlideId; top?: boolean }) {
   const lead = useLeadIn();
@@ -97,13 +93,14 @@ export function Frame({ label, children, summary, slideId, top = false }: { labe
   const waiting = lead != null && time.t < 0;
   // Things a slide draws without a fade of their own (rules, boxes) come in softly rather than popping.
   const arrive = lead ? easeOut(Math.min(1, Math.max(0, time.t / 260))) : 1;
-  const deck = useMemo(() => (summary ? playableSlides(summary) : []), [summary]);
-  const plate = slideId ? plateFor(deck, slideId, waiting) : null;
   return (
-    <div data-plate={plate ?? undefined} className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper transition-colors duration-300">
+    <div className="absolute inset-0 flex flex-col bg-ink px-[7cqw] pt-[20cqw] pb-[7cqw] font-sans text-paper">
       <GridLines />
       <div className="relative flex items-center justify-between gap-[3cqw]" style={{ opacity: labelIn }}>
-        <p className="font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase transition-colors duration-300">{label}</p>
+        <p className="flex items-center gap-[1.8cqw] font-mono text-[2.7cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">
+          <Mark className="size-[1.9cqw]" />
+          {label}
+        </p>
         {summary && slideId && <CardProgress summary={summary} slideId={slideId} />}
       </div>
       <div className="relative flex min-h-0 flex-1 flex-col">
@@ -117,7 +114,7 @@ export function Frame({ label, children, summary, slideId, top = false }: { labe
   );
 }
 
-/** The look's one mark: a small blue square. It belongs to the Trader Card line a slide is filling. */
+/** The look's mark: a small blue square. It sits beside a slide's label and on the Trader Card line a slide is filling. */
 export function Mark({ className }: { className?: string }) {
   return <span aria-hidden className={cx("inline-block size-[2.2cqw] shrink-0 bg-(--plate-blue)", className)} />;
 }
@@ -211,11 +208,11 @@ export function Fact({ children, at = 1800 }: { children: ReactNode; at?: number
   );
 }
 
-/** A catalogue row: mono label left, value flush right, a hairline above (ink above the first). `dense` rows are for slides that also show the card. */
+/** A catalogue row: mono label left, value flush right, a hairline above (blue above the first). `dense` rows are for slides that also show the card. */
 export function Row({ name, children, first, at = 0, dense = false }: { name: ReactNode; children: ReactNode; first?: boolean; at?: number; dense?: boolean }) {
   const p = usePhase(at, 450);
   return (
-    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t bg-ink", dense ? "py-[1.5cqw]" : "py-[2.8cqw]", first ? "border-paper" : "border-line")} style={{ opacity: p }}>
+    <div className={cx("flex items-baseline justify-between gap-[3cqw] border-t bg-ink", dense ? "py-[1.5cqw]" : "py-[2.8cqw]", first ? "border-(--plate-blue)" : "border-line")} style={{ opacity: p }}>
       <p className={cx("font-mono leading-[1.2] tracking-[0.09em] text-muted uppercase", dense ? "text-[2.7cqw]" : "text-[3.2cqw]")}>{name}</p>
       <div className="flex min-w-0 items-baseline gap-[2cqw] text-right">{children}</div>
     </div>

@@ -4,7 +4,7 @@ import type { RecapSummary } from "@/lib/contracts";
 import { formatCount, monthName, periodLabel, plural } from "@/components/slides/format";
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
-import { Body, Fade, Foot, Frame, fitWords } from "./primitives";
+import { BLUE, Body, Fade, Foot, Frame, cx, fitWords } from "./primitives";
 import { bestLine, cardStates, rankLine } from "./card";
 import { TraderCardView } from "./TraderCard";
 
@@ -27,7 +27,7 @@ function legacyStats(s: RecapSummary): { label: string; value: string; mono?: bo
 /**
  * The finale: the archetype and the roast, the finished Trader Card (any line
  * still blank fills in here), trader age, and the rank when there is one.
- * It is a blue plate from its lead-in to its last frame; the card hangs on it in cream.
+ * The archetype's name is the slide's blue.
  */
 export function Finale({ summary, demo, slideId }: SlideProps) {
   const name = summary.archetype.name;
@@ -38,7 +38,7 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
 
   return (
     <Frame label={`Your archetype · ${periodLabel(summary.coverage)}`} summary={summary} slideId={slideId} top>
-      <Fade at={100} as="h2" className="mt-[3.4cqw] font-display leading-[0.94] tracking-[-0.015em] text-balance" style={{ fontSize: `${fitWords(name, 15.5)}cqw` }}>
+      <Fade at={100} as="h2" className={cx("mt-[3.4cqw] font-display leading-[0.94] tracking-[-0.015em] text-balance", BLUE)} style={{ fontSize: `${fitWords(name, 15.5)}cqw` }}>
         {name}
       </Fade>
       <Body at={700} className="mt-[2.8cqw] text-[4.1cqw]">
@@ -47,9 +47,7 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
 
       {card && (
         <Fade at={1200} className="my-auto py-[3.4cqw]">
-          <div data-plate="cream">
           <TraderCardView card={card} year={summary.year} states={cardStates(summary, slideId)} fill={fill} marked={[bestLine(card, summary.rank)]} />
-          </div>
         </Fade>
       )}
 
