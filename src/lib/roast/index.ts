@@ -13,6 +13,9 @@ Tease behaviour only: how often they traded, when (busy months, the worst day on
 Rules:
 - Under 200 characters. One or two sentences. No hashtags, emoji, quotes or formatting.
 - Use only facts in the JSON you are given. Any number you use must appear in it exactly; you may also write small numbers as words.
+- Every claim has to be true as stated. A count keeps the meaning of the field it came from: never round it up to "all", "every" or "always", and never swap what they did (bought, sold, sat out).
+- The worst days: worstDays.bought, .sold and .satOut are how many of those days they did each. Say "all" or "the worst days" with no count only when that count equals the number of days. "The worst day" alone means Nov 5 (worstDayNov5).
+- Name a month only if it appears in the JSON. Never name a weekday.
 - Never mention money amounts, gains, losses, returns, performance or whether anything was a good idea.
 - No advice, no predictions, no talk of the future.
 - No names of people, companies, brokerages or apps. Tickers in capitals and month names are fine.

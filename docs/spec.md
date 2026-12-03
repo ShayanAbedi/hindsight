@@ -124,6 +124,7 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 - Claude Haiku 5.5, started while the recap is building, 4-second budget, then a per-archetype template. The slide can never fail or hang.
 - The model receives counts, percentages, month names, tickers and the archetype. Never dollar amounts, account details or the brokerage.
 - It teases behaviour (frequency, timing, loyalty, options habits). Never losses, advice, predictions, or a person's name. Output passes a length and banned-phrase check or the template is used.
+- A roast has to be true, and the check holds what it can settle: every number, month and weekday in it must be one the model was given, and anything it says about the worst days (bought, sold or sat out, and on how many) must match the stats. "The worst days" with no count is read as all of them. A mention of the worst days that makes no claim the check can read is turned down, and the template is used.
 
 ## Market facts
 

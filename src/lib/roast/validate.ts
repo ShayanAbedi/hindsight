@@ -30,10 +30,83 @@ const ALLOWED_CAPS = new Set(["I", "IPO", "ETF", "ETFS", "DCA", "OK", "S&P", "FO
 
 export type RoastCheck = { ok: true; text: string } | { ok: false; reason: string };
 
+const CALENDAR =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)s?\b/g;
+
+/** Months and weekdays named in `text`, as their first three letters. Capitalised only, so "may" the verb is not a month. */
+function calendarWords(text: string): Map<string, string> {
+  return new Map([...text.matchAll(CALENDAR)].map((m) => [m[1].slice(0, 3).toLowerCase(), m[1]]));
+}
+
+const COUNT = "\\d+|zero|none|one|two|three|four|five";
+const COUNT_WORDS: Record<string, number> = { zero: 0, none: 0, one: 1, two: 2, three: 3, four: 4, five: 5 };
+const toCount = (word: string) => COUNT_WORDS[word.toLowerCase()] ?? Number(word);
+
+const WORST = /\bworst(?:\s+\w+)?\s+(days?)\b/i;
+/** "3 of the 5 worst days", "none of the worst days": the count being claimed. */
+const COUNT_OF = new RegExp(`\\b(${COUNT})\\s+of\\s+(?:the\\s+|those\\s+|these\\s+|all\\s+)?(?:(?:${COUNT})\\s+)?worst`, "i");
+const ONE_DAY = /\b(?:1|one|a single)\s+(?:of\s+the\s+)?worst/i;
+const EVERY_DAY = /\b(?:every|each)\s+(?:single\s+)?(?:one\s+of\s+the\s+)?worst/i;
+const NEGATED = /n['’]t\b|\b(?:not|never|no|none|without|zero|neither|nor)\b/i;
+
+type DayVerb = "bought" | "sold" | "satOut";
+const DAY_VERBS: [DayVerb, RegExp][] = [
+  ["satOut", /\b(?:s[ai]t(?:ting)?\s+(?:\w+\s+)?out|skipp?(?:ed|ing)?|stay(?:ed|ing)?\s+(?:out|away)|did nothing|do(?:ing)? nothing|stood (?:still|aside|by)|hands off)\b/i],
+  ["bought", /\b(?:bought|buy(?:s|ing)?|buyer|added|loaded up|shopp(?:ed|ing))\b/i],
+  ["sold", /\b(?:sold|sell(?:s|ing)?|seller|dumped|bailed)\b/i],
+];
+
+/**
+ * A roast that mentions the worst days makes a claim the stats can settle, so
+ * it is settled here: what it says they did, and on how many of the days, has
+ * to be what the stats say. "The worst days" with no count means all of them;
+ * "the worst day" alone means Nov 5. A mention that makes no claim this can
+ * read is turned down too: the fallback is a line that is known to be true.
+ * Returns what is wrong, or null.
+ */
+function worstDaysProblem(text: string, input: RoastInput): string | null {
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (!WORST.test(sentence)) continue;
+    const clause = sentence.split(/[,;:]|\s[–—-]\s|\s(?:and|but|while|then|yet)\s/i).find((c) => WORST.test(c)) ?? sentence;
+    const has = (scope: string) => DAY_VERBS.filter(([, verb]) => verb.test(scope)).map(([name]) => name);
+    // The verb may sit in the next clause: "Three of the five worst days and you were buying."
+    const scope = has(clause).length > 0 ? clause : sentence;
+    const verbs = has(scope);
+    if (verbs.length === 0) return "an unclear claim about the worst days";
+
+    const plural = /days/i.test(WORST.exec(scope)?.[1] ?? "");
+    const of = COUNT_OF.exec(scope);
+    const claim: number | "all" | "nov5" = of ? toCount(of[1]) : EVERY_DAY.test(scope) || plural ? "all" : ONE_DAY.test(scope) ? 1 : "nov5";
+    // "none of the worst days" is a count of zero, not a negation of one.
+    const negated = NEGATED.test(scope) && !(of && toCount(of[1]) === 0);
+
+    for (const verb of verbs) {
+      if (claim === "nov5") {
+        const did = input.worstDayNov5?.did;
+        if (!did) return "a claim about a worst day the stats do not cover";
+        const holds = verb === "satOut" ? did === "nothing" : did === verb || did === "both";
+        if (holds === negated) return `the worst day: says ${negated ? "not " : ""}${verb}, the stats say ${did}`;
+        continue;
+      }
+      const days = input.worstDays;
+      if (!days) return "a claim about worst days the stats do not cover";
+      const known = days.days.filter((d) => d.did !== "before their data starts").length;
+      const actual = days[verb];
+      if (claim === "all") {
+        if (negated ? actual !== 0 : known === 0 || actual !== known) return `the worst days: says ${negated ? "never" : "all"} ${verb}, the stats say ${actual} of ${known}`;
+      } else if (negated || actual !== claim) {
+        return `the worst days: says ${claim} ${verb}, the stats say ${actual}`;
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Checks model output before it reaches a slide: one or two short lines,
  * nothing about losses, advice, predictions, money or a person, no name-like
- * words, and no number the model was not given.
+ * words, no number, month or weekday the model was not given, and nothing
+ * about the worst days that the stats do not bear out.
  */
 export function validateRoast(raw: string, input: RoastInput): RoastCheck {
   const text = raw.trim().replace(/^["“']+|["”']+$/g, "").replace(/\s+/g, " ").trim();
@@ -60,6 +133,14 @@ export function validateRoast(raw: string, input: RoastInput): RoastCheck {
       }
     }
   }
+
+  const given = calendarWords(JSON.stringify(input));
+  for (const [key, word] of calendarWords(text)) {
+    if (!given.has(key)) return { ok: false, reason: `${word} is not in the stats` };
+  }
+
+  const worstDays = worstDaysProblem(text, input);
+  if (worstDays) return { ok: false, reason: worstDays };
 
   const allowed = numbersIn(input);
   for (const match of text.matchAll(/\d+(?:[.,]\d+)?/g)) {
