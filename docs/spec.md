@@ -63,7 +63,7 @@ A slide says one thing: a headline or one large figure, at most one chart, and t
 | halves | First half against second half: trades and tickers, and one line on tickers new after June | | coverage includes both halves, trades in each |
 | awards | One to three small prizes from their own year (Fastest Exit, Most Returned To, Longest Silence, Never Sold) | | at least one award |
 | trader-age | One playful number, 18 to 80, with the two or three facts it comes from | | always |
-| finale | The finished Trader Card, the archetype, the roast, and the rank or recap number | whatever is still blank | always |
+| finale | The finished Trader Card, the archetype, the roast, and the rank when there is one | whatever is still blank | always |
 
 - The guess: tapping a choice is the answer, so the story moves on by itself about half a second later. If nobody taps within the slide's time, the story moves on and the next slide shows the count without the comparison.
 - "Did nothing" on a worst day is a result, not a reason to skip.
@@ -92,7 +92,7 @@ Every slide opens with a lead-in: two short lines shown one at a time, about a s
 
 ## Ranking
 
-- Each recap gets a number in order of arrival, shown on the card as "No. 0007".
+- Each recap gets a number in order of arrival. It is kept so the rank can count recaps, and is not shown anywhere: not on the card, the finale or a share image.
 - Below 50 recaps nobody is ranked. From 50, a person sees the one score they rank best on, in bands (top 1, 5, 10, 25 or 50 percent), with the count it was measured against: "top 10% for Nerve, among 212 recaps". Outside the top half, no rank is shown.
 - The Share Card keeps the rank and count from the moment it was made.
 - Behind it: one anonymous row per recap holding the six scores and the arrival number. No identity, no dollar amounts. Rows are kept until the season ends, longer than the 7-day summary; delete-my-data removes the person's row while their session lasts.
@@ -154,7 +154,7 @@ Picked by tested code, first match in this order. Thresholds are tuned against r
 
 ## Sharing
 
-- The Share Card is the finished Trader Card: the archetype, the roast, the six scored lines, trader age, top three tickers, the rank or recap number, the app's address, and the coverage stamp when it applies. It never shows a dollar amount, so there is no dollars toggle.
+- The Share Card is the finished Trader Card: the archetype, the roast, the six scored lines, trader age, top three tickers, the rank when there is one, the app's address, and the coverage stamp when it applies. It never shows a dollar amount, so there is no dollars toggle.
 - Four designs draw the same card: Plate (the catalogue entry, the default), Poster (the archetype name as large as it fits, three facts at the foot), Index (a grid of tiles: the count, the top ticker, trader age, the best score, the standing, the six bars) and Slip (the year itemised in the mono on a slip of paper). No design shows a dollar amount, and each draws a holdings card, a card with no rank and a card with no Trader Card.
 - Five palettes recolour any design: Paper (the default), Ink, Blue, Moss and Ochre (`src/lib/share/looks/plate/palettes.ts`). In every palette the text is at least 4.5:1 against what it sits on and the bars at least 3:1; a test computes it.
 - Three images from the same card in the chosen design and palette: 9:16 (1080x1920), 1:1 (1080x1080) and a 1200x630 link preview.

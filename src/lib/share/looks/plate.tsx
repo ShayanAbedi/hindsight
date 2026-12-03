@@ -32,7 +32,7 @@ function TraderCard({ c, layout }: { c: Palette; layout: PlateLayout }) {
         <Mono size={spec.label} color={c.ink}>
           TRADER CARD
         </Mono>
-        <Mono size={spec.label} color={c.grey}>{card.number ? `${card.number.toUpperCase()} · 2026` : "2026"}</Mono>
+        <Mono size={spec.label} color={c.grey}>2026</Mono>
       </div>
       {card.lines.map((line, i) => (
         <div key={line.id} style={{ display: "flex", alignItems: "center", height: row, padding: `0 ${padX}px`, borderTop: `${i === 0 ? 0 : 1}px solid ${c.hair}` }}>
@@ -71,7 +71,7 @@ function FactValue({ c, stat, layout }: { c: Palette; stat: PlateStat; layout: P
   return <div style={{ display: "flex", fontFamily: SERIF, fontSize: spec.figure, lineHeight: 1, letterSpacing: NAME_TRACKING * spec.figure }}>{stat.value ?? ""}</div>;
 }
 
-/** Trader age, the top tickers and the rank or recap number, as columns under one ink rule. */
+/** Trader age, the top tickers and the rank, as columns under one ink rule. */
 function Facts({ c, layout, widths }: { c: Palette; layout: PlateLayout; widths?: number[] }) {
   const spec = PLATE_SPEC[layout.size];
   if (layout.facts.length === 0) return null;

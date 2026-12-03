@@ -88,7 +88,7 @@ _Avoid_: Stat, rating, attribute
 A playful number derived from how a person trades. It is not their age and makes no claim to be.
 
 **Recap number**:
-A recap's place in order of arrival, printed on its card as "No. 0007".
+A recap's place in order of arrival. Kept so the rank can count recaps; never shown.
 _Avoid_: Edition, serial, id
 
 **Rank**:

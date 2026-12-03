@@ -9,11 +9,6 @@ import { playableSlides } from "@/components/slides/format";
 
 export type LineState = "blank" | "filling" | "filled";
 
-/** "No. 0007" */
-export function recapNumber(rank: RecapRank): string {
-  return `No. ${String(rank.number).padStart(4, "0")}`;
-}
-
 /** "top 10% for Nerve, among 212 recaps", or null when the recap has no standout. */
 export function rankLine(rank: RecapRank | null | undefined): string | null {
   if (!rank?.standout) return null;

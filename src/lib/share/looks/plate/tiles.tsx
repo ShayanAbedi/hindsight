@@ -47,7 +47,7 @@ export interface TilesLayout {
   facts: CardFacts;
   name: TextBlock;
   tiles: SmallTile[];
-  /** The wide tile: where the card stands, or its recap number. Null when it has neither. */
+  /** The wide tile: where the card stands. Null when it has no standout. */
   wide: { label: string; text?: TextBlock; value?: string } | null;
 }
 
@@ -60,11 +60,7 @@ export function tilesLayout(card: ShareCardDraft, size: ShareImageSize): TilesLa
   if (facts.traderAge) tiles.push({ label: "Trader age", value: facts.traderAge });
   if (facts.best) tiles.push({ label: "Best score", value: String(facts.best.score), sub: facts.best.name, accent: true });
   if (facts.busiest) tiles.push({ label: "Busiest month", value: facts.busiest });
-  const wide = facts.standing
-    ? { label: "Where I stand", text: block("serif", facts.standing, spec.standing, NAME_TRACKING) }
-    : facts.number
-      ? { label: "Recap number", value: facts.number }
-      : null;
+  const wide = facts.standing ? { label: "Where I stand", text: block("serif", facts.standing, spec.standing, NAME_TRACKING) } : null;
   return { size, facts, name: block("serif", facts.name, spec.name, NAME_TRACKING), tiles: tiles.slice(0, 4), wide };
 }
 

@@ -8,7 +8,7 @@ import { plateMetrics, type PlateFace } from "./fonts";
  * Everything about a Plate Index share image that depends on measuring text,
  * worked out before drawing. Each shape is laid out on its own. The image is
  * the finished Trader Card with the archetype, the roast, trader age, the top
- * tickers and the rank or recap number. It never draws a dollar amount.
+ * tickers and the rank. It never draws a dollar amount or the recap's number.
  */
 
 export interface TextBox {
@@ -129,10 +129,8 @@ export interface PlateLayout {
     lines: PlateCardLine[];
     /** The one line drawn in blue: the score they rank best on, or failing that their highest. */
     marked: ScoreId;
-    /** "No. 0007", when the recap has a number. */
-    number: string | null;
   } | null;
-  /** Trader age, top tickers, and the rank or recap number; for a card without a Trader Card, its counts. */
+  /** Trader age, top tickers, and the rank; for a card without a Trader Card, its counts. */
   facts: PlateStat[];
   address: string;
 }
@@ -152,10 +150,6 @@ export function roastBlock(text: string, box: TextBox): TextBlock {
 
 const TOP_LABEL = ["", "Top ticker", "Top two", "Top three"];
 
-/** "No. 0007" */
-export function recapNumber(n: number): string {
-  return `No. ${String(n).padStart(4, "0")}`;
-}
 
 export function cardColumns(size: ShareImageSize): { padX: number; name: number; track: number; score: number } {
   const spec = PLATE_SPEC[size];
@@ -194,8 +188,6 @@ export function plateLayout(card: ShareCardDraft, size: ShareImageSize): PlateLa
     if (rank?.standout) {
       const sentence = `Top ${rank.standout.topPct}% for ${SCORE_NAMES[rank.standout.score]}, among ${formatCount(rank.of)} recaps`;
       facts.push({ label: "Where I stand", text: block("serif", sentence, spec.standing, NAME_TRACKING) });
-    } else if (rank) {
-      facts.push({ label: "Recap number", value: recapNumber(rank.number) });
     }
   } else {
     if (card.trades != null) facts.push({ label: card.trades === 1 ? "Trade" : "Trades", value: formatCount(card.trades) });
@@ -223,7 +215,6 @@ export function plateLayout(card: ShareCardDraft, size: ShareImageSize): PlateLa
       ? {
           lines,
           marked: rank?.standout?.score ?? lines.reduce((best, line) => (line.score > best.score ? line : best), lines[0]).id,
-          number: rank ? recapNumber(rank.number) : null,
         }
       : null,
     facts,

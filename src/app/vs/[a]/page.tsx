@@ -97,7 +97,7 @@ async function Challenge({ params }: Props) {
           <span className="font-display text-[1.7rem] leading-none">{card.name ? card.archetype.name : label}</span>
           {card.traderAge != null && <span className="shrink-0 font-mono text-[0.66rem] tracking-[0.09em] text-muted uppercase">Trader age {card.traderAge}</span>}
         </p>
-        <TraderCardView card={card.card} year={2026} rank={card.rank} marked={[bestLine(card.card, card.rank)]} notes />
+        <TraderCardView card={card.card} year={2026} marked={[bestLine(card.card, card.rank)]} notes />
         <p className="mt-4 bg-ink text-[0.92rem] leading-[1.42] text-muted">
           Higher takes the line. Take more of the six than {label} and it&apos;s yours. The scores describe how someone traded, on fixed scales. They are not a grade,
           and nothing here is about money made or lost.

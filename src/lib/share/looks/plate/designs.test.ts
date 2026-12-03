@@ -50,7 +50,8 @@ describe("cardFacts", () => {
     expect(facts.busiest).toBe("Nov");
     expect(facts.marked).toBe("nerve");
     expect(facts.standing).toBe("Top 10% for Nerve, among 212 recaps");
-    expect(facts.number).toBe("No. 0007");
+    // The recap's number in order of arrival is never drawn.
+    expect(facts).not.toHaveProperty("number");
   });
 
   it("counts positions for a holder and marks the highest score when there is no rank", () => {
@@ -60,7 +61,6 @@ describe("cardFacts", () => {
     expect(facts.tickers).toEqual({ label: "Holding", symbols: ["VOO"] });
     expect(facts.marked).toBe("patience");
     expect(facts.standing).toBeNull();
-    expect(facts.number).toBeNull();
   });
 
   it("has no lines, age or standing for a card made before the Trader Card", () => {
@@ -121,9 +121,9 @@ describe("the Poster, Index and Slip layouts", () => {
 });
 
 describe("posterLayout", () => {
-  it("heads the name with the recap number and where the card stands", () => {
-    expect(posterLayout(card("trader"), "story").kicker).toBe("NO. 0007 · TOP 10% FOR NERVE");
-    expect(posterLayout(card("trader", { rank: { number: 7, of: 12, standout: null } }), "story").kicker).toBe("NO. 0007 · BEST SCORE: ACTIVITY 88");
+  it("heads the name with where the card stands, and never the recap number", () => {
+    expect(posterLayout(card("trader"), "story").kicker).toBe("TOP 10% FOR NERVE");
+    expect(posterLayout(card("trader", { rank: { number: 7, of: 12, standout: null } }), "story").kicker).toBe("BEST SCORE: ACTIVITY 88");
     expect(posterLayout(card("trader", { rank: null }), "story").kicker).toBe("BEST SCORE: ACTIVITY 88");
     expect(posterLayout(bare("trader"), "story").kicker).toBe("TRADER CARD · 2026");
   });
@@ -147,8 +147,8 @@ describe("tilesLayout (the Index design)", () => {
     expect(layout.wide!.text!.lines.join(" ")).toBe("Top 10% for Nerve, among 212 recaps");
   });
 
-  it("gives the recap number in the wide tile when there is no standout, and drops the tile with no rank", () => {
-    expect(tilesLayout(card("trader", { rank: { number: 7, of: 12, standout: null } }), "square").wide).toMatchObject({ value: "No. 0007" });
+  it("drops the wide tile when there is no standout or no rank: the recap number is never drawn", () => {
+    expect(tilesLayout(card("trader", { rank: { number: 7, of: 12, standout: null } }), "square").wide).toBeNull();
     expect(tilesLayout(card("trader", { rank: null }), "square").wide).toBeNull();
   });
 
@@ -172,13 +172,13 @@ describe("slipLayout", () => {
     ]);
     expect(layout.scores.map((s) => `${s.label} ${s.value}`)).toEqual(["Activity 88", "Nerve 81", "Patience 29", "Loyalty 58", "Range 71", "Income 34"]);
     expect(layout.scores.filter((s) => s.marked).map((s) => s.label)).toEqual(["Nerve"]);
-    expect(layout.stamp).toContain("0007");
+    expect(layout.stamp).toBe("2026");
     expect(layout.foot!.toUpperCase()).toContain("TOP 10% FOR NERVE");
   });
 
-  it("has no stamp number or standing line without a rank, and no scores without a Trader Card", () => {
+  it("has no standing line without a rank, and no scores without a Trader Card", () => {
     const unranked = slipLayout(card("holder", { rank: null }), "square");
-    expect(unranked.stamp).not.toMatch(/\d{4}.*\d{4}/);
+    expect(unranked.stamp).toBe("2026");
     expect(unranked.foot).toBeNull();
     expect(unranked.scores).toHaveLength(6);
     expect(slipLayout(bare("holder"), "square").scores).toEqual([]);

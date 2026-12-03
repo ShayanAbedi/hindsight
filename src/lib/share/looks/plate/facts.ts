@@ -1,7 +1,7 @@
 import { SCORE_IDS, SCORE_NAMES, type ScoreId, type ShareCardDraft } from "@/lib/contracts";
 import { appAddress, formatCount } from "../../format";
 import { MONTHS_SHORT } from "../../project";
-import { NAME_LEADING, ROAST_LEADING, block, recapNumber, roastBlock, type TextBlock, type TextBox } from "./layout";
+import { NAME_LEADING, ROAST_LEADING, block, roastBlock, type TextBlock, type TextBox } from "./layout";
 
 /**
  * What a Share Card says, as the strings the Poster, Index and Slip
@@ -28,8 +28,6 @@ export interface CardFacts {
   best: { name: string; score: number; note: string } | null;
   /** "Top 10% for Nerve, among 212 recaps" */
   standing: string | null;
-  /** "No. 0007" */
-  number: string | null;
 }
 
 const TOP_LABEL = ["", "Top ticker", "Top two", "Top three"];
@@ -64,7 +62,6 @@ export function cardFacts(card: ShareCardDraft): CardFacts {
     marked,
     best: best ? { name: best.name, score: best.score, note: best.note } : null,
     standing: rank?.standout ? `Top ${rank.standout.topPct}% for ${SCORE_NAMES[rank.standout.score]}, among ${formatCount(rank.of)} recaps` : null,
-    number: rank ? recapNumber(rank.number) : null,
   };
 }
 

@@ -49,17 +49,15 @@ describe("plateLayout", () => {
     expect(layout.facts[0].value).toBe("24");
     expect(layout.facts[1].tickers).toEqual(["NVDA", "SPCX", "AMD"]);
     expect(layout.facts[2].text!.lines.join(" ")).toBe("Top 10% for Nerve, among 212 recaps");
-    expect(layout.card!.number).toBe("No. 0007");
+    expect(layout.card).not.toHaveProperty("number");
   });
 
-  it("gives the recap number in place of a rank when there is no standout, and neither when there is no rank", () => {
+  it("never draws the recap number: without a standout, or without a rank, the facts are age and tickers", () => {
     const unranked = plateLayout({ ...card("trader"), rank: { number: 7, of: 12, standout: null } }, "square");
-    expect(unranked.facts.map((f) => f.label)).toEqual(["Trader age", "Top three", "Recap number"]);
-    expect(unranked.facts[2].value).toBe("No. 0007");
+    expect(unranked.facts.map((f) => f.label)).toEqual(["Trader age", "Top three"]);
 
     const numberless = plateLayout({ ...card("trader"), rank: null }, "square");
     expect(numberless.facts.map((f) => f.label)).toEqual(["Trader age", "Top three"]);
-    expect(numberless.card!.number).toBeNull();
   });
 
   it("draws a holdings card from what a holder has", () => {

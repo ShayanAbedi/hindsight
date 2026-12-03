@@ -28,7 +28,7 @@ const SPEC: Record<ShareImageSize, PosterSpec> = {
 export interface PosterLayout {
   size: ShareImageSize;
   facts: CardFacts;
-  /** The mono line over the name: the recap number and where the card stands. */
+  /** The mono line over the name: where the card stands, or its best score. */
   kicker: string;
   name: TextBlock;
   roast: TextBlock;
@@ -40,7 +40,7 @@ export function posterLayout(card: ShareCardDraft, size: ShareImageSize): Poster
   const spec = SPEC[size];
   const best = facts.best ? `${facts.best.name} ${facts.best.score}` : null;
   const standing = facts.standing ? facts.standing.replace(/, among.*$/, "") : best ? `Best score: ${best}` : null;
-  const kicker = [facts.number, standing].filter(Boolean).join(" · ") || "Trader card · 2026";
+  const kicker = standing ?? "Trader card · 2026";
   const words = fitWords(facts.name, facts.roast, spec.name, spec.roast, spec.room, spec.roast.maxSize * 0.8, NAME_TRACKING);
   return { size, facts, kicker: kicker.toUpperCase(), name: words.name, roast: words.roast, foot: shortFacts(facts, 3) };
 }

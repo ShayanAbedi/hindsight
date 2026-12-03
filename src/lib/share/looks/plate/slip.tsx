@@ -40,7 +40,7 @@ export interface SlipItem {
 export interface SlipLayout {
   size: ShareImageSize;
   facts: CardFacts;
-  /** "2026 · NO. 0007" */
+  /** "2026" */
   stamp: string;
   items: SlipItem[];
   scores: SlipItem[];
@@ -59,7 +59,7 @@ export function slipLayout(card: ShareCardDraft, size: ShareImageSize): SlipLayo
   return {
     size,
     facts,
-    stamp: ["2026", facts.number].filter(Boolean).join(" · ").toUpperCase(),
+    stamp: "2026",
     items,
     scores,
     name: words.name,

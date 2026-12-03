@@ -5,7 +5,7 @@ import { formatCount, monthName, periodLabel, plural } from "@/components/slides
 import type { SlideProps } from "@/components/slides/types";
 import { usePhase } from "@/components/slides/time";
 import { Body, Fade, Foot, Frame, fitWords } from "./primitives";
-import { bestLine, cardStates, rankLine, recapNumber } from "./card";
+import { bestLine, cardStates, rankLine } from "./card";
 import { TraderCardView } from "./TraderCard";
 
 /** The first build's three figures, for a summary that has no Trader Card yet. */
@@ -26,7 +26,7 @@ function legacyStats(s: RecapSummary): { label: string; value: string; mono?: bo
 
 /**
  * The finale: the archetype and the roast, the finished Trader Card (any line
- * still blank fills in here), trader age, and the rank or the recap number.
+ * still blank fills in here), trader age, and the rank when there is one.
  */
 export function Finale({ summary, demo, slideId }: SlideProps) {
   const name = summary.archetype.name;
@@ -46,7 +46,7 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
 
       {card && (
         <Fade at={1200} className="my-auto py-[3.4cqw]">
-          <TraderCardView card={card} year={summary.year} rank={summary.rank} states={cardStates(summary, slideId)} fill={fill} marked={[bestLine(card, summary.rank)]} />
+          <TraderCardView card={card} year={summary.year} states={cardStates(summary, slideId)} fill={fill} marked={[bestLine(card, summary.rank)]} />
         </Fade>
       )}
 
@@ -58,10 +58,10 @@ export function Finale({ summary, demo, slideId }: SlideProps) {
               <p className="mt-[1cqw] font-display text-[8.4cqw] leading-none tabular-nums">{summary.traderAge.age}</p>
             </Fade>
           )}
-          {summary.rank && (
+          {rank && (
             <Fade at={2700} className="min-w-0 flex-1">
-              <p className="font-mono text-[2.4cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">{rank ? "Where you stand" : "Recap number"}</p>
-              <p className={rank ? "mt-[1.2cqw] font-display text-[5.6cqw] leading-[1.05]" : "mt-[1cqw] font-display text-[8.4cqw] leading-none tabular-nums"}>{rank ? `${rank.charAt(0).toUpperCase()}${rank.slice(1)}.` : recapNumber(summary.rank)}</p>
+              <p className="font-mono text-[2.4cqw] leading-[1.2] tracking-[0.09em] text-muted uppercase">Where you stand</p>
+              <p className="mt-[1.2cqw] font-display text-[5.6cqw] leading-[1.05]">{`${rank.charAt(0).toUpperCase()}${rank.slice(1)}.`}</p>
             </Fade>
           )}
           {stats.map((s, i) => (

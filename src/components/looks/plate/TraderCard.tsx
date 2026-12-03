@@ -1,14 +1,13 @@
 "use client";
 
-import { SCORE_IDS, SCORE_NAMES, type RecapRank, type RecapSummary, type ScoreId, type SlideId, type TraderCard } from "@/lib/contracts";
-import { cardStates, linesFilledBy, recapNumber, type LineState } from "./card";
+import { SCORE_IDS, SCORE_NAMES, type RecapSummary, type ScoreId, type SlideId, type TraderCard } from "@/lib/contracts";
+import { cardStates, linesFilledBy, type LineState } from "./card";
 import { usePhase } from "@/components/slides/time";
 
 /**
  * The Trader Card: six ruled lines, each a name, a bar and a score. It is the
  * thing the recap builds. A line not yet filled shows blank; the line a slide
- * is filling carries the look's one blue mark; the header carries the recap
- * number when the recap has one.
+ * is filling carries the look's blue mark; the header carries the year.
  *
  * The card is its own size container, so its type and rules scale with its
  * width wherever it is hung: on a slide, on the landing page, in a lab frame.
@@ -18,7 +17,6 @@ export interface TraderCardViewProps {
   /** Null draws the blank card: six named lines and nothing else. */
   card: TraderCard | null;
   year: number;
-  rank?: RecapRank | null;
   /** Per-line state; lines left out are filled. */
   states?: Partial<Record<ScoreId, LineState>>;
   /** 0 to 1: how far the filling lines have come. Slides pass the slide clock's phase. */
@@ -32,16 +30,13 @@ export interface TraderCardViewProps {
   className?: string;
 }
 
-export function TraderCardView({ card, year, rank, states, fill = 1, marked = [], notes = false, compact = false, className }: TraderCardViewProps) {
+export function TraderCardView({ card, year, states, fill = 1, marked = [], notes = false, compact = false, className }: TraderCardViewProps) {
   const row = compact ? 6.5 : notes ? 10.6 : 8.2;
   return (
     <div className={`border border-paper bg-panel text-paper ${className ?? ""}`} style={{ containerType: "inline-size" }} role="group" aria-label="Trader Card">
       <div className="flex items-baseline justify-between border-b border-paper font-mono tracking-[0.09em] uppercase" style={{ padding: "2.2cqw 3.2cqw 2cqw", fontSize: "2.9cqw", lineHeight: 1.2 }}>
         <span>Trader Card</span>
-        <span className="text-muted">
-          {rank ? `${recapNumber(rank)} · ` : ""}
-          {year}
-        </span>
+        <span className="text-muted">{year}</span>
       </div>
       {SCORE_IDS.map((id, i) => {
         const line = card?.lines.find((l) => l.id === id) ?? null;
