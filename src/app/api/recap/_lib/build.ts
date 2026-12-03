@@ -15,7 +15,7 @@ import type { SessionData } from "@/lib/session/types";
 import { SignedOutError } from "@/lib/session/tokens";
 import type { SnapTradeApi } from "@/lib/snaptrade/client";
 import { RateLimitedError, SnapTradeHttpError } from "@/lib/snaptrade/http";
-import { fetchRecapInput, investmentAccounts, realAccounts, syncingAccounts } from "@/lib/snaptrade/input";
+import { fetchRecapInput, realAccounts, recapAccounts, syncingAccounts } from "@/lib/snaptrade/input";
 import { historySync } from "@/lib/snaptrade/sync";
 import type { RawAccount } from "@/lib/snaptrade/types";
 import { scoresFromCard } from "@/lib/store/rank";
@@ -33,7 +33,11 @@ import { scoresFromCard } from "@/lib/store/rank";
  *                                                     │ every 10 s: check the accounts list
  *                                                     ├─(an account is no longer syncing)──▶ pull, done
  *                                                     └─(60 s cap)────────────▶ pull, done (history-pending)
- *   no real accounts ▶ `no-accounts`, stays `new` so the next call looks again.
+ *   no accounts ▶ `no-accounts`, stays `new` so the next call looks again.
+ *
+ * The accounts are the real ones, or the paper ones when the grant has no real
+ * account (a paper recap, docs/adr/0008): built the same way, never ranked,
+ * never counted as a real account.
  *
  * A *silent* account is one whose first history sync has never finished and
  * which has no transactions (and is not refused them). The wait is only for a
@@ -130,10 +134,10 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
 
     const accounts = await deps.api.listAccounts();
     session = await noteRealAccount(session, accounts, deps);
-    if (realAccounts(accounts).length === 0) return noAccounts(session, accounts);
+    if (recapAccounts(accounts).length === 0) return noAccounts(session);
 
     // Checked on the flags alone, so the wait costs one request per check: a pull follows only when it can end the wait.
-    const delivered = syncingAccounts(accounts).length < realAccounts(accounts).length;
+    const delivered = syncingAccounts(accounts).length < recapAccounts(accounts).length;
     if (delivered || elapsed >= WAIT_CAP_MS) {
       deps.info?.(`[recap] waited ${Math.round(elapsed / 1000)} s; ${describeSync(accounts)}`);
       const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
@@ -150,7 +154,7 @@ async function step(session: SessionData, deps: BuildDeps): Promise<BuildStep> {
   // phase "new"
   const accounts = await deps.api.listAccounts();
   session = await noteRealAccount(session, accounts, deps);
-  if (realAccounts(accounts).length === 0) return noAccounts(session, accounts);
+  if (recapAccounts(accounts).length === 0) return noAccounts(session);
   deps.info?.(`[recap] ${describeSync(accounts)}${build.again ? "; rebuild, no wait" : ""}`);
   const input = await fetchRecapInput(deps.api, { now, quiz: deps.quiz, history: true, accounts });
   const verdict = settle(input, accounts);
@@ -182,7 +186,7 @@ function settle(input: RecapInput, accounts: RawAccount[]): Verdict {
   const syncing = syncingAccounts(accounts);
   const silent = new Set(syncing.filter((a) => !hasHistory(input, a.id)).map((a) => a.id));
   if (silent.size === 0) return { wait: false, input, pending: syncing.length > 0, leftOut: 0 };
-  if (silent.size === realAccounts(accounts).length) return { wait: true, input, pending: true, leftOut: 0 };
+  if (silent.size === recapAccounts(accounts).length) return { wait: true, input, pending: true, leftOut: 0 };
   return {
     wait: false,
     input: {
@@ -199,7 +203,8 @@ async function finish(session: SessionData, verdict: Verdict, deps: BuildDeps): 
   const { input } = verdict;
   const now = deps.now();
   const stats = deps.computeRecap(input);
-  const [roast, rank] = await Promise.all([deps.generateRoast(stats), recordRank(session.sid, stats, deps)]);
+  // Paper accounts are never counted in the rank.
+  const [roast, rank] = await Promise.all([deps.generateRoast(stats), stats.paperRecap ? null : recordRank(session.sid, stats, deps)]);
   const summary: RecapSummary = {
     ...stats,
     generatedAt: new Date(now).toISOString(),
@@ -208,7 +213,7 @@ async function finish(session: SessionData, verdict: Verdict, deps: BuildDeps): 
     rank,
   };
   await deps.store.putSummary(session.sid, summary);
-  deps.info?.(`[recap] built mode=${summary.mode} status=${summary.status}; ${describeInput(input)}; left out as never synced: ${verdict.leftOut}`);
+  deps.info?.(`[recap] built mode=${summary.mode} status=${summary.status}${summary.paperRecap ? " paper" : ""}; ${describeInput(input)}; left out as never synced: ${verdict.leftOut}`);
   return {
     response: { state: "ready", summary },
     session: { ...session, build: { phase: "done", builtAt: deps.now() } },
@@ -247,22 +252,25 @@ function hasHistory(input: RecapInput, accountId: string): boolean {
 }
 
 function describeSync(accounts: RawAccount[]): string {
-  const real = realAccounts(accounts);
+  const counted = recapAccounts(accounts);
+  const kind = realAccounts(accounts).length > 0 ? "real" : "paper";
   // A syncing account's status says why it may never deliver (closed, unavailable).
   const state = (a: RawAccount) => (historySync(a) === "syncing" ? `syncing[${a.status ?? "no status"}]` : historySync(a));
-  return `history sync per real account: ${real.map(state).join(", ") || "none"}`;
+  return `history sync per ${kind} account: ${counted.map(state).join(", ") || "none"}`;
 }
 
 function describeInput(input: RecapInput): string {
   const real = input.accounts.filter((a) => !a.isPaper);
-  const counts = real.map((a) => input.transactions.filter((t) => t.accountId === a.id).length);
-  const without = real.filter((a) => a.historyUnavailable).length;
+  const counted = real.length > 0 ? real : input.accounts;
+  const counts = counted.map((a) => input.transactions.filter((t) => t.accountId === a.id).length);
+  const without = counted.filter((a) => a.historyUnavailable).length;
   return `transactions per account: ${counts.join(", ") || "none"}; accounts without history: ${without}`;
 }
 
-function noAccounts(session: SessionData, accounts: RawAccount[]): BuildStep {
+function noAccounts(session: SessionData): BuildStep {
   return {
-    response: { state: "no-accounts", paperOnly: investmentAccounts(accounts).length > 0 },
+    // `paperOnly` is kept for the contract; a paper-only grant now gets a paper recap, so it is never true.
+    response: { state: "no-accounts", paperOnly: false },
     session: { ...session, build: { phase: "new" } },
   };
 }

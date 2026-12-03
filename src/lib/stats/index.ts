@@ -101,13 +101,15 @@ function dominant(votes: (string | null)[]): string | null {
  */
 export function computeRecap(input: RecapInput): RecapStats {
   // --- Accounts ---------------------------------------------------------------
-  const paperIds = new Set(input.accounts.filter((a) => a.isPaper).map((a) => a.id));
-  const real = input.accounts.filter((a) => !a.isPaper);
-  const noHistoryIds = new Set(real.filter((a) => a.historyUnavailable).map((a) => a.id));
-  const withHistory = real.filter((a) => !a.historyUnavailable);
+  // Real accounts feed the recap. With none on the grant, the paper accounts do instead (a paper recap); the two never mix.
+  const paperRecap = input.accounts.length > 0 && input.accounts.every((a) => a.isPaper);
+  const paperIds = new Set(paperRecap ? [] : input.accounts.filter((a) => a.isPaper).map((a) => a.id));
+  const counted = input.accounts.filter((a) => !paperIds.has(a.id));
+  const noHistoryIds = new Set(counted.filter((a) => a.historyUnavailable).map((a) => a.id));
+  const withHistory = counted.filter((a) => !a.historyUnavailable);
   // An account refused by the transactions endpoint will not sync on a rebuild, so it cannot hold the build in pending.
   const status: RecapStats["status"] = withHistory.some((a) => !a.initialSyncCompleted) ? "history-pending" : "complete";
-  /** Claims that something did NOT happen need every real account's full history. */
+  /** Claims that something did NOT happen need every counted account's full history. */
   const historyComplete = status === "complete" && noHistoryIds.size === 0 && withHistory.length > 0;
 
   // --- Transactions -----------------------------------------------------------
@@ -136,7 +138,7 @@ export function computeRecap(input: RecapInput): RecapStats {
 
   // --- Currency and holdings --------------------------------------------------
   const positions = input.positions.filter((p) => !paperIds.has(p.accountId));
-  const cashBalances = real.flatMap((a) => a.cash);
+  const cashBalances = counted.flatMap((a) => a.cash);
   const currency =
     dominant(trades.map((t) => t.currency)) ??
     dominant([...positions.map((p) => fiat(p.currency)), ...cashBalances.map((c) => fiat(c.currency))]) ??
@@ -342,6 +344,7 @@ export function computeRecap(input: RecapInput): RecapStats {
     }),
     card: null,
     archetype: pickArchetype(facts),
+    ...(paperRecap ? { paperRecap } : {}),
     // A silent account is named here too, though it does not count as missing history above.
     notices: { paperAccountsExcluded: paperIds.size, accountsWithoutHistory: noHistoryIds.size + withHistory.filter((a) => a.historySilent).length },
   };

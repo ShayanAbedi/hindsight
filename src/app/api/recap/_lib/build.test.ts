@@ -353,15 +353,43 @@ describe("recap build", () => {
     });
   });
 
-  it("answers no-accounts for an empty grant and for paper only", async () => {
+  it("answers no-accounts for an empty grant", async () => {
     const empty = setup([]);
     expect((await empty.poll()).response).toEqual({ state: "no-accounts", paperOnly: false });
     expect(empty.session.build.phase).toBe("new");
+  });
 
-    const paper = setup([acct("p", true, true)]);
-    expect((await paper.poll()).response).toEqual({ state: "no-accounts", paperOnly: true });
-    expect(paper.api.getPositions).not.toHaveBeenCalled();
-    expect(paper.deps.track).not.toHaveBeenCalled();
+  describe("a grant with paper accounts only", () => {
+    it("builds a paper recap from them, without counting a real account", async () => {
+      const t = setup([acct("p", true, true)]);
+      t.deps.computeRecap = realComputeRecap;
+      const step = await t.poll();
+      expect(step.response.state).toBe("ready");
+      expect(t.api.getTransactions).toHaveBeenCalledWith("p", expect.anything());
+      expect((await t.store.getSummary("sid-1"))?.paperRecap).toBe(true);
+      expect(t.deps.track).not.toHaveBeenCalled();
+      expect(t.session.realAccountTracked).toBe(false);
+    });
+
+    it("never ranks a paper recap", async () => {
+      const t = setup([acct("p", true, true)]);
+      vi.mocked(t.deps.computeRecap).mockReturnValue({ ...TRADER_STATS, paperRecap: true });
+      const record = vi.spyOn(t.ranks, "record");
+      const step = await t.poll();
+      if (step.response.state !== "ready") throw new Error();
+      expect(step.response.summary.rank).toBeNull();
+      expect(record).not.toHaveBeenCalled();
+    });
+
+    it("waits on a paper account that is still syncing", async () => {
+      const t = setup([acct("p", false, true)], NOTHING_YET);
+      expect((await t.poll()).response.state).toBe("building");
+      expect(t.session.build.phase).toBe("waiting");
+      t.setAccounts([acct("p", true, true)]);
+      t.setTransactions([ONE_TRADE]);
+      t.tick(CHECK_INTERVAL_MS);
+      expect((await t.poll()).response.state).toBe("ready");
+    });
   });
 
   it("records real_account_present once per session", async () => {

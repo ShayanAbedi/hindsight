@@ -34,9 +34,18 @@ export function realAccounts(raw: RawAccount[]): RawAccount[] {
   return investmentAccounts(raw).filter((a) => a.is_paper !== true);
 }
 
-/** The real accounts whose first history sync is still running: the only ones worth waiting for. */
+/**
+ * The accounts a recap is built from: the real ones, or the paper ones when
+ * the grant has no real account (a paper recap, docs/adr/0008). The two never mix.
+ */
+export function recapAccounts(raw: RawAccount[]): RawAccount[] {
+  const real = realAccounts(raw);
+  return real.length > 0 ? real : investmentAccounts(raw);
+}
+
+/** The recap's accounts whose first history sync is still running: the only ones worth waiting for. */
 export function syncingAccounts(raw: RawAccount[]): RawAccount[] {
-  return realAccounts(raw).filter((a) => historySync(a) === "syncing");
+  return recapAccounts(raw).filter((a) => historySync(a) === "syncing");
 }
 
 /** 403 on history means the brokerage does not share it: skip the account and say so. */
@@ -51,8 +60,9 @@ function isPositionsUnavailable(err: unknown): boolean {
 
 /**
  * Pulls everything a recap needs. Accounts run in parallel; each account's
- * calls run in order under its rate limit. Paper accounts are listed and
- * flagged but their positions and transactions are never fetched.
+ * calls run in order under its rate limit. Beside a real account, paper
+ * accounts are listed and flagged but their positions and transactions are
+ * never fetched; with no real account they are pulled like any other.
  * `history: false` builds the holdings-first partial (no transaction calls).
  */
 export async function fetchRecapInput(
@@ -61,10 +71,11 @@ export async function fetchRecapInput(
 ): Promise<RecapInput> {
   const rawAccounts = investmentAccounts(opts.accounts ?? (await api.listAccounts()));
   const asOf = recapAsOf(opts.now);
+  const pulled = new Set(recapAccounts(rawAccounts).map((a) => a.id));
 
   const perAccount = await Promise.all(
     rawAccounts.map(async (raw) => {
-      if (raw.is_paper === true) {
+      if (!pulled.has(raw.id)) {
         return { snapshot: mapAccount(raw, { historyUnavailable: false, cash: [] }), positions: [], txns: [] };
       }
 

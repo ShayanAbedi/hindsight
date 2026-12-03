@@ -97,9 +97,9 @@ export interface RecapInput {
   asOf: string;
   /** Every account on the grant, paper accounts included and flagged. */
   accounts: AccountSnapshot[];
-  /** Positions of real (non-paper) accounts only. */
+  /** Positions of real (non-paper) accounts only; of the paper accounts when the grant has no real account. */
   positions: Position[];
-  /** 2026 transactions of real accounts only, any order. */
+  /** 2026 transactions of those same accounts, any order. */
   transactions: Txn[];
   quiz: QuizAnswers | null;
 }

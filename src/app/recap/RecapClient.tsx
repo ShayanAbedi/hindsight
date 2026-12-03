@@ -245,12 +245,9 @@ export function RecapClient() {
     case "no-accounts":
       return (
         <Screen eyebrow="Nothing to recap yet">
-          <Title>{response.paperOnly ? "Only paper accounts came through." : "No brokerage accounts came through."}</Title>
+          <Title>No brokerage accounts came through.</Title>
           <Copy>
-            {response.paperOnly
-              ? "Recaps only count real money, so paper and practice accounts are left out. "
-              : "You approved the connection, but no brokerage account was shared with the app. "}
-            Connect a real brokerage account in SnapTrade, then come back here and rebuild.
+            You approved the connection, but no brokerage account was shared with the app. Connect a brokerage account in SnapTrade, then come back here and rebuild.
           </Copy>
           <div className="mt-8 flex flex-col gap-3">
             <PrimaryLink href={APP.snaptradeDashboardUrl}>Connect a brokerage in SnapTrade</PrimaryLink>
@@ -303,6 +300,15 @@ function ReadyEnd({ summary, rebuild, rebuilding, onDeleted }: { summary: RecapS
         </section>
       )}
 
+      {summary.paperRecap && (
+        <section className="border border-line p-4">
+          <p className="font-mono text-xs tracking-[0.14em] text-muted uppercase">Paper recap</p>
+          <p className="mt-2 text-base leading-snug">
+            Only paper accounts came through, so this recap is built from paper trades. It isn&apos;t ranked. Connect a real-money account and rebuild, and the recap switches to that.
+          </p>
+        </section>
+      )}
+
       <SharePanel summary={summary} />
 
       <section className="border-t border-line pt-6">
@@ -331,7 +337,7 @@ function ReadyEnd({ summary, rebuild, rebuilding, onDeleted }: { summary: RecapS
           <ul className="mt-2 flex flex-col gap-2 text-sm leading-snug text-paper/75">
             {paper > 0 && (
               <li>
-                {paper} paper {plural(paper, "account")} left out. Recaps only count real money.
+                {paper} paper {plural(paper, "account")} left out. A recap with a real-money account counts only real money.
               </li>
             )}
             {noHistory > 0 && (

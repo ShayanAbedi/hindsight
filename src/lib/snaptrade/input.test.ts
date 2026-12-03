@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SnapTradeApi } from "./client";
 import { SnapTradeHttpError } from "./http";
-import { fetchRecapInput, recapAsOf, syncingAccounts } from "./input";
+import { fetchRecapInput, recapAccounts, recapAsOf, syncingAccounts } from "./input";
 import { historySync } from "./sync";
 import { mapAccount, mapActivity, mapInstrument, occRoot, parseDecimal, toIsoUtc } from "./map";
 import { MockSnapTrade } from "./mock";
@@ -194,6 +194,19 @@ describe("fetchRecapInput", () => {
     expect(input.transactions.map((t) => t.id)).toEqual(["t1"]);
   });
 
+  it("pulls paper accounts when the grant has no real account", async () => {
+    const api = fakeApi({
+      accounts: [account("paper", { is_paper: true })],
+      positions: { paper: [{ instrument: { kind: "stock", symbol: "TSLA" }, units: "1", price: "1" }] },
+      activities: { paper: [activity({ transaction_id: "p1" })] },
+    });
+    const input = await fetchRecapInput(api, { now: NOW, quiz: null, history: true });
+    expect(input.accounts.map((a) => [a.id, a.isPaper])).toEqual([["paper", true]]);
+    expect(api.calls).toEqual(["positions:paper", "transactions:paper"]);
+    expect(input.positions.map((p) => p.accountId)).toEqual(["paper"]);
+    expect(input.transactions.map((t) => t.id)).toEqual(["p1"]);
+  });
+
   it("marks an account historyUnavailable on 403 and carries on", async () => {
     const api = fakeApi({
       accounts: [account("locked"), account("open")],
@@ -242,6 +255,15 @@ describe("fetchRecapInput", () => {
     expect(syncingAccounts([account("a"), unsynced]).map((x) => x.id)).toEqual(["b"]);
     expect(syncingAccounts([account("a"), { ...unsynced, is_paper: true }])).toEqual([]);
     expect(syncingAccounts([account("a"), { ...unsynced, kind: "deposit" }])).toEqual([]);
+    // With no real account, the paper accounts are the ones the recap waits on.
+    expect(syncingAccounts([{ ...unsynced, is_paper: true }]).map((x) => x.id)).toEqual(["b"]);
+  });
+
+  it("recaps the real accounts, or the paper ones when there is no real account", () => {
+    const paper = account("p", { is_paper: true });
+    expect(recapAccounts([account("a"), paper]).map((x) => x.id)).toEqual(["a"]);
+    expect(recapAccounts([paper]).map((x) => x.id)).toEqual(["p"]);
+    expect(recapAccounts([{ ...paper, kind: "deposit" }])).toEqual([]);
   });
 
   it("reads an account's history sync: done, syncing, or not reported", () => {

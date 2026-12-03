@@ -371,6 +371,28 @@ describe("paper accounts in the input", () => {
     expect(stats.notices).toEqual({ paperAccountsExcluded: 1, accountsWithoutHistory: 0 });
     expect(stats.tradeCount?.trades).toBe(1);
     expect(stats.holdings).toMatchObject({ positions: 1, cashPct: 0 });
+    expect(stats.paperRecap).toBeUndefined();
+  });
+});
+
+describe("a grant with paper accounts only", () => {
+  const stats = run(
+    recapInput({
+      accounts: [account({ id: "paper", isPaper: true })],
+      positions: [position("TSLA", 50000, { accountId: "paper" })],
+      transactions: [
+        txn("BUY", "TSLA", "2026-03-02T15:00:00Z", { accountId: "paper" }),
+        txn("BUY", "TSLA", "2026-03-03T15:00:00Z", { accountId: "paper" }),
+      ],
+    }),
+  );
+
+  it("gets a paper recap built from them", () => {
+    expect(stats.paperRecap).toBe(true);
+    expect(stats.mode).toBe("trades");
+    expect(stats.tradeCount?.trades).toBe(2);
+    expect(stats.holdings).toMatchObject({ positions: 1 });
+    expect(stats.notices).toEqual({ paperAccountsExcluded: 0, accountsWithoutHistory: 0 });
   });
 });
 

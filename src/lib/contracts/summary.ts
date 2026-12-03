@@ -425,6 +425,9 @@ export interface RecapSummary {
   archetype: Archetype;
   roast: Roast;
 
+  /** True for a paper recap: the grant had no real account, so this is built from its paper accounts. Never ranked. */
+  paperRecap?: boolean;
+
   notices: {
     paperAccountsExcluded: number;
     accountsWithoutHistory: number;

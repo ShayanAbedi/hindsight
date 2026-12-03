@@ -22,8 +22,12 @@ _Avoid_: Connection (that word belongs to SnapTrade's link to a brokerage), auth
 A brokerage account visible through the grant. Never the person's sign-in to this app.
 
 **Real account**:
-An account that is not a paper account. Only real accounts feed a recap.
+An account that is not a paper account. When a grant has one, only real accounts feed the recap.
 _Avoid_: Live account, funded account
+
+**Paper recap**:
+A recap built from paper accounts, for a grant with no real account. It is labelled as one, is never ranked and is never counted as a real account.
+_Avoid_: Practice recap, test recap
 
 **Silent account**:
 A real account whose first history sync has never finished and which has no transactions. Beside accounts that have delivered history it is left out of the recap and named in the end notes; when every account is silent the build waits.
